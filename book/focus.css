@@ -14,7 +14,7 @@
 .calm-journey #journeyNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.35rem}
 .calm-journey #mainLearning{grid-column:1/-1;width:100%;max-width:55rem;margin-inline:auto}
 .calm-journey #stageContainer{min-height:0;border:1px solid #d9e1d8;background:#fffefa;box-shadow:0 8px 26px #24493b0c}
-.calm-journey #kasroonDock,.calm-journey #stageArrivalPanel,.calm-journey .wave-bar,.calm-journey #dialogueSceneDots,.calm-journey #dlgAutoBtn{display:none!important}
+.calm-journey #stageArrivalPanel,.calm-journey .wave-bar,.calm-journey #dialogueSceneDots,.calm-journey #dlgAutoBtn{display:none!important}
 .calm-journey #activityInstruction{font-size:1rem;background:#eef4ed;border-inline-start:3px solid #4f7450}
 .calm-chapter,.calm-step{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;color:#315748;font-size:.95rem;font-weight:750}
 .calm-chapter{padding-block:.35rem .65rem;border-bottom:1px solid #d9e1d8}
@@ -23,7 +23,7 @@ body:not(.calm-journey) :is(.calm-chapter,#calmMapToggle){display:none}
 #learningAudioTools summary{display:list-item;width:max-content}
 #learningAudioTools>div{padding-block:.6rem .15rem}
 .calm-journey .journey-welcome-title{background:#eaf1e7;border-color:#d5e1d3;box-shadow:none}
-.calm-journey :is(.heritage-mascot,.kasroon-art,.story-moving-piece,.story-chocolate-piece,.bk-cover,.bks-pop,.graduation-mascot,.celebration-sprinkles *){animation:none!important;transition:none!important}
+.calm-journey :is(.heritage-mascot,.story-moving-piece,.story-chocolate-piece,.bk-cover,.bks-pop,.graduation-mascot,.celebration-sprinkles *){animation:none!important;transition:none!important}
 .calm-journey #stageContainer :is(h2,h3){text-wrap:balance}
 .calm-journey .calm-key,.calm-journey .calm-question>div:first-child{font-size:clamp(1rem,2vw,1.18rem);line-height:1.85}
 .calm-journey .calm-example{display:flex;align-items:center;justify-content:center;gap:1rem;color:#244b3d;background:#edf3e9;border-radius:1rem;min-height:3.8rem;padding:.55rem;font-size:1.1rem}
@@ -57,3 +57,5 @@ body:not(.calm-journey) :is(.calm-chapter,#calmMapToggle){display:none}
 .welcome-choices .btn-primary{margin-top:0}
 .welcome-status{color:#244b3d;font-size:.9rem;line-height:1.65;margin-top:.55rem}
 .bk-guide-voice{margin-block:.35rem}
+
+body:has(#kas-book.bk-kas-talking) #kasroonDock{visibility:hidden}

@@ -835,7 +835,7 @@
       const status = document.getElementById('kasroonVoiceStatus');
       if (status) status.textContent = '';
     }
-    async function playKasroonVoice(id) {
+    async function playKasroonVoice(id, onFinish, onBlocked) {
       stopIntroSequence();
       if (!soundEnabled) { showToast('فعّل الصوت من أدوات الرحلة أولًا'); return; }
       const clip = kasroonVoiceClips[id];
@@ -848,9 +848,13 @@
       const status = document.getElementById('kasroonVoiceStatus');
       if (status) status.textContent = 'كسرون يتحدث…';
       kasroonVoiceAudio.src = clip.source;
-      kasroonVoiceAudio.onended = () => { if(request === kasroonVoiceRequest && status) status.textContent = 'انتهى التسجيل'; };
+      kasroonVoiceAudio.onended = () => {
+        if (request !== kasroonVoiceRequest) return;
+        if (status) status.textContent = 'انتهى التسجيل';
+        onFinish?.();
+      };
       try { await kasroonVoiceAudio.play(); }
-      catch (error) { if(request === kasroonVoiceRequest && error.name !== 'AbortError') { if(status)status.textContent='اضغط «اسمع صوتي» للمحاولة مجددًا'; } }
+      catch (error) { if(request === kasroonVoiceRequest && error.name !== 'AbortError') { if(status)status.textContent='اضغط «اسمع صوتي» للمحاولة مجددًا'; if(error.name==='NotAllowedError')onBlocked?.(request); } }
     }
     function updateKasroonSpeakingAnimation() {
       const characterTalking = !kasroonVoiceAudio.paused && !kasroonVoiceAudio.ended;
@@ -872,7 +876,7 @@
       const helper=document.getElementById('kasroonModal');
       if(helper && !helper.classList.contains('hidden'))document.getElementById('kasroonHelpText').textContent=text;
       announceLearning(text);
-      if(clip && !calm)playKasroonVoice(clip.id);
+      if(clip)playKasroonVoice(clip.id);
       else if(!calm)showToast(text);
     }
     function kasroonEncourage() { playKasroonVoice('praise-' + (kasroonPraiseIndex++ % 2)); }
@@ -900,9 +904,9 @@
       document.getElementById('kasroonHelpText').textContent = getStageInstruction();
       document.getElementById('kasroonButton').setAttribute('aria-expanded','true');
       openModal('kasroonModal');
-      if (!calm && !kasroonGreeted && !access.manualAudio && soundEnabled) { kasroonGreeted = true; playKasroonVoice('hello'); }
+      if (!kasroonGreeted && !access.manualAudio && soundEnabled) { kasroonGreeted = true; playKasroonVoice('hello'); }
     }
-    function kasroonStart() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); if(!calm && !access.manualAudio)playKasroonVoice('instruction-'+state.currentStage); }
+    function kasroonStart() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); if(!access.manualAudio)playKasroonVoice('instruction-'+state.currentStage); }
     function kasroonListen() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); playKasroonVoice('instruction-'+state.currentStage); }
     function kasroonHint() { if(state.currentStage===3) return KasBook.play("instructions"); 
       const general = {
@@ -1781,12 +1785,18 @@
     const kasroonStageCheers = [{"stage": 1, "id": "stage-cheer-1", "text": "أهلًا بعودتك! هيا نبدأ رحلة الكسور العادية معًا!", "source": "media/6d0c10b022088df91917.mp3"}, {"stage": 2, "id": "stage-cheer-2", "text": "هيا نكتشف جزيرة الكسور العادية معًا!", "source": "media/79d411adbb95becb4502.mp3"}, {"stage": 3, "id": "stage-cheer-3", "text": "هيا نفتح حقيبة المفاهيم، ونكتشف أسرار الكسور!", "source": "media/1d347afe4ed4a168ac00.mp3"}, {"stage": 4, "id": "stage-cheer-4", "text": "هيا نصل كل كسر بالرسم المناسب!", "source": "media/af784a862643211e1695.mp3"}, {"stage": 5, "id": "stage-cheer-5", "text": "هيا نقرأ ونكتشف، فكل كلمة تقرّبنا من الفهم!", "source": "media/0e28c20d08714298a0aa.mp3"}, {"stage": 6, "id": "stage-cheer-6", "text": "مرحبًا بك في مختبر الكسور! هيا نجرّب ونتعلّم!", "source": "media/7cebf28ccecfb0db74ad.mp3"}, {"stage": 7, "id": "stage-cheer-7", "text": "هيا نرتّب الكسور من الأصغر إلى الأكبر!", "source": "media/474e0acea10d3af20171.mp3"}, {"stage": 8, "id": "stage-cheer-8", "text": "هيا نستمع جيدًا، ثم نجيب!", "source": "media/47219258a3f0714f90bc.mp3"}, {"stage": 9, "id": "stage-cheer-9", "text": "حان وقت التحدّي النهائي! هيا نظهر ما تعلّمناه!", "source": "media/951de7fb1784457278a1.mp3"}];
     for(const clip of kasroonStageCheers)kasroonVoiceClips[clip.id]={text:clip.text,source:clip.source};
     function playStageCheer(stage, requested=false) {
-      if(calm && !requested)return;
       if(!soundEnabled || (access.manualAudio && !requested))return;
       const clip=kasroonStageCheers.find(item=>item.stage===stage);if(!clip)return;
       const caption=document.getElementById('stageArrivalCaption');if(caption){caption.textContent=clip.text;document.getElementById('stageArrivalPanel').hidden=false;}
-      showToast(clip.text);
-      playKasroonVoice(clip.id);
+      playKasroonVoice(clip.id,
+        stage===1 && !requested ? () => playWelcomeAudio(true) : null,
+        requested ? null : request => {
+          document.addEventListener('click', event => {
+            if(event.isTrusted && request===kasroonVoiceRequest && state.currentStage===stage)
+              playStageCheer(stage);
+          }, {once:true});
+        }
+      );
     }
 
     function goToStage(id) {
@@ -1796,7 +1806,7 @@
       if(stageChanged && id===1)welcomeAudio.currentTime=0;
       calmMap = false; syncCalm();
       document.getElementById('journeyExtras').open=false;
-      if(calm)stopAllLearningAudio();
+      if(calm || stageChanged)stopAllLearningAudio();
       const arrival=document.getElementById('stageArrivalPanel');if(arrival)arrival.hidden=true;
       const hintPanel=document.getElementById('kasroonHintReadout'); if(hintPanel)hintPanel.hidden=true;
       stopIntroSequence();
@@ -1807,7 +1817,7 @@
       stopWelcomeAudio();
       playClickSound();
       state.currentStage = id;
-      updateKasroon(!calm);
+      updateKasroon(stageChanged);
       stopGeneratedNarration();
       state.listenPlaying = false;
       renderStage();
@@ -1815,7 +1825,10 @@
       document.getElementById('mainLearning').focus({preventScroll:true});
       announceLearning(STAGES.find(stage => stage.id === id)?.title || 'نشاط التعلم');
       window.scrollTo({ top: 0, behavior: calm || access.motion ? 'instant' : 'smooth' });
-      if(stageChanged && id===3) KasBook.arrive(); else if(stageChanged && id===1)playWelcomeAudio(true); else if(stageChanged&&!calm)playStageCheer(id,true);
+      if(stageChanged){
+        if(id===3) KasBook.arrive();
+        else playStageCheer(id);
+      }
     }
 
     // ---------- Stage Renderers ----------
@@ -3154,7 +3167,7 @@
       updateChrome();
       improveSemantics();
       KasBook.restore();
-      playWelcomeAudio(true);
+      playStageCheer(1);
     });
   </script>
 <script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script></body>
