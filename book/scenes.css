@@ -1,0 +1,167 @@
+#kas-book .bks-scene{isolation:isolate;margin:auto;max-width:32rem;color:#453d31}
+#kas-book .bks-theatre{position:relative;display:grid;place-items:center;min-height:6rem;margin:auto;perspective:650px}
+#kas-book .bks-pop{width:clamp(7rem,15vw,10rem);position:relative;z-index:1;transform-origin:50% 95%;animation:bks-rise .75s cubic-bezier(.18,.82,.22,1) both}
+#kas-book .bks-portrait{display:block;width:100%;height:auto;overflow:visible}
+#kas-book .bks-crease{height:.45rem;width:6rem;position:absolute;bottom:.2rem;border-radius:50%;background:radial-gradient(ellipse,#6c4b2c55,transparent 70%)}
+#kas-book .bks-actor{transform-origin:50% 95%;transform-box:fill-box}
+#kas-book.bk-speaking .bks-actor,#kas-book .bk-speaking .bks-actor{animation:bks-talk .68s ease-in-out infinite alternate}
+#kas-book .bks-mouth{transform-box:fill-box;transform-origin:center 15%;transform:scaleY(calc(.42 + var(--bk-mouth,0)*.95))}
+#kas-book .bks-eyes{transform-origin:center;transform-box:fill-box;animation:bks-blink 5.3s ease-in-out infinite}
+#kas-book.bk-speaking .bks-arm,#kas-book .bk-speaking .bks-arm{transform-origin:right bottom;transform-box:fill-box;animation:bks-wave .8s ease-in-out infinite alternate}
+#kas-book .bks-model{display:flex;align-items:center;justify-content:center;gap:clamp(.35rem,1vw,.8rem);margin:.15rem auto .3rem;direction:ltr;width:100%}
+#kas-book .bks-disks{display:flex;align-items:center;justify-content:center;flex:1;max-width:11rem;position:relative;min-width:0}
+#kas-book .bks-pair{max-width:19rem}
+#kas-book .bks-unit{display:block;width:100%;max-width:10.5rem;overflow:visible;flex:1;min-width:0}
+#kas-book .bks-pair .bks-unit{width:50%}
+#kas-book .bks-aligned .bks-unit:first-child{transform:translateX(50%);pointer-events:none}
+#kas-book .bks-aligned .bks-unit:last-child{transform:translateX(-50%);opacity:.75}
+#kas-book .bks-unit{transition:transform .45s ease,opacity .4s ease}
+#kas-book .bks-piece{cursor:grab;touch-action:none;outline:none}
+#kas-book .bks-piece:active{cursor:grabbing}
+#kas-book .bks-piece:focus-visible .bks-seam{stroke:#121e35;stroke-width:3;stroke-dasharray:3 1}
+#kas-book .bks-value{display:flex;flex-direction:column;align-items:center;gap:.25rem;border-inline-start:1px dashed #c4a779;padding:.4rem .35rem;font-weight:700;color:#544935}
+#kas-book .bks-value>span{font-size:.78rem}
+#kas-book .bks-equation{display:flex;align-items:center;gap:.35rem;font-size:1.15rem;color:#543b31}
+#kas-book .bks-fraction{display:inline-grid;align-items:center;justify-items:center;vertical-align:middle;min-width:1.3em;text-align:center;line-height:1.08;color:inherit}
+#kas-book .bks-fraction b{font-weight:800}
+#kas-book .bks-fraction i,#kas-book .bks-identify i{display:block;border-top:2px solid currentColor;width:100%;margin:.1em auto}
+#kas-book .bks-tools,#kas-book .bks-choices{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap}
+#kas-book .bks-tools button,#kas-book .bks-choices button,#kas-book .bks-identify button,#kas-book .bks-check{border:1px solid #a48c69;border-radius:.5rem;background:#fffaf0;color:#3b4439;min-height:44px;min-width:44px;padding:.2rem .7rem;font-family:inherit;font-weight:700;cursor:pointer}
+#kas-book .bks-tools button{font-size:.87rem}
+#kas-book .bks-tools button[aria-pressed=true]{background:#315a4c;color:#fff;border-color:#315a4c}
+#kas-book .bks-check{background:#305948;color:white;border-color:#264a3d}
+#kas-book .bks-question p{margin:.1rem 0 .8rem;font-weight:700;line-height:1.8}
+#kas-book .bks-identify{display:inline-flex;flex-direction:column;align-items:stretch;gap:2px}
+#kas-book .bks-identify button{font-size:1.15rem;line-height:1.15;min-width:4.2rem}
+#kas-book .bks-identify i{width:85%}
+#kas-book .bks-choices button{padding:.4rem 1rem;font-size:1.1rem}
+#kas-book .bks-help{font-size:.86rem;line-height:1.65;text-align:center;color:#554b3d;margin:.5rem auto .1rem}
+#kas-book .bks-question button:focus-visible,#kas-book .bks-tools button:focus-visible{outline:3px solid #2e505f;outline-offset:2px}
+@keyframes bks-rise{from{transform:translateY(1.25rem) rotateX(-77deg) scale(.82);opacity:.1}to{transform:none;opacity:1}}
+@keyframes bks-talk{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes bks-wave{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
+@keyframes bks-blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+#kas-book.bk-speaking [data-bks-id="0"] .bks-equation b:first-child,
+#kas-book.bk-speaking [data-bks-id="1"] .bks-equation b:last-child,
+#kas-book.bk-speaking[data-phase="first"] [data-bks-id="2"] .bks-equation i{color:#972f34;background:#ffe5a5;box-shadow:0 0 0 3px #ffe5a5;border-radius:2px}
+#kas-book.bk-speaking[data-phase="second"] [data-bks-id="3"] .bks-equation b:first-child,
+#kas-book.bk-speaking[data-phase="second"] [data-bks-id="4"] .bks-equation b:first-child{color:#8d2e33;text-decoration:underline;text-underline-offset:.18em}
+
+/* Papercraft stage. Only the new chapter gets an entrance; a redraw or a
+   drag-and-drop keeps the exercise surface still. */
+#kas-book .bks-theatre {
+  width:min(100%,24rem); min-height:clamp(7.2rem,17vw,10rem);
+  perspective:520px; perspective-origin:50% 61%;
+  isolation:isolate; margin-block:0 .55rem;
+}
+#kas-book .bks-theatre::before {
+  content:""; position:absolute; inset:55% 4% 2%;
+  border:1px solid #d2ba92; border-radius:.7rem .7rem 1.35rem 1.35rem;
+  background:
+    linear-gradient(90deg,transparent 49%,#d5b98a77 50%,transparent 51%),
+    linear-gradient(#fff7de,#f0dfb8);
+  transform:rotateX(29deg);
+  box-shadow:0 .22rem 0 #e1c798,0 .46rem 0 -.07rem #f1e1b7;
+  pointer-events:none;
+}
+#kas-book .bks-theatre::after {
+  content:""; position:absolute; z-index:2; inset-inline:16%; bottom:.12rem; height:3px;
+  border-block-start:1px dashed #814343aa; pointer-events:none;
+}
+#kas-book .bks-crease {
+  z-index:1; bottom:.55rem; height:1.6rem; width:54%;
+  background:radial-gradient(ellipse,#4b352a49,transparent 69%);
+  transform:scaleX(.96);
+}
+#kas-book .bks-fold {
+  width:2.9rem; height:1.58rem; position:absolute; z-index:1; bottom:.68rem;
+  background:linear-gradient(100deg,#f5dca8 0 49%,#c49f6a 50%,#e9c991 53%,#d9b17a);
+  clip-path:polygon(0 100%,16% 15%,50% 0,84% 15%,100% 100%,50% 82%);
+}
+#kas-book .bks-paper-lift {
+  position:relative; z-index:3; align-self:end; margin-bottom:.85rem;
+  transform-origin:50% 92%; transform:rotateX(3deg) rotateY(-9deg);
+  transform-style:preserve-3d; pointer-events:none;
+}
+#kas-book .bks-pop {
+  width:clamp(8.75rem,18vw,12.5rem); animation:none;
+  filter:drop-shadow(1px 0 #fffcf1) drop-shadow(-1px 0 #fffcf1)
+         drop-shadow(0 -1px #fffcf1) drop-shadow(0 2px #a77e57)
+         drop-shadow(.22rem .42rem .25rem #4f362d47);
+}
+#kas-book .bks-pop .bks-portrait { transform:translateZ(3px); }
+#kas-book .bks-disks { perspective:480px; }
+#kas-book .bks-disks .bks-unit {
+  filter:drop-shadow(0 1px #fff8e5) drop-shadow(0 .16rem .11rem #66482836);
+  transform-origin:50% 75%;
+}
+#kas-book.bk-paper-opening .bks-paper-lift {
+  animation:paper-lift 660ms cubic-bezier(.24,.64,.28,1) both;
+}
+#kas-book.bk-paper-opening .bks-crease { animation:paper-shadow 660ms ease-out both; }
+#kas-book.bk-paper-opening .bks-fold { animation:paper-fold 660ms ease-out both; transform-origin:50% 100%; }
+#kas-book.bk-paper-opening .bks-unit { animation:paper-disks 510ms 125ms ease-out backwards; }
+#kas-book.bk-paper-opening .bks-unit:nth-child(2) { animation-delay:165ms; }
+#kas-book.bk-paper-opening .bks-piece { animation:paper-parts 365ms calc(165ms + var(--paper-delay,0ms)) ease-out both; }
+@keyframes paper-lift {
+  0%,12% { transform:translateY(.55rem) rotateX(-65deg) scale(.91); filter:brightness(1.08); }
+  63% { transform:translateY(-.72rem) translateZ(21px) rotateX(9deg) rotateY(-12deg); filter:brightness(1); }
+  83% { transform:translateY(.11rem) rotateX(-3deg) rotateY(-7deg); }
+  100% { transform:rotateX(3deg) rotateY(-9deg); }
+}
+@keyframes paper-shadow { 0%,12%{opacity:.28;transform:scaleX(.64)} 67%{opacity:.63;transform:scaleX(1.1)} 100%{opacity:1;transform:scaleX(.96)} }
+@keyframes paper-fold { 0%,12%{transform:scaleY(.15)} 100%{transform:scaleY(1)} }
+@keyframes paper-disks {
+  from{transform:rotateX(47deg) translateY(.24rem);filter:drop-shadow(0 1px #fff8e5)}
+  64%{transform:rotateX(-6deg) translateY(-.35rem)}
+  to{transform:none}
+}
+@keyframes paper-parts { from{translate:var(--paper-dx) var(--paper-dy)} to{translate:0 0} }
+@media(max-width:420px) {
+  #kas-book .bks-theatre { min-height:7.5rem; }
+  #kas-book .bks-pop { width:8.75rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #kas-book.bk-paper-opening :is(.bks-paper-lift,.bks-crease,.bks-fold,.bks-unit,.bks-piece){animation:none!important}
+}
+
+/* Speaking characters, rendered from hand-built 3D geometry. The lip layer
+   uses the book's existing recording envelope instead of baked animation. */
+#kas-book .bks-pop:has(.bks-clay) {
+  width:clamp(10rem,23vw,14rem);
+  filter:drop-shadow(0 1px #fff7de) drop-shadow(.2rem .32rem .25rem #4f362d36);
+}
+#kas-book .bks-theatre:has(.bks-clay) { min-height:clamp(8.9rem,20vw,12rem); }
+#kas-book .bks-paper-lift:has(.bks-clay) { margin-bottom:.02rem; }
+#kas-book .bks-paper-lift .bks-clay { overflow:visible; }
+#kas-book .bks-clay-mouth {
+  transform-origin:96px 101px; transform:scaleY(.22); opacity:0;
+}
+#kas-book.bk-character-talking .bks-clay-mouth {
+  transform:scaleY(clamp(.22,calc(.17 + var(--bk-mouth,0)*.90),1.06)); opacity:1;
+}
+#kas-book.bk-character-talking .bks-clay-smile { opacity:0; }
+body.reduce-motion #kas-book.bk-character-talking .bks-clay-mouth,
+#kas-book.bk-still.bk-character-talking .bks-clay-mouth { opacity:0; }
+body.reduce-motion #kas-book.bk-character-talking .bks-clay-smile,
+#kas-book.bk-still.bk-character-talking .bks-clay-smile { opacity:1; }
+@media(prefers-reduced-motion:reduce) {
+  #kas-book.bk-character-talking .bks-clay-mouth { opacity:0; }
+  #kas-book.bk-character-talking .bks-clay-smile { opacity:1; }
+}
+#kas-book .bk-family .bks-clay { width:min(100%,6.7rem);height:auto; }
+
+/* Two different faces on the same paper hinge: a flat decal first, then yarn. */
+#kas-book .bks-sticker {
+  display:none;position:absolute;inset:0;width:100%;height:auto;overflow:visible;
+  pointer-events:none;filter:drop-shadow(0 1px 1px #654c3544);
+}
+#kas-book.bk-paper-opening .bks-sticker {
+  display:block;animation:sticker-to-yarn 660ms linear both;
+}
+#kas-book.bk-paper-opening .bks-yarn-face {animation:yarn-from-sticker 660ms linear both}
+@keyframes sticker-to-yarn { 0%,38%{opacity:1} 62%,100%{opacity:0} }
+@keyframes yarn-from-sticker { 0%,38%{opacity:0} 62%,100%{opacity:1} }
+@media(prefers-reduced-motion:reduce) {
+  #kas-book.bk-paper-opening .bks-sticker {display:none}
+}

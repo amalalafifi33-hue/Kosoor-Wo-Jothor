@@ -1,0 +1,158 @@
+/* The book uses the journey's original concept IDs, stamp and star. */
+window.KasBook = (() => {
+  const title = 'حكايات مطرّزة… وكسور تتكلّم';
+  const digits = n => n.toLocaleString('ar-EG');
+  const name = () => escapeStudentText(state.studentName.trim());
+  const root = () => document.getElementById('kas-book');
+  const player = new Audio();
+  player.preload = 'none';
+  let page = -1, key = null, sequence = 0, frame = 0, transition = 0;
+  let ready = false, practice = false, volume = .85, effects = true;
+  const found = new Set();
+  const file = name => window.BOOK_FILES?.[name] || 'book/' + name;
+  const mascot = (cl='') => '<img class="bk-kas '+cl+'" src="'+file('kasroon.webp')+'" alt="كسرون، برتقالة يافا">';
+  function speaker(){
+    return '<div class="bk-kas-guide" hidden>'+
+      '<svg class="bk-kas-guide-face" viewBox="0 0 240 320" role="img" aria-label="كسرون، برتقالة يافا">'+
+      '<image href="'+file('kasroon.webp')+'" x="0" y="0" width="240" height="320"/>'+
+      '<path class="bk-kas-guide-jaw" d="M101 136Q117 145 132 132Q131 153 118 156Q108 156 101 136Z" fill="#6e291c"/>'+
+      '<path class="bk-kas-guide-lip" d="M106 145Q118 139 128 145Q124 153 118 153Q110 153 106 145Z" fill="#f08467"/>'+
+      '</svg></div>';
+  }
+  const guide = () => root()?.querySelector('.bk-kas-guide');
+  function instruction(){ return 'افتح الكتاب، واستمع إلى الحكاية. جرّب النموذج، ثم حلّ التحدّي لتضيف غرزة إلى لوحتك.'; }
+  function thread(full=false) {
+    const count = state.openedCards.size;
+    // Pixel embroidery on a regular, countable cross-stitch grid.
+    const groups = Array.from({length:9},()=>({}));
+    for(let y=0;y<19;y++) for(let x=0;x<49;x++){
+      let c='', dx=x-24,dy=y-10;
+      if(dx*dx+(dy*1.04)**2<45)c=(dx+dy<0?'#e88d26':'#be5921');
+      if((dx-2)**2+(dy+6)**2<9 && dy<-5)c='#476142';
+      const side=Math.abs(dx), stem=13-(side-7)*.48;
+      if(side>7 && side<22 && (Math.abs(y-stem)<.65 || (side%5<3 && (Math.abs(y-stem-2)<1.2||Math.abs(y-stem+2)<1.2))))c='#546c41';
+      if((x+y)%6===0 && (y===0||y===18))c='#922f3e';
+      if(!c)continue;
+      const g=groups[Math.min(8,Math.floor(x*9/49))];g[c]=(g[c]||'')+'M'+(x*4)+' '+(y*4)+'l3 3m0 -3l-3 3';
+    }
+    const orders=[...state.openedCards];
+    return '<div class="bk-thread '+(full?'bk-full':'')+'"><svg viewBox="-3 -3 202 82" aria-hidden="true">'+groups.map((g,i)=>Object.entries(g).map(([c,d])=>'<path d="'+d+'" stroke="'+(i<orders.length?c:'#d6cbb4')+'" stroke-width="1.15" fill="none"/>').join('')).join('')+(full?'<text x="8" y="32" fill="#802f39" font-size="9">½</text><text x="188" y="63" fill="#802f39" font-size="9">¼</text>':'')+'</svg><span>خيط المعرفة <b>'+digits(count)+' / ٩</b></span></div>';
+  }
+  function controls(){if(calm){const label=page===9?'أعد التهنئة':'استمع إلى الحكاية';return '<div class="bk-audio calm-book-audio"><button type="button" onclick="KasBook.toggle()" data-bk-play data-idle-label="'+label+'">'+label+'</button></div><p class="bk-caption" hidden></p>';}return '<div class="bk-audio"><button type="button" onclick="KasBook.toggle()" data-bk-play>استمع</button><button type="button" onclick="KasBook.replay()">إعادة</button><label>الصوت <input type="range" min="0" max="100" value="'+Math.round(volume*100)+'" aria-label="مستوى صوت الكتاب" oninput="KasBook.volume(this.value)"></label><button type="button" aria-pressed="'+effects+'" onclick="KasBook.effects(this)">المؤثرات '+(effects?'مفعّلة':'متوقفة')+'</button></div><p class="bk-caption" hidden></p>';}
+  function cover(){
+    return '<div class="bk-front"><button class="bk-cover" onclick="KasBook.open()" aria-label="افتح كتاب حكايات مطرّزة وكسور تتكلّم"><img src="'+file('cover.webp')+'" alt=""><span class="bk-cover-title">'+title+'</span></button><div class="bk-invite"><h2>'+title+'</h2><button class="bk-primary" onclick="KasBook.open()">افتح الكتاب</button></div></div>';
+  }
+  function nav(){
+    return '<nav class="bk-nav" aria-label="فهرس الحكايات"><label>فهرس الحكايات <select aria-label="انتقل إلى حكاية" onchange="KasBook.turn(Number(this.value))">'+CONCEPTS.map((c,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+digits(i+1)+' · '+c.title+(state.openedCards.has(i)?' ✓':found.has(i)?' · اكتُشفت':'')+'</option>').join('')+(state.openedCards.size===9?'<option value="9" '+(page===9?'selected':'')+'>لوحة الإنجاز</option>':'')+'</select></label>'+thread()+'</nav>';
+  }
+  function spread(){
+    const c=CONCEPTS[page];
+    return nav()+(calm?'<h2 id="bk-heading" class="calm-book-heading" tabindex="-1">'+c.title+'</h2><div class="calm-step"><span>الحكاية '+digits(page+1)+' من ٩ · '+(practice?'جرّب':'اكتشف')+'</span><button type="button" class="'+(practice?'calm-link':'bk-primary')+'" onclick="KasBook.switchStep('+(!practice)+')">'+(practice?'ارجع إلى الحكاية':'جرّب بنفسك')+'</button></div>':'')+'<div class="bk-spread '+(calm?(practice?'bk-focus-practice':'bk-focus-story'):'')+'"><article class="bk-leaf bk-text" '+(calm&&practice?'hidden':'')+'><small>الحكاية '+digits(page+1)+' من ٩</small>'+(!calm?'<h2 tabindex="-1" id="bk-heading">'+c.title+'</h2>':'')+'<p class="bk-story">'+escapeStudentText(BOOK_STORIES[page])+'</p>'+controls()+(calm&&page===0?'<details class="calm-mini-video"><summary>شاهد: كيف يظهر الربع؟</summary><video controls playsinline preload="none" poster="'+file('quarter-poster.webp')+'" aria-label="مشهد صامت: ربع برتقالة يافا"><source src="'+file('quarter.mp4')+'" type="video/mp4"></video><p>برتقالة كاملة مقسّمة إلى أربعة أجزاء متساوية. الجزء الملوّن واحد من أربعة، أي ربع البرتقالة.</p></details>':'')+(!calm?'<button class="bk-skip" onclick="KasBook.skip()">انتقل إلى التحدّي</button>':'')+' <div class="bk-page-no">'+digits(page*2+1)+'</div></article><section class="bk-leaf bk-picture" aria-label="مسرح الحكاية">'+(calm&&!practice?'<div class="calm-model-preview" inert>'+BookScenes.render(page)+'</div>':BookScenes.render(page))+'<div class="bk-page-no">'+digits(page*2+2)+'</div></section></div><section class="bk-challenge" '+((calm?practice:ready)?'':'hidden')+'><h3 tabindex="-1">هيا أرني ما تعلمته</h3>'+BookScenes.challenge(page)+'<div class="bk-answer" role="status"></div></section><div class="bk-turns"><button onclick="KasBook.turn('+ (page-1) +')">'+(page?'الحكاية السابقة':'الغلاف')+'</button>'+(page<8||state.openedCards.size===9?'<button onclick="KasBook.turn('+ (page+1) +')">'+(page===8?'لوحة الإنجاز':'الحكاية التالية')+'</button>':'')+'</div>';
+  }
+  function finale(){
+    return nav()+'<section class="bk-finale"><div class="bk-family">'+CONCEPTS.map(c=>BookScenes.portrait(c.id)).join('')+'</div>'+mascot()+'<h2 tabindex="-1" id="bk-heading">اكتملت لوحة '+(name()||'المعرفة')+'</h2>'+thread(true)+'<p>من خيوط تراثنا نسجنا المعرفة، ومن أجزاء صغيرة صنعنا إنجازًا كبيرًا</p>'+controls()+'<button class="bk-primary" onclick="goToStage(4)">انتقل إلى محطة صِل الكسر بالرسم</button></section>';
+  }
+  function render(){return '<section id="kas-book" class="'+(effects?'':'bk-still')+'" dir="rtl">'+speaker()+(page<0?cover():page===9?finale():spread())+'</section>';}
+  function redraw(){const el=root();if(el)el.outerHTML=render();}
+  function stop(){
+    ++sequence;cancelAnimationFrame(frame);player.pause();key=null;
+    root()?.classList.remove('bk-speaking','bk-character-talking','bk-kas-talking');
+    if(guide())guide().hidden=true;updatePlay();
+  }
+  function leave(){ clearTimeout(transition);stop();page=-1; }
+  function reveal(focus=false){ready=true;if(calm&&!practice)return;const box=root()?.querySelector('.bk-challenge');if(box){BookScenes.beginChallenge();box.hidden=false;if(focus)box.querySelector('h3').focus();}}
+  function updatePlay(){
+    const btn=root()?.querySelector('[data-bk-play]');
+    if(btn)btn.textContent=(player.paused||key==='instructions')?(btn.dataset.idleLabel||'استمع'):'إيقاف مؤقت';
+  }
+  function animate(){
+    const el=root();
+    if(!el||player.paused)return;
+    const envelope=BOOK_VOICES[key]?.mouth;
+    if(envelope)el.style.setProperty('--bk-mouth',(Number(envelope[Math.floor(player.currentTime*20)])||0)/9);
+    if(typeof key==='number' && player.duration>0)el.dataset.phase=player.currentTime/player.duration<.5?'first':'second';
+    frame=requestAnimationFrame(animate);
+  }
+  function current(){return page<0?'intro':page===9?'ending':page;}
+  async function play(k=current()){
+    stopAllLearningAudio();const token=sequence;
+    if(!soundEnabled){if(typeof k==='number')reveal();showToast('الصوت مكتوم. يمكنك قراءة الحكاية أو تفعيل الصوت.');return;}
+    const entry=BOOK_VOICES[k];if(!entry || (k!=='intro'&&!entry.src)){if(typeof k==='number')reveal();return;}
+    key=k;lastLearningAudio={type:'book',key:k};player.src=k==='intro'?kasroonStageCheers.find(clip=>clip.stage===3).source:(window.BOOK_FILES?.[entry.src]||entry.src);player.volume=volume;
+    const caption=root()?.querySelector('.bk-caption');if(caption){caption.textContent=typeof k==='number'?entry.text:'';caption.hidden=calm||typeof k!=='number';}
+    try{await player.play();}catch{if(sequence===token&&typeof k==='number')reveal();}
+  }
+  player.onplaying=()=>{if(key===null)return;if(guide())guide().hidden=typeof key==='number';root()?.classList.toggle('bk-speaking',typeof key==='number');root()?.classList.toggle('bk-character-talking',typeof key==='number');root()?.classList.toggle('bk-kas-talking',typeof key!=='number');updatePlay();cancelAnimationFrame(frame);animate();};
+  player.onpause=()=>{if(guide())guide().hidden=true;root()?.classList.remove('bk-speaking','bk-character-talking','bk-kas-talking');updatePlay();};
+  player.onended=()=>{if(guide())guide().hidden=true;if(typeof key==='number')reveal();key=null;root()?.classList.remove('bk-speaking','bk-character-talking','bk-kas-talking');updatePlay();};
+  player.onerror=()=>{if(typeof key==='number')reveal();updatePlay();};
+  function toggle(){if(key==='instructions')return play();if(key!==null&&!player.ended){if(player.paused)player.play().catch(()=>reveal());else player.pause();}else play();}
+  function rustle(){
+    if(calm||!effects||!soundEnabled||access.quiet)return;
+    try{const ctx=getAudioCtx(),buf=ctx.createBuffer(1,ctx.sampleRate*.22,ctx.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.sin(i/a.length*Math.PI)**2*.18*volume;
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;s.buffer=buf;s.connect(f);f.connect(ctx.destination);s.start();}catch{}
+  }
+  function turn(i){
+    if(i< -1||i>9||i===9&&state.openedCards.size!==9)return;
+    clearTimeout(transition);stopAllLearningAudio();rustle();const old=page;page=i;practice=false;
+    if(i>=0&&i<9){BookScenes.reset(i);found.add(i);}
+    ready=calm||access.manualAudio||!soundEnabled||state.openedCards.has(i);
+    redraw();
+    if(!calm&&ready&&i>=0&&i<9)BookScenes.beginChallenge();
+    const book = root();
+    book?.classList.add(old<i?'bk-forward':'bk-back');
+    if(i>=0&&i<9&&old!==i&&effects&&!access.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches && book){
+      const paper=book.querySelector('.bks-paper-lift');
+      if(paper){
+        book.classList.add('bk-paper-opening');
+        const settle=(event)=>{
+          if(event.target!==paper||event.animationName!=='paper-lift')return;
+          book.classList.remove('bk-paper-opening');
+          paper.removeEventListener('animationend',settle);paper.removeEventListener('animationcancel',settle);
+        };
+        paper.addEventListener('animationend',settle);
+        paper.addEventListener('animationcancel',settle);
+      }
+    }
+    book?.querySelector('#bk-heading')?.focus({preventScroll:true});
+    if((!calm||i===-1)&&!access.manualAudio&&soundEnabled)play();
+  }
+  function open(){clearTimeout(transition);if(page!==-1)return;root()?.classList.add('bk-opening');transition=setTimeout(()=>turn(0),calm||access.motion?0:460);}
+  function restore(){
+    try{const ids=JSON.parse(sessionStorage.getItem('kasroon-book:'+state.studentName)||'[]');for(const id of ids)if(Number.isInteger(id)&&id>=0&&id<9)state.openedCards.add(id);if(state.openedCards.size===9)markTaskComplete(3,'concepts');}catch{}
+  }
+  function answer(correct,hint){
+    if(page<0||page>8)return;
+    const box=root().querySelector('.bk-answer');stopAllLearningAudio();
+    if(!correct){box.textContent=(hint||CONCEPTS[page].text)+' أعد المحاولة، لا تستسلم، فأنت تستطيع!';if(!calm&&!access.manualAudio)play('retry');return;}
+    const first=!state.openedCards.has(page);state.openedCards.add(page);
+    try{sessionStorage.setItem('kasroon-book:'+state.studentName,JSON.stringify([...state.openedCards]));}catch{}
+    if(state.openedCards.size===9)markTaskComplete(3,'concepts');
+    root().querySelector('.bk-nav').outerHTML=nav();
+    box.innerHTML=mascot('bk-cheer')+'<strong>أحسنت'+(name()?' يا '+name():'')+'! '+(first?'أضفت غرزة إلى لوحة معرفتك.':'أتقنت هذه الحكاية.')+'</strong> '+(state.openedCards.size===9?'<button class="bk-primary" onclick="KasBook.turn(9)">شاهد لوحتك المكتملة</button>':'');
+    if(!calm&&!access.manualAudio)play('success');if(effects&&soundEnabled)playCelebrationEffect('applause');
+  }
+  async function exportPage(){
+    if(window.BOOK_FILES)return document.documentElement.outerHTML;
+    const doc=document.documentElement.cloneNode(true), files={};
+    const asData=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+    const read=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r;};
+    const assets=[...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp',...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
+    await Promise.all([...new Set(assets)].map(async path=>{files[path]=await asData(await (await read(path)).blob());if(path.endsWith('.webp')||path.endsWith('.mp4'))files[path.split('/').pop()]=files[path];}));
+    const pre=document.createElement('script');pre.textContent='window.BOOK_FILES='+JSON.stringify(files);doc.querySelector('head').append(pre);
+    await Promise.all([...doc.querySelectorAll('script[src^="book/"],link[href^="book/"]')].map(async node=>{
+      const js=node.tagName==='SCRIPT', next=document.createElement(js?'script':'style');
+      next.textContent=await (await read(node.getAttribute(js?'src':'href'))).text();node.replaceWith(next);
+    }));
+    const html=doc.outerHTML;
+    const mediaPattern=/media\/[a-f0-9]{20}\.(?:webp|mp3)/g;
+    const embedded=new Map();
+    await Promise.all([...new Set(html.match(mediaPattern)||[])].map(async path=>{
+      embedded.set(path,await asData(await (await read(path)).blob()));
+    }));
+    return html.replace(mediaPattern,path=>embedded.get(path));
+  }
+  function switchStep(next){stopAllLearningAudio();practice=next;redraw();if(next){BookScenes.beginChallenge();root()?.querySelector('.bk-challenge h3')?.focus();}else root()?.querySelector('#bk-heading')?.focus();}
+  return {switchStep,exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
+})();
+window.bookAnswer = KasBook.answer;
