@@ -953,6 +953,12 @@
       if(status)status.textContent=introSequenceStatus;
       if(start){start.disabled=introSequenceActive;start.textContent=introSequenceStep===3?'↻ أعد جولة الترحيب':'▶ ابدأ الترحيب والتعليمات وكسرون';}
       if(stop)stop.hidden=!introSequenceActive;
+      const hero=document.getElementById('welcomePlayBtn');
+      if(hero){
+        hero.textContent=introSequenceActive?'إيقاف جولة الترحيب':'تشغيل الترحيب';
+        hero.setAttribute('aria-pressed',String(introSequenceActive));
+        document.getElementById('welcomeAudioStatus').textContent=introSequenceStatus;
+      }
     }
     function stopIntroSequence() {
       introSequenceRequest++;
@@ -988,12 +994,12 @@
       catch(error){
         if(request!==introSequenceRequest)return;
         introSequenceActive=false;
-        introSequenceStatus=error.name==='NotAllowedError'?'اضغط زر بدء الجولة: سيعمل الترحيب، ثم التعليمات، ثم كسرون.':'تعذّر بدء الصوت. اضغط زر بدء الجولة للمحاولة مجددًا.';
+        introSequenceStatus=error.name==='NotAllowedError'?'اضغط «تشغيل الترحيب» لسماع الترحيب ثم التعليمات ثم كسرون.':'تعذّر بدء الصوت. اضغط زر بدء الجولة للمحاولة مجددًا.';
         updateIntroSequenceControls();
       }
     }
     function startIntroSequence(automatic=false) {
-      if(automatic && (calm || access.manualAudio || !soundEnabled || state.currentStage!==1))return;
+      if(automatic && (access.manualAudio || !soundEnabled || state.currentStage!==1))return;
       if(!soundEnabled){showToast('فعّل الصوت أولًا');return;}
       stopAllLearningAudio();
       introSequenceStep=0;introSequenceActive=true;
@@ -1789,7 +1795,7 @@
       const clip=kasroonStageCheers.find(item=>item.stage===stage);if(!clip)return;
       const caption=document.getElementById('stageArrivalCaption');if(caption){caption.textContent=clip.text;document.getElementById('stageArrivalPanel').hidden=false;}
       playKasroonVoice(clip.id,
-        stage===1 && !requested ? () => playWelcomeAudio(true) : null,
+        null,
         requested ? null : request => {
           document.addEventListener('click', event => {
             if(event.isTrusted && request===kasroonVoiceRequest && state.currentStage===stage)
@@ -1826,7 +1832,8 @@
       announceLearning(STAGES.find(stage => stage.id === id)?.title || 'نشاط التعلم');
       window.scrollTo({ top: 0, behavior: calm || access.motion ? 'instant' : 'smooth' });
       if(stageChanged){
-        if(id===3) KasBook.arrive();
+        if(id===1) startIntroSequence(true);
+        else if(id===3) KasBook.arrive();
         else playStageCheer(id);
       }
     }
@@ -1968,7 +1975,7 @@
               <p class="mt-2 text-base font-bold leading-loose">«أنا كسرون، من بيّارات يافا جيت، وبأسرار الكسور إلكم حكيت!»</p>
               <div class="welcome-choices">
                 <button onclick="goToStage(2)" class="btn-primary px-6 py-3 rounded-2xl font-extrabold">ابدأ رحلتك</button>
-                <button id="welcomePlayBtn" type="button" onclick="playWelcomeAudio()" aria-pressed="false" class="calm-link tatreez-secondary">تشغيل الترحيب</button>
+                <button id="welcomePlayBtn" type="button" onclick="introSequenceActive ? stopIntroSequence() : startIntroSequence()" aria-pressed="false" class="calm-link tatreez-secondary">تشغيل الترحيب</button>
               </div>
               <p id="welcomeAudioStatus" role="status" class="welcome-status"></p>
             </div>
@@ -3153,7 +3160,7 @@
       updateChrome();
       improveSemantics();
       KasBook.restore();
-      playStageCheer(1);
+      startIntroSequence(true);
     });
   </script>
 <script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script></body>
