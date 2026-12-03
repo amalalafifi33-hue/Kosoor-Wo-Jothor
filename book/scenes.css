@@ -96,21 +96,22 @@
   transform-origin:50% 75%;
 }
 #kas-book.bk-paper-opening .bks-paper-lift {
-  animation:paper-lift 660ms cubic-bezier(.24,.64,.28,1) both;
+  animation:paper-lift 1950ms cubic-bezier(.24,.64,.28,1) both;
 }
-#kas-book.bk-paper-opening .bks-crease { animation:paper-shadow 660ms ease-out both; }
-#kas-book.bk-paper-opening .bks-fold { animation:paper-fold 660ms ease-out both; transform-origin:50% 100%; }
+#kas-book.bk-paper-opening .bks-crease { animation:paper-shadow 1950ms ease-out both; }
+#kas-book.bk-paper-opening .bks-fold { animation:paper-fold 1950ms ease-out both; transform-origin:50% 100%; }
 #kas-book.bk-paper-opening .bks-unit { animation:paper-disks 510ms 125ms ease-out backwards; }
 #kas-book.bk-paper-opening .bks-unit:nth-child(2) { animation-delay:165ms; }
 #kas-book.bk-paper-opening .bks-piece { animation:paper-parts 365ms calc(165ms + var(--paper-delay,0ms)) ease-out both; }
 @keyframes paper-lift {
-  0%,12% { transform:translateY(.55rem) rotateX(-65deg) scale(.91); filter:brightness(1.08); }
-  63% { transform:translateY(-.72rem) translateZ(21px) rotateX(9deg) rotateY(-12deg); filter:brightness(1); }
-  83% { transform:translateY(.11rem) rotateX(-3deg) rotateY(-7deg); }
+  0%,25% { transform:translateY(.62rem) rotateX(-69deg) scale(.98); filter:brightness(1.04); }
+  48% { transform:translateY(.36rem) rotateX(-44deg) rotateY(-4deg); }
+  75% { transform:translateY(-.10rem) translateZ(5px) rotateX(-10deg) rotateY(-8deg); filter:brightness(1); }
+  91% { transform:rotateX(4deg) rotateY(-9deg); }
   100% { transform:rotateX(3deg) rotateY(-9deg); }
 }
-@keyframes paper-shadow { 0%,12%{opacity:.28;transform:scaleX(.64)} 67%{opacity:.63;transform:scaleX(1.1)} 100%{opacity:1;transform:scaleX(.96)} }
-@keyframes paper-fold { 0%,12%{transform:scaleY(.15)} 100%{transform:scaleY(1)} }
+@keyframes paper-shadow { 0%,25%{opacity:.28;transform:scaleX(.64)} 72%{opacity:.68;transform:scaleX(.92)} 100%{opacity:1;transform:scaleX(.96)} }
+@keyframes paper-fold { 0%,25%{transform:scaleY(.15)} 100%{transform:scaleY(1)} }
 @keyframes paper-disks {
   from{transform:rotateX(47deg) translateY(.24rem);filter:drop-shadow(0 1px #fff8e5)}
   64%{transform:rotateX(-6deg) translateY(-.35rem)}
@@ -157,11 +158,11 @@ body.reduce-motion #kas-book.bk-character-talking .bks-clay-smile,
   pointer-events:none;filter:drop-shadow(0 1px 1px #654c3544);
 }
 #kas-book.bk-paper-opening .bks-sticker {
-  display:block;animation:sticker-to-yarn 660ms linear both;
+  display:block;animation:sticker-to-yarn 1950ms linear both;
 }
-#kas-book.bk-paper-opening .bks-yarn-face {animation:yarn-from-sticker 660ms linear both}
-@keyframes sticker-to-yarn { 0%,38%{opacity:1} 62%,100%{opacity:0} }
-@keyframes yarn-from-sticker { 0%,38%{opacity:0} 62%,100%{opacity:1} }
+#kas-book.bk-paper-opening .bks-yarn-face {animation:yarn-from-sticker 1950ms linear both}
+@keyframes sticker-to-yarn { 0%,34%{opacity:1} 72%,100%{opacity:0} }
+@keyframes yarn-from-sticker { 0%,34%{opacity:0} 72%,100%{opacity:1} }
 @media(prefers-reduced-motion:reduce) {
   #kas-book.bk-paper-opening .bks-sticker {display:none}
 }

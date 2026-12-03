@@ -7,14 +7,15 @@ window.KasBook = (() => {
   const player = new Audio();
   player.preload = 'none';
   let page = -1, key = null, sequence = 0, frame = 0, transition = 0;
-  let ready = false, practice = false, volume = .85, effects = true;
+  let ready = false, practice = false, reading = false, volume = .85, effects = true;
   const found = new Set();
   const file = name => window.BOOK_FILES?.[name] || 'book/' + name;
-  const mascot = (cl='') => '<img class="bk-kas '+cl+'" src="'+file('kasroon.webp')+'" alt="كسرون، برتقالة يافا">';
+  const kasroonBlink = '<g class="character-blink"><path fill="#f79a27" d="M63 113Q64 94 83 96Q99 96 104 112Q97 124 66 130Z M126 106Q126 88 143 88Q158 88 160 104Q154 117 128 119Z"/><path d="M66 116q14 6 32-5m32-5q11 5 25-3" fill="none" stroke="#723519" stroke-width="3.4" stroke-linecap="round"/></g>';
+  const mascot = (cl='') => '<svg class="bk-kas '+cl+'" viewBox="0 0 240 320" role="img" aria-label="كسرون، برتقالة يافا"><image href="'+file('kasroon.webp')+'" width="240" height="320"/>'+kasroonBlink+'</svg>';
   function speaker(){
     return '<div class="bk-kas-guide" hidden>'+
       '<svg class="bk-kas-guide-face" viewBox="0 0 240 320" role="img" aria-label="كسرون، برتقالة يافا">'+
-      '<image href="'+file('kasroon.webp')+'" x="0" y="0" width="240" height="320"/>'+
+      '<image href="'+file('kasroon.webp')+'" x="0" y="0" width="240" height="320"/>'+kasroonBlink+
       '<path class="bk-kas-guide-jaw" d="M101 136Q117 145 132 132Q131 153 118 156Q108 156 101 136Z" fill="#6e291c"/>'+
       '<path class="bk-kas-guide-lip" d="M106 145Q118 139 128 145Q124 153 118 153Q110 153 106 145Z" fill="#f08467"/>'+
       '</svg></div>';
@@ -52,14 +53,26 @@ window.KasBook = (() => {
   function finale(){
     return nav()+'<section class="bk-finale"><div class="bk-family">'+CONCEPTS.map(c=>BookScenes.portrait(c.id)).join('')+'</div>'+mascot()+'<h2 tabindex="-1" id="bk-heading">اكتملت لوحة '+(name()||'المعرفة')+'</h2>'+thread(true)+'<p>من خيوط تراثنا نسجنا المعرفة، ومن أجزاء صغيرة صنعنا إنجازًا كبيرًا</p>'+controls()+'<button class="bk-primary" onclick="goToStage(4)">انتقل إلى محطة صِل الكسر بالرسم</button></section>';
   }
-  function render(){return '<section id="kas-book" class="'+(effects?'':'bk-still')+'" dir="rtl">'+speaker()+(page<0?cover():page===9?finale():spread())+'</section>';}
+  function readingTab(){
+    return '<div class="bk-reading-bookmark"><button type="button" class="bk-reading-open" onclick="KasBook.openReading(true)"><span aria-hidden="true">✦</span> أسئلة الكتاب</button></div>';
+  }
+  function render(){return '<section id="kas-book" class="'+(effects?'':'bk-still')+'" dir="rtl">'+speaker()+(reading?'<section class="bk-reading-leaf" aria-labelledby="bk-reading-title">'+renderBookReading()+'</section>':readingTab()+(page<0?cover():page===9?finale():spread()))+'</section>';}
+  function openReading(next){
+    clearTimeout(transition);
+    stopAllLearningAudio();
+    reading=next;calmRead=false;
+    document.getElementById('kasroonHintReadout').hidden=true;
+    renderStage();
+    const anchor=root()?.querySelector(next?'#bk-reading-title':'.bk-reading-open');
+    anchor?.focus();
+  }
   function redraw(){const el=root();if(el)el.outerHTML=render();}
   function stop(){
     ++sequence;cancelAnimationFrame(frame);player.pause();key=null;
     root()?.classList.remove('bk-speaking','bk-character-talking','bk-kas-talking');
     if(guide())guide().hidden=true;updatePlay();
   }
-  function leave(){ clearTimeout(transition);stop();page=-1; }
+  function leave(){ clearTimeout(transition);stop();page=-1;reading=false; }
   function reveal(focus=false){ready=true;if(calm&&!practice)return;const box=root()?.querySelector('.bk-challenge');if(box){BookScenes.beginChallenge();box.hidden=false;if(focus)box.querySelector('h3').focus();}}
   function updatePlay(){
     const btn=root()?.querySelector('[data-bk-play]');
@@ -137,7 +150,7 @@ window.KasBook = (() => {
     const doc=document.documentElement.cloneNode(true), files={};
     const asData=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
     const read=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r;};
-    const assets=[...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp',...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
+    const assets=[...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp','book/island/grandmother.webp','book/roots/theme.mp3','audio/hotspot-0.mp3','audio/hotspot-2.mp3',...[0,1,2].map(i=>'book/island/arrival-'+i+'.mp3'),...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
     await Promise.all([...new Set(assets)].map(async path=>{files[path]=await asData(await (await read(path)).blob());if(path.endsWith('.webp')||path.endsWith('.mp4'))files[path.split('/').pop()]=files[path];}));
     const pre=document.createElement('script');pre.textContent='window.BOOK_FILES='+JSON.stringify(files);doc.querySelector('head').append(pre);
     await Promise.all([...doc.querySelectorAll('script[src^="book/"],link[href^="book/"]')].map(async node=>{
@@ -153,6 +166,6 @@ window.KasBook = (() => {
     return html.replace(mediaPattern,path=>embedded.get(path));
   }
   function switchStep(next){stopAllLearningAudio();practice=next;redraw();if(next){BookScenes.beginChallenge();root()?.querySelector('.bk-challenge h3')?.focus();}else root()?.querySelector('#bk-heading')?.focus();}
-  return {switchStep,exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
+  return {switchStep,openReading,get isReading(){return reading;},exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
 })();
 window.bookAnswer = KasBook.answer;

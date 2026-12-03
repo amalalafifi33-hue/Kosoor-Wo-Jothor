@@ -49,3 +49,18 @@ body.reduce-motion #kas-book.bk-kas-talking :is(.bk-kas-guide-jaw,.bk-kas-guide-
 @media(prefers-reduced-motion:reduce){
   #kas-book.bk-kas-talking :is(.bk-kas-guide-jaw,.bk-kas-guide-lip){opacity:0}
 }
+
+/* The comprehension questions are a page of the book, not another station. */
+#kas-book .bk-reading-bookmark{display:flex;justify-content:flex-end;padding-block:.12rem .6rem}
+#kas-book :is(.bk-reading-open,.bk-reading-back){min-height:44px;font-weight:800;padding:.45rem .85rem;border:1px solid #b99c6d;border-radius:.55rem;background:#fff4d9;color:#62313b}
+#kas-book .bk-reading-open{box-shadow:inset 0 0 0 2px #fff9eb,inset 0 0 0 3px #af7f60;}
+#kas-book .bk-reading-open span{color:#a13c48;padding-inline-end:.25rem}
+#kas-book .bk-reading-leaf{border:3px solid #855143;border-bottom-width:5px;border-radius:.8rem;background:linear-gradient(270deg,#efdfbd 0,#fff9e9 1.25rem,#fffaf0 85%,#f7ecce);box-shadow:0 4px #d1c1a1;padding:clamp(.9rem,3vw,1.7rem);min-width:0}
+#kas-book .bk-reading-leaf::before{content:"";display:block;height:.37rem;margin-bottom:.9rem;background:repeating-linear-gradient(45deg,transparent 0 3px,#a4554a 3px 4px,transparent 4px 7px),repeating-linear-gradient(-45deg,transparent 0 3px,#a4554a 3px 4px,transparent 4px 7px)}
+#kas-book .bk-reading-kicker{font-size:.77rem;font-weight:800;color:#845343}
+#kas-book #bk-reading-title{font-size:clamp(1.4rem,3vw,2.15rem);font-weight:900;color:#682e3a;line-height:1.4}
+#kas-book .bk-reading-tabs{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+#kas-book .bk-reading-tabs button{min-height:44px;border:1px solid #c9b687;border-radius:.55rem;background:#fff9e9;color:#453d2b;padding:.33rem .65rem;font-weight:800;text-align:start}
+#kas-book .bk-reading-tabs button[aria-pressed=true]{background:#425b45;color:#fff8e8;border-color:#425b45}
+#kas-book .bk-reading-tabs button span{margin-inline-end:.45rem;font-size:.86em}
+#kas-book .bk-reading-count{font-size:.78rem;font-weight:800;color:#675b40;margin-inline-start:auto}

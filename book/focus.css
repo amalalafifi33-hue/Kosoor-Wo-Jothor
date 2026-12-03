@@ -14,7 +14,7 @@
 .calm-journey #journeyNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.35rem}
 .calm-journey #mainLearning{grid-column:1/-1;width:100%;max-width:55rem;margin-inline:auto}
 .calm-journey #stageContainer{min-height:0;border:1px solid #d9e1d8;background:#fffefa;box-shadow:0 8px 26px #24493b0c}
-.calm-journey #stageArrivalPanel,.calm-journey .wave-bar,.calm-journey #dialogueSceneDots,.calm-journey #dlgAutoBtn{display:none!important}
+.calm-journey #stageArrivalPanel,.calm-journey .wave-bar,.calm-journey #dialogueSceneDots{display:none!important}
 .calm-journey #activityInstruction{font-size:1rem;background:#eef4ed;border-inline-start:3px solid #4f7450}
 .calm-chapter,.calm-step{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;color:#315748;font-size:.95rem;font-weight:750}
 .calm-chapter{padding-block:.35rem .65rem;border-bottom:1px solid #d9e1d8}
@@ -46,12 +46,7 @@ body:not(.calm-journey) :is(.calm-chapter,#calmMapToggle){display:none}
 .calm-mini-video{margin-top:.5rem}
 .calm-mini-video video{display:block;width:100%;aspect-ratio:16/9;margin-top:.55rem;border-radius:.6rem;background:#f4f2e7}
 .calm-mini-video p{margin-top:.55rem;font-size:.92rem;line-height:1.65}
-.calm-journey #dialogueModal [data-portrait]{display:none}
-.calm-journey #dialogueModal[data-speaker="ليان"] [data-portrait="layan"],.calm-journey #dialogueModal[data-speaker="زيد"] [data-portrait="zaid"]{display:flex}
-.calm-journey #dialogueModal .dialogue-core{display:flex;flex-direction:column;align-items:center;gap:.65rem}
-.calm-journey #dialogueModal .dialogue-core>div:has(#dialogueBubble){order:2;width:100%}
 .calm-journey #dialogueBubble{min-height:0;font-size:1.05rem;line-height:1.9}
-.calm-journey #dialogueModal [data-portrait] img{width:4.3rem;height:4.3rem;scale:1;box-shadow:none}
 @media(max-width:540px){.calm-journey .journey-tools{width:100%}.calm-journey .journey-header .max-w-7xl{gap:.45rem}.calm-journey #journeyExtras[open] .journey-extras-panel{inset-inline-end:auto;inset-inline-start:0}.calm-journey #mainLearning{margin-inline:0}.calm-journey #kas-book .bk-front{gap:.8rem}.calm-journey #kas-book .bk-front .bk-kas{display:none}}
 .welcome-choices{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin-top:.85rem}
 .welcome-choices .btn-primary{margin-top:0}
