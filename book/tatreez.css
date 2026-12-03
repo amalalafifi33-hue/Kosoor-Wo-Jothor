@@ -124,3 +124,94 @@ body:not(.high-contrast) #journeyNav button::before{width:16px;background-color:
 @media(forced-colors:active){
   .bk-leaf::before,.bk-finale::before,.welcome-options::before,#journeyNav button::before,[id$="Modal"] > div:first-child::before{display:none}
 }
+
+/* Listening room: linen pages, embroidered corners, and the journey's olive and red palette. */
+#stageContainer[data-stage="8"] :is(#calmLesson,#calmQuestion,.listening-story) {
+  scroll-margin-block-start: 7rem;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] {
+  --listen-edge: #cfb99b;
+  --listen-linen: #f5e8d2;
+  background: var(--t-warp), var(--t-paper);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] h2 {
+  color: var(--t-red);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] button[onclick^="setListenTab"] {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--listen-edge);
+  background: var(--t-paper);
+  color: var(--t-red);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] button[onclick^="setListenTab"].text-white {
+  background: var(--t-red);
+  color: white;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] #calmLesson > div:has(button[onclick="toggleListenAudio()"]) {
+  padding: clamp(.85rem, 3vw, 1.25rem);
+  background: var(--t-cloth), linear-gradient(135deg, #335b47, var(--t-olive));
+  border: 1px solid #214334;
+  outline: 1px dashed #d7ba8a;
+  outline-offset: -6px;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] button[onclick="toggleListenAudio()"] {
+  background: var(--t-linen);
+  color: var(--t-red);
+  border: 2px solid #cda973;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .wave-bar {
+  background-color: #e8c899;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story {
+  position: relative;
+  border-color: var(--listen-edge);
+  background: var(--t-warp), var(--t-paper);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure {
+  position: relative;
+  margin: 0;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure::before,
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure::after {
+  content: "";
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  width: clamp(2rem, 7vw, 5rem);
+  aspect-ratio: 102 / 79;
+  background: var(--map-embroidery) no-repeat top left / contain;
+  pointer-events: none;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure::after {
+  left: auto;
+  right: .5rem;
+  transform: scaleX(-1);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story svg > rect:first-child {
+  fill: #fff7e9;
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story svg > path:nth-child(2) {
+  fill: var(--listen-linen);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .story-caption {
+  background: var(--listen-linen);
+  color: var(--t-ink);
+  border-block: 1px dashed var(--listen-edge);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] .story-dots [aria-current="step"] .story-dot {
+  background: var(--t-red);
+}
+body:not(.high-contrast) #stageContainer[data-stage="8"] #calmQuestion {
+  background: var(--t-warp), var(--t-paper);
+  border-color: var(--listen-edge);
+  border-inline-start: 3px solid var(--t-red);
+}
+#stageContainer[data-stage="8"] button:focus-visible {
+  outline: 3px solid #14606b;
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  #stageContainer[data-stage="8"] .listening-story figure::before,
+  #stageContainer[data-stage="8"] .listening-story figure::after { display: none; }
+}
