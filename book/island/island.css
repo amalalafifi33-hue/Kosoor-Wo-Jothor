@@ -1,7 +1,7 @@
 /* New island visitor. Map buttons, station films and learning controls keep their layout. */
-.island-grandmother{position:absolute;width:8.5%;height:auto;overflow:visible;pointer-events:none;transform:translate(-50%,-98%);}
+.island-grandmother{position:absolute;width:12.2%;height:auto;overflow:visible;pointer-events:none;transform:translate(-38%,-98%);}
 .grand-shadow{fill:#392819;opacity:.28}
-.grand-body{transform-origin:262px 758px}
+.grand-body{transform-origin:232px 749px}
 .grand-walking .grand-body{animation:grand-step .44s ease-in-out infinite}
 @keyframes grand-step{0%,100%{transform:rotate(-1.45deg)}50%{transform:translateY(-10px) rotate(1.45deg)}}
 .grand-eyelids{animation:grand-blink 11.6s ease-in-out infinite}

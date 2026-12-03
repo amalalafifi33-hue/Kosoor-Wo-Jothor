@@ -150,22 +150,89 @@ window.KasBook = (() => {
     const doc=document.documentElement.cloneNode(true), files={};
     const asData=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
     const read=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r;};
-    const assets=[...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp','book/island/grandmother.webp','book/roots/theme.mp3','audio/hotspot-0.mp3','audio/hotspot-2.mp3',...[0,1,2].map(i=>'book/island/arrival-'+i+'.mp3'),...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
+    const assets=[...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/welcome-sequence.mp3','book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp','book/island/grandmother.webp','book/roots/theme.mp3','audio/hotspot-0.mp3','audio/hotspot-2.mp3',...[0,1,2].map(i=>'book/island/arrival-'+i+'.mp3'),...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
     await Promise.all([...new Set(assets)].map(async path=>{files[path]=await asData(await (await read(path)).blob());if(path.endsWith('.webp')||path.endsWith('.mp4'))files[path.split('/').pop()]=files[path];}));
     const pre=document.createElement('script');pre.textContent='window.BOOK_FILES='+JSON.stringify(files);doc.querySelector('head').append(pre);
     await Promise.all([...doc.querySelectorAll('script[src^="book/"],link[href^="book/"]')].map(async node=>{
       const js=node.tagName==='SCRIPT', next=document.createElement(js?'script':'style');
       next.textContent=await (await read(node.getAttribute(js?'src':'href'))).text();node.replaceWith(next);
     }));
-    const html=doc.outerHTML;
-    const mediaPattern=/media\/[a-f0-9]{20}\.(?:webp|mp3)/g;
-    const embedded=new Map();
-    await Promise.all([...new Set(html.match(mediaPattern)||[])].map(async path=>{
-      embedded.set(path,await asData(await (await read(path)).blob()));
-    }));
-    return html.replace(mediaPattern,path=>embedded.get(path));
+    return doc.outerHTML;
   }
   function switchStep(next){stopAllLearningAudio();practice=next;redraw();if(next){BookScenes.beginChallenge();root()?.querySelector('.bk-challenge h3')?.focus();}else root()?.querySelector('#bk-heading')?.focus();}
   return {switchStep,openReading,get isReading(){return reading;},exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
 })();
 window.bookAnswer = KasBook.answer;
+
+/* One continuous intro recording keeps the same voices and needs only one browser
+   playback permission. This runs before the page's DOMContentLoaded initializer. */
+(() => {
+  const seenKey = 'fractions-welcome-sequence-heard-v2';
+  const audioPath = 'book/welcome-sequence.mp3';
+  const sectionStarts = [37.28263, 44.94864];
+  const sectionLabels = ['١ / ٣ · رسالة الترحيب', '٢ / ٣ · تعليمات البداية', '٣ / ٣ · كسرون يعرّف بنفسه'];
+  const enabledStores = () => [() => window.localStorage, () => window.sessionStorage];
+  let heardThisPage = false;
+  function markHeard() {
+    heardThisPage = true;
+    for (const open of enabledStores()) {
+      try { open().setItem(seenKey, '1'); break; } catch (_) {}
+    }
+  }
+  function updateSection() {
+    if (!introSequenceActive || introSequenceAudio.paused) return;
+    const now = introSequenceAudio.currentTime;
+    const step = now >= sectionStarts[1] ? 2 : now >= sectionStarts[0] ? 1 : 0;
+    if (step === introSequenceStep) return;
+    introSequenceStep = step;
+    introSequenceStatus = sectionLabels[step];
+    updateIntroSequenceControls();
+    updateKasroonSpeakingAnimation();
+  }
+  introSequenceAudio.addEventListener('timeupdate', updateSection);
+  isFirstSiteVisit = function () {
+    if (heardThisPage) return false;
+    for (const open of enabledStores()) {
+      try { if (open().getItem(seenKey) === '1') return false; } catch (_) {}
+    }
+    return true;
+  };
+  startIntroSequence = async function (automatic = false) {
+    if (automatic && (access.manualAudio || !soundEnabled || state.currentStage !== 1)) return;
+    if (!soundEnabled) { showToast('فعّل الصوت أولًا'); return; }
+    stopAllLearningAudio();
+    introSequenceStep = 0;
+    introSequenceActive = true;
+    introSequenceStatus = sectionLabels[0];
+    const request = ++introSequenceRequest;
+    introSequenceAudio.src = window.BOOK_FILES?.[audioPath] || audioPath;
+    introSequenceAudio.playbackRate = 1;
+    const fail = blocked => {
+      if (request !== introSequenceRequest || !introSequenceActive) return;
+      introSequenceActive = false;
+      introSequenceStep = -1;
+      introSequenceStatus = blocked
+        ? 'اضغط «تشغيل الترحيب» مرة واحدة، وبعدها بتشتغل التعليمات ثم كسرون لحالهم.'
+        : 'تعذّر تشغيل جولة الترحيب. اضغط «تشغيل الترحيب» للمحاولة مجددًا.';
+      updateIntroSequenceControls();
+      updateKasroonSpeakingAnimation();
+    };
+    introSequenceAudio.onended = () => {
+      if (request !== introSequenceRequest || !introSequenceActive) return;
+      introSequenceActive = false;
+      introSequenceStep = 3;
+      kasroonGreeted = true;
+      introSequenceStatus = 'انتهت جولة الترحيب. أهلًا بك في رحلة الكسور!';
+      updateIntroSequenceControls();
+      updateKasroonSpeakingAnimation();
+    };
+    introSequenceAudio.onerror = () => fail(false);
+    updateIntroSequenceControls();
+    try {
+      await introSequenceAudio.play();
+      if (request === introSequenceRequest && introSequenceActive) markHeard();
+    } catch (error) {
+      fail(error.name === 'NotAllowedError');
+    }
+  };
+})();

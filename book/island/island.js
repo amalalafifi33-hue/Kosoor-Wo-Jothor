@@ -6,20 +6,18 @@ window.IslandGuide = (() => {
   let point=[70,84], walk=null, session=null, frame=0;
   const reduced = ()=>access.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const asset = name => window.BOOK_FILES?.['book/island/'+name] || 'book/island/'+name;
-  // Coordinates are in the new portrait's 520 × 780 design grid.
-  const silhouette='M74 780 L83 687 Q63 683 60 654 L51 634 Q40 604 41 576 L32 566 Q23 548 32 488 Q24 455 35 423 Q43 375 57 337 Q70 297 88 267 Q103 242 120 228 Q139 211 158 208 L178 202 Q169 176 169 154 Q166 122 171 87 Q176 48 201 25 Q221 7 259 6 Q291 4 314 27 Q339 50 349 89 Q355 114 355 154 Q356 185 344 206 Q370 209 389 222 Q413 238 425 272 Q434 304 438 341 Q445 384 453 429 L460 482 L475 590 Q464 598 443 601 Q445 637 439 652 Q435 674 420 690 Q409 705 397 706 Q391 703 390 695 Q388 681 392 665 L387 660 Q387 642 392 621 L386 608 Q389 591 385 585 Q386 627 405 685 Q424 735 447 780Z';
+  // Exact uploaded portrait, in half-resolution design coordinates. Ground anchor stays at her feet.
+  const silhouette='M89 686 Q91 654 94 628 L101 544 L104 448 Q96 434 98 417 L99 375 Q88 379 91 361 L94 352 Q86 341 82 325 Q75 311 71 290 Q65 278 69 260 Q70 250 76 232 L82 211 Q89 188 99 174 Q110 147 132 134 Q144 124 154 123 Q149 118 164 114 L172 116 Q164 108 171 95 Q177 86 182 66 Q190 49 199 34 Q218 10 248 8 Q269 5 284 13 Q303 24 306 46 Q309 61 305 79 Q299 98 298 121 L297 128 Q309 131 319 141 Q345 168 357 185 Q367 201 370 216 L378 222 Q392 217 403 204 Q412 194 423 191 Q432 183 437 175 Q443 171 451 167 Q455 163 462 158 Q469 155 472 159 Q473 166 461 177 Q465 180 474 177 L497 173 Q504 173 504 177 Q504 182 498 184 Q505 185 501 190 L493 196 Q492 202 481 207 Q473 214 459 217 Q448 219 444 222 Q447 236 441 249 Q430 275 407 289 Q380 305 351 301 Q350 325 355 346 L353 363 Q359 409 352 437 Q356 465 359 507 L372 687 Q367 691 352 693 L352 700 Q340 707 312 712 L316 724 Q323 735 314 742 Q297 751 277 743 Q267 741 261 729 L253 718 L222 720 Q224 735 218 748 Q210 758 192 757 Q180 757 175 750 Q170 739 170 721 Q154 720 133 712 L132 740 L135 755 Q131 763 118 760 L114 757 L118 741 L119 701 Q100 696 89 686Z';
   function markup(){
-    return '<svg class="island-grandmother" data-island-grandmother viewBox="21 0 460 780" aria-hidden="true" focusable="false" style="left:'+point[0]+'%;top:'+point[1]+'%">'+
+    return '<svg class="island-grandmother" data-island-grandmother viewBox="61 0 448 768" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" style="left:'+point[0]+'%;top:'+point[1]+'%">'+
       '<defs><clipPath id="grandPortraitOutline"><path d="'+silhouette+'"/></clipPath>'+
-      '<linearGradient id="grandPortraitFade" gradientUnits="userSpaceOnUse" x1="0" y1="725" x2="0" y2="780"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
-      '<mask id="grandPortraitBase" maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="780"><rect width="520" height="725" fill="white"/><rect y="725" width="520" height="55" fill="url(#grandPortraitFade)"/></mask>'+
-      '<linearGradient id="grandLipColor" x2="0%" y2="100%"><stop stop-color="#974234"/><stop offset=".54" stop-color="#ae493e"/><stop offset="1" stop-color="#ca6356"/></linearGradient>'+
-      '<linearGradient id="grandLidColor" x2="0%" y2="100%"><stop stop-color="#ae623b"/><stop offset=".46" stop-color="#db905c"/><stop offset="1" stop-color="#e2a176"/></linearGradient></defs>'+
-      '<ellipse class="grand-shadow" cx="262" cy="765" rx="134" ry="13"/>'+
-      '<g class="grand-body"><image href="'+asset('grandmother.webp')+'" width="520" height="780" clip-path="url(#grandPortraitOutline)" mask="url(#grandPortraitBase)"/>'+
-      '<g class="grand-mouth" opacity="0"><path class="grand-lip-shape" fill="url(#grandLipColor)"/><path class="grand-mouth-inner" fill="#522820"/><path class="grand-teeth" fill="#e9c1a0" opacity=".85"/></g>'+
-      '<g class="grand-eyelids" opacity="0"><path d="M215 117 Q222 103 235 103 Q247 103 254 117 Q251 123 233 123 Q220 124 215 117Z M272 114 Q279 100 291 100 Q303 100 311 114 Q304 121 290 121 Q279 121 272 114Z" fill="url(#grandLidColor)"/>'+
-      '<path d="M217 117 Q234 125 253 116 M274 114 Q290 121 310 113" fill="none" stroke="#69412e" stroke-width="1.4" stroke-linecap="round"/></g>'+
+      '<linearGradient id="grandLipColor" x2="0%" y2="100%"><stop stop-color="#8c4b38"/><stop offset=".54" stop-color="#a05242"/><stop offset="1" stop-color="#ae654e"/></linearGradient>'+
+      '<linearGradient id="grandLidColor" x2="0%" y2="100%"><stop stop-color="#ac7355"/><stop offset=".49" stop-color="#dca37e"/><stop offset="1" stop-color="#e4ad8b"/></linearGradient></defs>'+
+      '<ellipse class="grand-shadow" cx="232" cy="751" rx="106" ry="11"/>'+
+      '<g class="grand-body"><image href="'+asset('grandmother.webp')+'" width="512" height="768" clip-path="url(#grandPortraitOutline)"/>'+
+      '<g class="grand-mouth" transform="translate(247 108.5) rotate(23)" opacity="0"><path class="grand-lip-shape" fill="url(#grandLipColor)"/><path class="grand-mouth-inner" fill="#482a21"/><path class="grand-teeth" fill="#ebd2b9" opacity=".85"/></g>'+
+      '<g class="grand-eyelids" opacity="0"><path d="M232 68Q237 61 243 64Q248 65 250 71Q244 74 239 73Q235 72 232 68ZM268 80Q274 73 280 78Q284 81 285 85Q280 87 274 85Q270 84 268 80Z" fill="url(#grandLidColor)"/>'+
+      '<path d="M233 68Q242 74 249 71 M269 80Q277 86 284 84" fill="none" stroke="#704d3a" stroke-width="1" stroke-linecap="round"/></g>'+
       '</g></svg>';
   }
   function mouthAt(samples,time){
@@ -31,11 +29,11 @@ window.IslandGuide = (() => {
   function setMouth(lips,[height,round]){
     lips.setAttribute('opacity',String(Math.min(1,height*.85)));
     if(height<.05)return;
-    const l=238+round*4, r=291-round*4;
-    lips.querySelector('.grand-lip-shape').setAttribute('d','M235 164 Q246 165 257 163 Q274 164 293 159 Q284 '+(174+height)+' 265 '+(178+height)+' Q249 '+(179+height)+' 235 164Z');
-    lips.querySelector('.grand-mouth-inner').setAttribute('d','M'+l+' 166 Q251 '+(167-round*3)+' 264 '+(167-round*3)+' Q282 166 '+r+' 161 Q283 '+(170+height)+' 265 '+(171+height)+' Q250 '+(171+height)+' '+l+' 166Z');
+    const l=-17+round*3, r=18-round*3;
+    lips.querySelector('.grand-lip-shape').setAttribute('d','M-20 0 Q-11 -2 -3 -2 Q8 -3 20 -.5 Q12 '+(3+height)+' 1 '+(5+height)+' Q-9 '+(5+height)+' -20 0Z');
+    lips.querySelector('.grand-mouth-inner').setAttribute('d','M'+l+' 0 Q-7 '+(-.6-round*2)+' 0 '+(-1-round*2)+' Q9 -1 '+r+' 0 Q8 '+(1.4+height)+' 0 '+(2+height)+' Q-8 '+(2+height)+' '+l+' 0Z');
     const teeth=lips.querySelector('.grand-teeth');
-    teeth.setAttribute('d','M'+(l+5)+' 166 Q261 168 '+(r-4)+' 163 Q275 '+(169+height*.23)+' 261 '+(169+height*.23)+' Q250 '+(169+height*.23)+' '+(l+5)+' 166Z');
+    teeth.setAttribute('d','M'+(l+2)+' 0 Q0 -.7 '+(r-2)+' 0 Q6 '+(1+height*.16)+' 0 '+(1.3+height*.16)+' Q-8 '+(1+height*.16)+' '+(l+2)+' 0Z');
     teeth.style.opacity=String(Math.max(0,Math.min(.85,(height-2)*.28))*(1-.65*round));
   }
   function route(from,target){

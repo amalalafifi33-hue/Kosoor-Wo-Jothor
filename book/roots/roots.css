@@ -7,7 +7,7 @@
 .rg-content h3,.rg-question h4{font-size:1.15rem;font-weight:850;color:var(--rg-olive);margin:.12rem 0 .45rem}
 .rg-story{font-size:1rem;line-height:1.72;margin:.4rem 0 .6rem}
 .rg-portrait{height:clamp(145px,37vw,310px);min-width:0;position:relative;display:grid;place-items:end center;background:radial-gradient(ellipse at 50% 38%,#f5dfb9,#fffbef 72%);isolation:isolate;overflow:hidden;border-radius:45% 45% .5rem .5rem}
-.rg-portrait .island-grandmother{position:absolute;inset:auto auto 0 50%!important;width:min(100%,158px);height:auto;transform:translateX(-50%);overflow:visible}
+.rg-portrait .island-grandmother{position:absolute;inset:auto auto 0 50%!important;width:calc(100% - 4px);height:min(96%,280px);transform:translateX(-50%);overflow:visible}
 .rg-arrived .rg-intro .rg-portrait .island-grandmother{animation:rg-arrive 1.12s cubic-bezier(.18,.7,.34,1) both}
 @keyframes rg-arrive{0%{transform:translate(12%,-.6rem) rotate(2deg);opacity:.25}50%{transform:translate(-22%,-.32rem) rotate(-1.35deg)}100%{transform:translate(-50%,0);opacity:1}}
 .rg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.37rem .62rem;margin:.42rem 0}
