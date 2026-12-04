@@ -176,6 +176,15 @@
 
     .listening-story { border:1px solid #D5E3D7; border-radius:22px; overflow:hidden; background:#F1F7EF; }
     .listening-story svg { display:block; width:100%; height:auto; max-height:300px; }
+    .listening-eye-blink { opacity:0; transform-box:fill-box; transform-origin:center; animation:listening-blink 4.8s infinite; }
+    .listening-eye-blink.story-ahmad { animation-delay:1.25s; }
+    @keyframes listening-blink {
+      0%,46%,53%,100% { opacity:0; transform:scaleY(.12); }
+      48%,50% { opacity:1; transform:scaleY(1); }
+      51% { opacity:.85; transform:scaleY(.7); }
+    }
+    body.reduce-motion .listening-eye-blink { animation:none; }
+    @media (prefers-reduced-motion:reduce) { .listening-eye-blink { animation:none; } }
     .story-moving-piece { transform-box:view-box; transform-origin:320px 155px; transition:transform .8s ease-in-out,fill .6s ease; }
     .story-chocolate-piece { transition:transform .8s ease-in-out,fill .6s ease; }
     .story-caption { padding:12px 18px; background:white; color:#0F3D3E; font-size:.9rem; font-weight:800; line-height:1.8; min-height:66px; border-top:1px solid #D5E3D7; }
@@ -2768,12 +2777,30 @@
     function storyChild(x,y,name,shirt,hair) {
       return `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="83" rx="33" ry="7" fill="#0F3D3E" opacity=".09"/><path d="M-13 50 L-17 77 M13 50 L18 77" stroke="#294A4A" stroke-width="10" stroke-linecap="round"/><path d="M-28 40 Q-13 23 0 28 Q16 25 28 40" fill="none" stroke="${shirt}" stroke-width="10" stroke-linecap="round"/><path d="M-21 51 V20 Q0 8 21 20 V51 Z" fill="${shirt}"/><circle cy="-8" r="24" fill="#F3C79E"/><path d="M-24 -10 Q-27 -40 1 -34 Q29 -32 24 -7 L14 -20 Q-3 -12 -18 -20 Z" fill="${hair}"/><circle cx="-8" cy="-7" r="2.4" fill="#294A4A"/><circle cx="8" cy="-7" r="2.4" fill="#294A4A"/><path d="M-6 4 Q0 11 7 4" fill="none" stroke="#A45840" stroke-width="2.5" stroke-linecap="round"/><text x="0" y="107" text-anchor="middle" font-size="16" font-family="Cairo,Arial" font-weight="800" fill="#0F3D3E">${name}</text></g>`;
     }
-    function listeningSibling(x,name,crop) {
-      const asset = 'book/listening/salma-ahmad.webp';
+    function listeningSibling(x,name,character) {
+      const art = {
+        salma: { width:513, height:1287, eyes:[
+          {lid:'M193 189 Q207 157 233 168 Q251 174 250 200 Q224 208 193 189Z', lash:'M195 190 Q220 207 248 199', color:'#dc916a'},
+          {lid:'M289 213 Q300 182 321 192 Q338 202 330 228 Q309 231 289 213Z', lash:'M291 214 Q309 231 329 226', color:'#e39c76'}
+        ] },
+        ahmad: { width:432, height:1292, eyes:[
+          {lid:'M138 180 Q149 156 166 157 Q184 157 187 185 Q159 193 138 180Z', lash:'M140 181 Q161 191 185 183', color:'#da8f68'},
+          {lid:'M229 196 Q231 173 253 168 Q270 168 276 198 Q254 204 229 196Z', lash:'M231 196 Q253 204 274 197', color:'#d98c62'}
+        ] }
+      }[character];
+      const asset = `book/listening/${character}.webp`;
       const source = window.BOOK_FILES?.[asset] || asset;
-      return `<rect x="${x-56}" y="64" width="112" height="149" rx="5" fill="#fffcf4" stroke="#a96e50" stroke-width="2"/>
-        <svg x="${x-51}" y="69" width="102" height="121" viewBox="${crop}" preserveAspectRatio="xMidYMid slice"><image href="${source}" width="1199" height="1312" preserveAspectRatio="none"/></svg>
-        <text x="${x}" y="206" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#802839">${name}</text>`;
+      const scale = Math.min(175 / art.width, 191 / art.height);
+      const eyes = art.eyes.map(({lid,lash,color}) => `
+        <g class="listening-eye-blink story-${character}">
+          <path d="${lid}" fill="${color}"/>
+          <path d="${lash}" fill="none" stroke="#573523" stroke-width="1.75" stroke-linecap="round"/>
+        </g>`).join('');
+      return `<g transform="translate(${x-art.width*scale/2} ${218-art.height*scale}) scale(${scale})">
+          <image href="${source}" width="${art.width}" height="${art.height}"/>
+          ${eyes}
+        </g>
+        <text x="${x}" y="242" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#802839">${name}</text>`;
     }
     function renderListeningStory() {
       const pizza = state.listenTab===0;
@@ -2794,7 +2821,7 @@
         }
       }
       return `<section class="listening-story" aria-label="القصة المصورة: ${pizza?'فطيرة الغداء':'لوح الشوكولاتة'}">
-        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'هدية لصديق'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','38 55 555 655')+listeningSibling(528,'أحمد','620 0 525 620') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="526" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
+        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'هدية لصديق'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','salma')+listeningSibling(528,'أحمد','ahmad') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="526" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
         <div class="story-controls"><button onclick="setListeningStoryFrame(${Math.max(0,state.listeningFrame-1)})" aria-label="المشهد السابق">→ السابق</button><div class="story-dots" aria-label="مشاهد القصة">${[0,1,2,3].map(i=>`<button onclick="setListeningStoryFrame(${i})" aria-label="المشهد ${i+1}" ${i===state.listeningFrame?'aria-current="step"':''}><span class="story-dot" aria-hidden="true"></span></button>`).join('')}</div><button onclick="setListeningStoryFrame(${Math.min(3,state.listeningFrame+1)})" aria-label="المشهد التالي">التالي ←</button></div>
         <p class="text-xs px-4 pb-3 text-[#547B6C]">تتحرك القصة مع الصوت. ويمكنك استكشاف مشاهدها بالأزرار.</p>
       </section>`;
