@@ -1,6 +1,6 @@
 /* The book uses the journey's original concept IDs, stamp and star. */
 window.KasBook = (() => {
-  const title = 'حكايات مطرّزة… وكسور تتكلّم';
+  const title = 'كتاب حكايات الكسور';
   const digits = n => n.toLocaleString('ar-EG');
   const name = () => escapeStudentText(state.studentName.trim());
   const root = () => document.getElementById('kas-book');
@@ -41,7 +41,7 @@ window.KasBook = (() => {
   }
   function controls(){if(calm){const label=page===9?'أعد التهنئة':'استمع إلى الحكاية';return '<div class="bk-audio calm-book-audio"><button type="button" onclick="KasBook.toggle()" data-bk-play data-idle-label="'+label+'">'+label+'</button></div><p class="bk-caption" hidden></p>';}return '<div class="bk-audio"><button type="button" onclick="KasBook.toggle()" data-bk-play>استمع</button><button type="button" onclick="KasBook.replay()">إعادة</button><label>الصوت <input type="range" min="0" max="100" value="'+Math.round(volume*100)+'" aria-label="مستوى صوت الكتاب" oninput="KasBook.volume(this.value)"></label><button type="button" aria-pressed="'+effects+'" onclick="KasBook.effects(this)">المؤثرات '+(effects?'مفعّلة':'متوقفة')+'</button></div><p class="bk-caption" hidden></p>';}
   function cover(){
-    return '<div class="bk-front"><button class="bk-cover" onclick="KasBook.open()" aria-label="افتح كتاب حكايات مطرّزة وكسور تتكلّم"><img src="'+file('cover.webp')+'" alt=""><span class="bk-cover-title">'+title+'</span></button><div class="bk-invite"><h2>'+title+'</h2><button class="bk-primary" onclick="KasBook.open()">افتح الكتاب</button></div></div>';
+    return '<div class="bk-front"><button class="bk-cover" onclick="KasBook.open()" aria-label="افتح '+title+'"><img src="'+file('cover.webp')+'" alt=""><span class="bk-cover-title">'+title+'</span></button><div class="bk-invite"><h2>'+title+'</h2><button class="bk-primary" onclick="KasBook.open()">افتح الكتاب</button></div></div>';
   }
   function nav(){
     return '<nav class="bk-nav" aria-label="فهرس الحكايات"><label>فهرس الحكايات <select aria-label="انتقل إلى حكاية" onchange="KasBook.turn(Number(this.value))">'+CONCEPTS.map((c,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+digits(i+1)+' · '+c.title+(state.openedCards.has(i)?' ✓':found.has(i)?' · اكتُشفت':'')+'</option>').join('')+(state.openedCards.size===9?'<option value="9" '+(page===9?'selected':'')+'>لوحة الإنجاز</option>':'')+'</select></label>'+thread()+'</nav>';

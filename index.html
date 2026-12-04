@@ -787,7 +787,7 @@
           <p class="font-extrabold text-[#0F3D3E]">خطوات استخدام الرحلة:</p>
           <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-[#374151]">
             <li>ابدأ من <strong>الاستكشاف</strong> لاكتشاف الكسور في الحياة اليومية على الخريطة.</li>
-            <li>افتح كتاب <strong>حكايات مطرّزة… وكسور تتكلّم</strong>، واجمع تسع غرز بحلّ تحدّياته.</li>
+            <li>افتح <strong>كتاب حكايات الكسور</strong>، واجمع تسع غرز بحلّ تحدّياته.</li>
             <li>تدرّب في ألعاب <strong>التوصيل</strong> و<strong>المختبر</strong> و<strong>ترتيب الكسور</strong>.</li>
             <li>استمع للمسائل الكلامية في <strong>ركن الاستماع</strong> ثم أجب عن أسئلة الفهم.</li>
             <li>أكمل <strong>التحدي النهائي</strong> (6 أسئلة) لتحصل على شهادة الإنجاز والنجوم الخمس!</li>
@@ -874,7 +874,7 @@
     function getStageInstruction() {
       if(state.currentStage===3) return KasBook.instruction();
       const instructions = {
-        1:calm?'ابدأ من الجزيرة، أو افتح كتاب حكايات الكسور من قائمة المحطات.':'اكتب اسمك، ثم اختر استكشف الجزيرة أو حقيبة المفاهيم. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.',
+        1:calm?'ابدأ من الجزيرة، أو افتح كتاب حكايات الكسور من قائمة المحطات.':'اكتب اسمك، ثم استكشف الجزيرة أو افتح كتاب حكايات الكسور. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.',
         2:'اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.',
         3:'اختر بطاقة لكشف المفهوم. اضغط استماع لسماع تسجيل الشرح. تعلم مفهومًا واحدًا في كل مرة.',
         4:'اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.',
@@ -1040,7 +1040,7 @@
     function kasroonListen() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); playKasroonVoice('instruction-'+state.currentStage); }
     function kasroonHint() { if(state.currentStage===3 && !KasBook.isReading) return KasBook.play("instructions");
       const general = {
-        1:'ابدأ باستكشاف الجزيرة، أو افتح بطاقة واحدة من حقيبة المفاهيم. لا تحتاج إنهاء كل شيء مرة واحدة.',
+        1:'ابدأ باستكشاف الجزيرة، أو افتح حكاية واحدة من كتاب حكايات الكسور. لا تحتاج إنهاء كل شيء مرة واحدة.',
         2:'تخيّل الشيء كاملًا أولًا. إلى كم جزء متساوٍ قُسّم؟ هذا هو المقام. كم جزءًا أُخذ؟ هذا هو البسط.',
         3:'البسط في الأعلى والمقام في الأسفل. افتح بطاقة واحدة، وانظر إلى الرسم، ثم استمع إلى تسجيلها.',
         4:'عُدّ جميع الأجزاء المتساوية في الرسم للمقام. ثم عُدّ الأجزاء الملوّنة للبسط، واختر الكسر المطابق.',
@@ -1511,7 +1511,7 @@
     const STAGES = [
       { id: 1, num: '01', title: 'الصفحة الترحيبية', icon: '🏠' },
       { id: 2, num: '02', title: 'استكشاف الجزيرة', icon: '🗺️' },
-      { id: 3, num: '03', title: 'حكايات مطرّزة… وكسور تتكلّم', icon: '📖' },
+      { id: 3, num: '03', title: 'كتاب حكايات الكسور', icon: '📖' },
       { id: 4, num: '04', title: 'صل الكسر بالرسم', icon: '🧩' },
       { id: 5, num: '05', title: 'أسئلة الكتاب', icon: '📝' }, // ختم داخل الكتاب، وليس محطة منفصلة
       { id: 6, num: '06', title: 'مختبر الكسور', icon: '🧪' },
@@ -2309,7 +2309,7 @@
               <p class="mt-2">وحدتان من ثماني وحدات تساويان مجموعة واحدة من أربع مجموعات. إذن ${fracHTML(2,8)} = ${fracHTML(1,4)}.</p>
             </details>
           </details>
-          ${state.mapSolved.size===3?`<div class="island-certificate" role="status"><div class="text-3xl" aria-hidden="true">🏝️🏅</div><h3 class="font-extrabold mt-2">${state.studentName?escapeStudentText(state.studentName)+'، ':''}أنت مستكشف جزيرة الكسور!</h3><p class="text-sm mt-1">أتممت المهام الثلاث وجمعت أختام رحلتك. مستعد لفتح كتاب الحكايات؟</p><button onclick="goToStage(3)" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold mt-3">إلى حقيبة المفاهيم ←</button></div>`:''}
+          ${state.mapSolved.size===3?`<div class="island-certificate" role="status"><div class="text-3xl" aria-hidden="true">🏝️🏅</div><h3 class="font-extrabold mt-2">${state.studentName?escapeStudentText(state.studentName)+'، ':''}أنت مستكشف جزيرة الكسور!</h3><p class="text-sm mt-1">أتممت المهام الثلاث وجمعت أختام رحلتك. مستعد لفتح كتاب الحكايات؟</p><button onclick="goToStage(3)" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold mt-3">إلى كتاب حكايات الكسور ←</button></div>`:''}
         </div>
       `;
     }
