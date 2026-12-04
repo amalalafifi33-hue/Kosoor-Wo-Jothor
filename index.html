@@ -2809,8 +2809,10 @@
           <path d="${lash}" fill="none" stroke="#573523" stroke-width="1.75" stroke-linecap="round"/>
         </g>`).join('');
       return `<g transform="translate(${x-art.width*scale/2} ${218-art.height*scale}) scale(${scale})">
-          <image href="${source}" width="${art.width}" height="${art.height}"/>
-          ${eyes}
+          <g class="listening-head-sway story-${character}">
+            <image href="${source}" width="${art.width}" height="${art.height}"/>
+            ${eyes}
+          </g>
         </g>
         <text x="${x}" y="242" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#802839">${name}</text>`;
     }
