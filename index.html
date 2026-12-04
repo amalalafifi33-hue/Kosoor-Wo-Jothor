@@ -1541,6 +1541,7 @@
       selectedRight: null,
       selectedLeft: null,
       matchedIds: new Set(),
+      matchFeedback: '',
       // Stage 5: Read & Discover
       readTab: 0,
       readGlossaryOpen: false,
@@ -1554,6 +1555,7 @@
       // Stage 7: Order Game
       orderChallenge: 0,
       orderPlaced: [],
+      orderFeedback: '',
       orderDone: new Set(),
       // Stage 8: Listening
       listenTab: 0,
@@ -2404,6 +2406,8 @@
             </div>
           </div>
 
+          <p id="matchGoal" class="text-sm leading-relaxed text-[#315748]"><strong>هدفي:</strong> أطابق الكسر بالرسم بعد أن أعدّ الأجزاء كلها (المقام)، ثم الأجزاء المظلّلة (البسط).</p>
+          ${state.matchFeedback ? `<p id="matchFeedback" class="calm-feedback">${state.matchFeedback}</p>` : ''}
           <div class="grid grid-cols-2 gap-4 sm:gap-8 items-center">
             <!-- Right Column: Fractions -->
             <div class="space-y-3">
@@ -2450,6 +2454,7 @@
     function pickMatchRight(id) {
       playClickSound();
       state.selectedRight = id;
+      state.matchFeedback = '';
       checkMatchPair();
     }
     function pickMatchLeft(id) {
@@ -2461,6 +2466,8 @@
       if (state.selectedRight && state.selectedLeft) {
         if (state.selectedRight === state.selectedLeft) {
           state.matchedIds.add(state.selectedRight);
+          state.selectedRight = null;
+          state.matchFeedback = '';
           playSuccessSound();
           showToast('إجابة صحيحة! أحسنت 👏');
           if (state.matchedIds.size === 4) {
@@ -2469,24 +2476,38 @@
           }
         } else {
           playErrorSound();
-          showToast('حاول مرة أخرى، الأجزاء المظللة لا تطابق البسط');
+          const fraction = MATCH_ITEMS.find(item => item.id === state.selectedRight);
+          const picture = MATCH_ITEMS.find(item => item.id === state.selectedLeft);
+          state.matchFeedback = explainMatchError(fraction, picture);
+          announceLearning(state.matchFeedback);
         }
-        state.selectedRight = null;
         state.selectedLeft = null;
       }
       renderStage();
       updateChrome();
     }
+    function explainMatchError(fraction, picture) {
+      const wrongDen = fraction.den !== picture.den;
+      const wrongNum = fraction.num !== picture.num;
+      if (wrongDen && wrongNum) return 'في هذا الرسم، لا يطابق عدد الأجزاء كلها المقام، ولا يطابق عدد الأجزاء المظلّلة البسط. عدّ الأجزاء المتساوية أولًا، ثم المظلّلة منها.';
+      if (wrongDen) return 'عدد الأجزاء المظلّلة صحيح، لكن عدد الأجزاء كلها لا يطابق المقام. عدّ كل الأجزاء المتساوية، حتى غير المظلّلة.';
+      return 'عدد الأجزاء كلها صحيح، لكن عدد الأجزاء المظلّلة لا يطابق البسط. عدّ الأجزاء المظلّلة فقط.';
+    }
     function hintMatch() {
-      const rem = MATCH_ITEMS.find(x => !state.matchedIds.has(x.id));
+      const rem = MATCH_ITEMS.find(item => item.id === state.selectedRight) ||
+        MATCH_ITEMS.find(item => !state.matchedIds.has(item.id));
       if (rem) {
         state.selectedRight = rem.id;
-        readKasroonHint(`تلميح: ابحث عن رسم يحتوي على ${rem.den} أجزاء متساوية، منها ${rem.num} مظلل.`);
+        state.selectedLeft = null;
+        state.matchFeedback = `تلميح: ابحث عن رسم يحتوي على ${rem.den.toLocaleString('ar-EG')} أجزاء متساوية، وعدد الأجزاء المظلّلة فيه ${rem.num.toLocaleString('ar-EG')}.`;
+        announceLearning(state.matchFeedback);
         renderStage();
+        playKasroonVoice('hint-match-' + rem.id);
       }
     }
     function resetMatch() {
       state.matchedIds.clear();
+      state.matchFeedback = '';
       state.selectedLeft = null;
       state.selectedRight = null;
       renderStage();
@@ -2705,6 +2726,7 @@
             </div>
           </div>
 
+          <p id="orderGoal" class="text-sm leading-relaxed text-[#315748]"><strong>هدفي:</strong> أقارن الكسور وأرتّبها من الأصغر إلى الأكبر.</p>
           <p class="text-sm font-bold text-[#374151]">${ch.title}</p>
 
           <!-- Assembly Zone -->
@@ -2742,22 +2764,37 @@
             </div>
             <button onclick="checkOrder()" class="btn-coral px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold">تحقق من الترتيب ✓</button>
           </div>
+          ${state.orderFeedback ? `<p id="orderFeedback" class="calm-feedback">${state.orderFeedback}</p>` : ''}
         </div>
       `;
     }
 
-    function setOrderChallenge(idx) { state.orderChallenge = idx; state.orderPlaced = []; renderStage(); }
-    function addOrderTile(id) { playClickSound(); if (!state.orderPlaced.includes(id)) state.orderPlaced.push(id); renderStage(); }
-    function removeOrderTile(id) { playClickSound(); state.orderPlaced = state.orderPlaced.filter(x => x !== id); renderStage(); }
-    function resetOrder() { state.orderPlaced = []; renderStage(); }
+    function setOrderChallenge(idx) { state.orderChallenge = idx; state.orderPlaced = []; state.orderFeedback = ''; renderStage(); }
+    function addOrderTile(id) { playClickSound(); if (!state.orderPlaced.includes(id)) state.orderPlaced.push(id); state.orderFeedback = ''; renderStage(); }
+    function removeOrderTile(id) { playClickSound(); state.orderPlaced = state.orderPlaced.filter(x => x !== id); state.orderFeedback = ''; renderStage(); }
+    function resetOrder() { state.orderPlaced = []; state.orderFeedback = ''; renderStage(); }
+    function explainOrderError(ch, placed) {
+      const items = placed.map(id => ch.items.find(item => item.id === id));
+      const i = items.findIndex((item, index) => index > 0 &&
+        items[index - 1].num * item.den > item.num * items[index - 1].den);
+      const positions = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة'];
+      const pair = i > 0 ? `راجع البطاقتين ${positions[i - 1]} و${positions[i]} من اليمين: الأصغر منهما لازم يكون أولًا.` : 'راجع ترتيب البطاقات من اليمين.';
+      const strategy = ch.items.every(item => item.den === ch.items[0].den)
+        ? 'المقامات متساوية؛ قارن البسطين فقط.'
+        : 'حوّل النصف إلى ربعين، ثم قارن عدد الأرباع.';
+      return pair + ' ' + strategy;
+    }
     function checkOrder() {
       const ch = ORDER_CHALLENGES[state.orderChallenge];
       if (state.orderPlaced.length < ch.solution.length) {
-        showToast('أكمل وضع جميع البطاقات الأربع أولاً');
+        state.orderFeedback = 'ضع البطاقات الأربع أولًا، ثم تحقّق من ترتيبها.';
+        renderStage();
+        announceLearning(state.orderFeedback);
         return;
       }
       const ok = ch.solution.every((val, i) => state.orderPlaced[i] === val);
       if (ok) {
+        state.orderFeedback = '';
         playSuccessSound();
         state.orderDone.add(state.orderChallenge);
         showToast('ترتيب صحيح 100%! أحسنت 👏');
@@ -2766,8 +2803,10 @@
         }
       } else {
         playErrorSound();
-        showToast('الترتيب غير دقيق، جرّب استخدام التلميح 💡');
+        state.orderFeedback = explainOrderError(ch, state.orderPlaced);
+        announceLearning(state.orderFeedback);
       }
+      renderStage();
       updateChrome();
     }
 
