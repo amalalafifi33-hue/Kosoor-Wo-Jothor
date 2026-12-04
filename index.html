@@ -185,6 +185,18 @@
     }
     body.reduce-motion .listening-eye-blink { animation:none; }
     @media (prefers-reduced-motion:reduce) { .listening-eye-blink { animation:none; } }
+    .listening-head-sway { transform-box:fill-box; transform-origin:center 26%; animation:listening-head-motion 8.5s ease-in-out infinite; }
+    .listening-head-sway.story-ahmad { animation-delay:1.7s; }
+    @keyframes listening-head-motion {
+      0%,100% { transform:rotate(0deg); }
+      27% { transform:rotate(-0.65deg); }
+      55% { transform:rotate(0.45deg); }
+      76% { transform:rotate(-0.2deg); }
+    }
+    body.reduce-motion .listening-head-sway { animation:none; }
+    @media (prefers-reduced-motion:reduce) { .listening-head-sway { animation:none; } }
+    .story-moving-piece { transform-box:view-box; transform-origin:320px 155px; transition:transform .8s ease-in-out; }
+    .story-pie-background { opacity:.2; }
     .story-moving-piece { transform-box:view-box; transform-origin:320px 155px; transition:transform .8s ease-in-out,fill .6s ease; }
     .story-chocolate-piece { transition:transform .8s ease-in-out,fill .6s ease; }
     .story-caption { padding:12px 18px; background:white; color:#0F3D3E; font-size:.9rem; font-weight:800; line-height:1.8; min-height:66px; border-top:1px solid #D5E3D7; }
@@ -2804,14 +2816,16 @@
     }
     function renderListeningStory() {
       const pizza = state.listenTab===0;
-      let food='';
+      let food='',foodDefs='';
       if(pizza) {
+        const pieSource=window.BOOK_FILES?.['book/listening/pie.webp']||'book/listening/pie.webp';
         food='<circle cx="320" cy="155" r="83" fill="#FAF8F3" stroke="#C3D4C3" stroke-width="2"/>';
         for(let i=0;i<8;i++) {
           const a=(i*45-90)*Math.PI/180,b=((i+1)*45-90)*Math.PI/180;
           const x1=320+78*Math.cos(a),y1=155+78*Math.sin(a),x2=320+78*Math.cos(b),y2=155+78*Math.sin(b);
           const path=`M320 155 L${x1} ${y1} A78 78 0 0 1 ${x2} ${y2} Z`;
-          food+=`<path d="${path}" fill="#EAE5D8" stroke="#B2C7B6" stroke-width="1.5"/><path id="storyPiece${i}" class="story-moving-piece" d="${path}" fill="#F3C775" stroke="#A5683C" stroke-width="2"/>`;
+          foodDefs+=`<clipPath id="pieSliceClip${i}"><path d="${path}"/></clipPath>`;
+          food+=`<g id="storyPiece${i}" class="story-moving-piece"><image href="${pieSource}" x="242" y="77" width="156" height="156" preserveAspectRatio="none" clip-path="url(#pieSliceClip${i})"/><path d="M320 155 L${x1} ${y1} A78 78 0 0 1 ${x2} ${y2} Z" fill="none" stroke="#9A552E" stroke-width="1.8"/></g>`;
         }
       } else {
         food='<rect x="241" y="103" width="158" height="110" rx="14" fill="#C5D5C3"/>';
@@ -2821,7 +2835,7 @@
         }
       }
       return `<section class="listening-story" aria-label="القصة المصورة: ${pizza?'فطيرة الغداء':'لوح الشوكولاتة'}">
-        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'هدية لصديق'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','salma')+listeningSibling(528,'أحمد','ahmad') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="526" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
+        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><defs>${foodDefs}</defs><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'هدية لصديق'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','salma')+listeningSibling(528,'أحمد','ahmad') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="526" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
         <div class="story-controls"><button onclick="setListeningStoryFrame(${Math.max(0,state.listeningFrame-1)})" aria-label="المشهد السابق">→ السابق</button><div class="story-dots" aria-label="مشاهد القصة">${[0,1,2,3].map(i=>`<button onclick="setListeningStoryFrame(${i})" aria-label="المشهد ${i+1}" ${i===state.listeningFrame?'aria-current="step"':''}><span class="story-dot" aria-hidden="true"></span></button>`).join('')}</div><button onclick="setListeningStoryFrame(${Math.min(3,state.listeningFrame+1)})" aria-label="المشهد التالي">التالي ←</button></div>
         <p class="text-xs px-4 pb-3 text-[#547B6C]">تتحرك القصة مع الصوت. ويمكنك استكشاف مشاهدها بالأزرار.</p>
       </section>`;
