@@ -1,6 +1,8 @@
 /* The book uses the journey's original concept IDs, stamp and star. */
 window.KasBook = (() => {
   const title = 'كتاب حكايات الكسور';
+  const bookIntro = {"src": "book/kasroon-book-intro.mp3", "mouth": "00000004999788206244062896625427788468246279998000038972209569295522799997899745442000000"};
+  const entryFor = key => key==='intro'?bookIntro:BOOK_VOICES[key];
   const digits = n => n.toLocaleString('ar-EG');
   const name = () => escapeStudentText(state.studentName.trim());
   const root = () => document.getElementById('kas-book');
@@ -81,7 +83,7 @@ window.KasBook = (() => {
   function animate(){
     const el=root();
     if(!el||player.paused)return;
-    const envelope=BOOK_VOICES[key]?.mouth;
+    const envelope=entryFor(key)?.mouth;
     if(envelope)el.style.setProperty('--bk-mouth',(Number(envelope[Math.floor(player.currentTime*20)])||0)/9);
     if(typeof key==='number' && player.duration>0)el.dataset.phase=player.currentTime/player.duration<.5?'first':'second';
     frame=requestAnimationFrame(animate);
@@ -90,8 +92,8 @@ window.KasBook = (() => {
   async function play(k=current()){
     stopAllLearningAudio();const token=sequence;
     if(!soundEnabled){if(typeof k==='number')reveal();showToast('الصوت مكتوم. يمكنك قراءة الحكاية أو تفعيل الصوت.');return;}
-    const entry=BOOK_VOICES[k];if(!entry || (k!=='intro'&&!entry.src)){if(typeof k==='number')reveal();return;}
-    key=k;lastLearningAudio={type:'book',key:k};player.src=k==='intro'?kasroonStageCheers.find(clip=>clip.stage===3).source:(window.BOOK_FILES?.[entry.src]||entry.src);player.volume=volume;
+    const entry=entryFor(k);if(!entry?.src){if(typeof k==='number')reveal();return;}
+    key=k;lastLearningAudio={type:'book',key:k};player.src=window.BOOK_FILES?.[entry.src]||entry.src;player.volume=volume;
     const caption=root()?.querySelector('.bk-caption');if(caption){caption.textContent=typeof k==='number'?entry.text:'';caption.hidden=calm||typeof k!=='number';}
     try{await player.play();}catch{if(sequence===token&&typeof k==='number')reveal();}
   }
@@ -150,7 +152,7 @@ window.KasBook = (() => {
     const doc=document.documentElement.cloneNode(true), files={};
     const asData=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
     const read=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path);return r;};
-    const assets=[...Object.values(window.RootsGiftVoices || {}).map(clip=>clip.path),...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/welcome-sequence.mp3','book/listening/salma.webp','book/listening/ahmad.webp','book/listening/pie.webp','book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp','book/island/grandmother.webp','book/roots/theme.mp3','audio/hotspot-0.mp3','audio/hotspot-2.mp3',...[0,1,2].map(i=>'book/island/arrival-'+i+'.mp3'),...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
+    const assets=[bookIntro.src,...Object.values(window.RootsGiftVoices || {}).map(clip=>clip.path),...Object.values(BOOK_VOICES).map(v=>v.src).filter(Boolean),'book/welcome-sequence.mp3','book/listening/salma.webp','book/listening/ahmad.webp','book/listening/pie.webp','book/cover.webp','book/pizza.webp','book/kasroon.webp','book/quarter.mp4','book/quarter-poster.webp','book/food/zaatar.webp','book/food/pizza.webp','book/island/grandmother.webp','book/roots/theme.mp3','audio/hotspot-0.mp3','audio/hotspot-2.mp3',...[0,1,2].map(i=>'book/island/arrival-'+i+'.mp3'),...CONCEPTS.map(({id})=>'book/characters/character-'+id+'.webp')];
     await Promise.all([...new Set(assets)].map(async path=>{files[path]=await asData(await (await read(path)).blob());if(path.endsWith('.webp')||path.endsWith('.mp4'))files[path.split('/').pop()]=files[path];}));
     const pre=document.createElement('script');pre.textContent='window.BOOK_FILES='+JSON.stringify(files);doc.querySelector('head').append(pre);
     await Promise.all([...doc.querySelectorAll('script[src^="book/"],link[href^="book/"]')].map(async node=>{
