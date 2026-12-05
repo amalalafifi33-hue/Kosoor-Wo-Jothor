@@ -130,6 +130,23 @@ async function a11y(page,label) {
       return page;
     }
 
+    const narrated = await scenario({width:390,height:844});
+    await narrated.locator('#studentWelcomeName').fill('اختبار الراوية');
+    await narrated.locator('#welcomeStudentStep [type=submit]').click();
+    await narrated.getByRole('button',{name:'هيا نبدأ',exact:true}).click();
+    for (const key of Object.keys(diagnostic)) {
+      const response = narrated.waitForResponse(r=>r.url().endsWith('/audio/narrator/diagnostic-'+key+'.mp3'));
+      await narrated.getByRole('button',{name:'استمع إلى السؤال والخيارات بصوت الراوية',exact:true}).click();
+      assert.ok([200,206].includes((await response).status()));
+      assert.equal(await narrated.locator('#fj-narration-diagnostic-'+key).isVisible(),true);
+      await narrated.locator('.fj-choices button').nth(diagnostic[key].answer).click();
+    }
+    await chooseConcept(narrated,'compare');
+    const practice = narrated.waitForResponse(r=>r.url().includes('/audio/narrator/compare-'));
+    await narrated.getByRole('button',{name:'استمع إلى السؤال والخيارات بصوت الراوية',exact:true}).click();
+    assert.ok([200,206].includes((await practice).status()));
+    console.log('PASS Arabic narration for all five diagnostic questions and adaptive practice');
+
     const support = await scenario({width:390,height:844});
     await start(support,'طالب البذرة',[false,false,false,false,false]);
     assert.match(await support.locator('#fractionActivity').innerText(),/مسار البذرة/);
@@ -314,9 +331,13 @@ async function a11y(page,label) {
     console.log('PASS book route, two valid seals, one book star and eight passport entries');
 
     await advanced.evaluate(()=>{goToStage(9);for(let i=0;i<QUIZ_QUESTIONS.length;i++)state.quizAnswers[i]=QUIZ_QUESTIONS[i].correct;submitQuiz();});
+    assert.match(await advanced.locator('#journeyFinalChoices').textContent(),/شهادتك محفوظة في جواز رحلتك/);
+    await advanced.locator('#passportModal').waitFor({state:'visible'});
+    await advanced.keyboard.press('Escape');
+    await advanced.getByRole('button',{name:'فتح الشهادة في الجواز',exact:true}).click();
     assert.match(await advanced.locator('#journeyCertificate').textContent(),/مثابرتك/);
     assert.match(await advanced.locator('#journeyCertificate').textContent(),/١ من ٨/);
-    assert.match(await advanced.locator('.journey-finish-note').textContent(),/يمكنك متابعة جمع الأختام/);
+    assert.match(await advanced.locator('#passportContent').textContent(),/يمكنك متابعة جمع الأختام/);
     assert.deepEqual(await advanced.evaluate(()=>[...state.stars]),['challenge']);
     assert.doesNotMatch(await advanced.locator('#journeyCertificate').textContent(),/الرابع|نتيجة التحدّي/);
     const download = advanced.waitForEvent('download');
@@ -327,6 +348,8 @@ async function a11y(page,label) {
     await advanced.evaluate(()=>{window.print = ()=>{window.printCalled = true;};});
     await advanced.getByRole('button',{name:/طباعة أو حفظ PDF/}).click();
     await advanced.waitForFunction(()=>window.printCalled);
+    await advanced.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    await advanced.keyboard.press('Escape');
     assert.equal(await advanced.locator('#rootsGiftFinale [data-rg=open]').isVisible(),true);
     await advanced.locator('#rootsGiftFinale [data-rg=open]').click();
     await advanced.waitForSelector('#rootsGiftFinale [data-rg=step]');

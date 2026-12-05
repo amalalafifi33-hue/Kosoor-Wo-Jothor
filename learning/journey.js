@@ -142,6 +142,17 @@ window.FractionJourney = (() => {
       '</span>' + (revealDescription ? '<span class="fj-caption">' + label + '</span>' : '');
   }
 
+  function narrationButton(key, label = 'استمع إلى السؤال والخيارات بصوت الراوية') {
+    if (!Object.hasOwn(window.FractionNarration || {},key)) return '';
+    return '<button type="button" onclick="FractionJourney.narrate(\'' + key + '\')">' + label + '</button>' +
+      '<p id="fj-narration-' + key + '" class="fj-caption" hidden></p>';
+  }
+
+  function narrate(key) {
+    const transcript = window.FractionNarration?.[key];
+    if (transcript) return playRecording('audio/narrator/' + key + '.mp3', transcript, 'fj-narration-' + key);
+  }
+
   function choices(question, action) {
     return '<div class="fj-choices">' + question.options.map((option, i) =>
       '<button type="button" onclick="' + action + '(' + i + ')">' +
@@ -164,7 +175,7 @@ window.FractionJourney = (() => {
       '<details><summary>نص الترحيب</summary><p>' + kasroonVoiceClips.hello.text + '</p></details></div></div>' :
       '<p class="fj-caption">اكتشاف ' + ar(step + 1) + ' من ' + ar(diagnosticIds.length) + '</p>' +
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
-      '</h3>' + drawing(item.visual) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
+      '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step]) + drawing(item.visual) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
     if (intro) focusTitle();
     else document.getElementById('fj-question')?.focus();
   }
@@ -172,6 +183,7 @@ window.FractionJourney = (() => {
   function answerDiagnostic(index) {
     const id = diagnosticIds[profile.diagnosticIndex];
     if (!id) return;
+    stop();
     const item = diagnostic[id];
     FractionEngine.track(profile.concepts[id], { kind:'diagnostic', correct:index === item.answer, error:item.mistakes[index] });
     profile.diagnosticIndex++;
@@ -241,11 +253,12 @@ window.FractionJourney = (() => {
 
   function comparisonCheck(lesson) {
     const denominators = comparisonDenominators(lesson);
-    return FractionContent.comparisonChecks[denominators.includes(3) ? 1 : 0];
+    return denominators.includes(3) ? 1 : 0;
   }
 
   function compareStep(phase) {
     if (!selected || !['compareModel','compareCheck'].includes(selected.phase)) return;
+    stop();
     selected.phase = phase;
     save();
     drawPractice();
@@ -255,12 +268,14 @@ window.FractionJourney = (() => {
   function drawComparisonSupport(host, lesson) {
     const [small,large] = comparisonDenominators(lesson);
     const model = lesson.phase === 'compareModel';
-    const check = comparisonCheck(lesson);
+    const checkIndex = comparisonCheck(lesson);
+    const check = FractionContent.comparisonChecks[checkIndex];
     const fraction = n => fracHTML(1,n);
     host.innerHTML = '<section class="fj-card"><button onclick="FractionJourney.close()">العودة إلى المحطة</button>' +
       '<h2 id="fj-activity-title" tabindex="-1">مقارنة الكسور</h2>' +
       (model ? '<h3 id="fj-question" tabindex="-1">قارن قطعتين من كلّين متساويين</h3>' +
         '<p>الشريطان بالحجم نفسه. في كل شريط قطعة واحدة منقوشة.</p>' +
+        narrationButton('alignment','استمع إلى التعليمات بصوت الراوية') +
         '<div class="fj-compare-model">' + [small,large].map(den =>
           '<div class="fj-compare-row"><span>' + fraction(den) + '</span>' + drawing({parts:[1,den]},false) + '</div>'
         ).join('') + '</div>' +
@@ -274,7 +289,7 @@ window.FractionJourney = (() => {
           lesson.supportTries ? 'تخيّل الكلّين بالحجم نفسه قبل أن تختار.' : '') + '</p>' +
         '<h3 id="fj-question" tabindex="-1">جرّب مقارنة جديدة</h3><p>' + math(check.text) + '</p>' +
         (lesson.correct ? '<button onclick="FractionJourney.next()">تدريب آخر</button>' :
-          choices(check,'FractionJourney.answer') +
+          narrationButton('transfer-' + checkIndex) + choices(check,'FractionJourney.answer') +
           '<button onclick="FractionJourney.compareStep(\'compareModel\')">ارجع إلى الرسم</button>')) + '</section>';
     improveSemantics(host);
   }
@@ -296,6 +311,11 @@ window.FractionJourney = (() => {
     const foundation = phase === 'foundation';
     const verification = phase === 'verification';
     const shown = foundation ? sets[id][0][0] : verification ? sets[id][0][1] : item;
+    const level = foundation || verification ? 0 : row.level;
+    const questionIndex = foundation ? 0 : verification ? 1 : row.index;
+    // Older profiles may still hold a question that was changed in a later release.
+    const questionAudio = JSON.stringify(sets[id][level][questionIndex]) === JSON.stringify(shown)
+      ? narrationButton(id + '-' + level + '-' + questionIndex) : '';
     const [n,d] = concept.model;
     const nowMastered = FractionEngine.status(profile.concepts[id]) === 2;
     const related = voiceFor(id);
@@ -309,7 +329,7 @@ window.FractionJourney = (() => {
       '<button onclick="FractionJourney.open(\'' + id + '\',2)">جرّب تحديًا إثرائيًا</button>' +
       '<button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button></div>' +
       '<details ' + (row.level === 0 || help >= 3 || foundation ? 'open' : '') + '><summary>مثال محلول وتمثيل بالأجزاء</summary>' +
-      '<p>' + math(concept.example) + '</p>' + drawing({parts:[n,d]}) +
+      '<p>' + math(concept.example) + '</p>' + narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية') + drawing({parts:[n,d]}) +
       '<div class="fj-compose"><p>اضغط القطع لتفكّ النموذج وتعيد تركيبه.</p><div class="fj-piece-row">' +
       Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
       '</div><p class="fj-caption" role="status">اجتمعت ' + ar(d) + ' قطع من أصل ' + ar(d) + '.</p></div></details>' +
@@ -323,7 +343,7 @@ window.FractionJourney = (() => {
       '</h3>' + drawing(shown.visual) + (correct ? '<p>إجابتك: ' +
         (typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
         '</p><button onclick="FractionJourney.next()">تدريب آخر</button><button onclick="FractionJourney.open()">اقتراح كسرون</button>' :
-        choices(shown,'FractionJourney.answer') + (!foundation && !verification ? '<button onclick="FractionJourney.hint()">ساعدني يا كسرون</button>' : '')) + '</div></section>';
+        questionAudio + choices(shown,'FractionJourney.answer') + (!foundation && !verification ? '<button onclick="FractionJourney.hint()">ساعدني يا كسرون</button>' : '')) + '</div></section>';
   }
 
   function togglePiece(button) {
@@ -338,9 +358,10 @@ window.FractionJourney = (() => {
   function answer(index) {
     const lesson = selected;
     if (!lesson || lesson.correct || lesson.phase === 'compareModel') return;
+    stop();
     const {id,row,phase} = lesson;
     const support = phase !== 'question';
-    const item = phase === 'compareCheck' ? comparisonCheck(lesson) :
+    const item = phase === 'compareCheck' ? FractionContent.comparisonChecks[comparisonCheck(lesson)] :
       support ? sets[id][0][phase === 'foundation' ? 0 : 1] : row.question;
     const correct = item.answer === index;
     lesson.error = item.mistakes[index] || '';
@@ -384,14 +405,14 @@ window.FractionJourney = (() => {
       (id === 'compare' ? ORDER_CHALLENGES[0].hint : LAB_EXERCISES[0].hint);
   }
 
-  function playRecording(path, text) {
+  function playRecording(path, text, captionId = 'fj-audio-caption') {
     if (!soundEnabled) return showToast('فعّل الصوت من أدوات الرحلة أولًا.');
     stopAllLearningAudio();
-    lastAudio = {path,text};
+    lastAudio = {path,text,captionId};
     lastLearningAudio = {type:'adaptive'};
     audio.src = asset(path);
     audio.playbackRate = access.rate;
-    const caption = document.getElementById('fj-audio-caption');
+    const caption = document.getElementById(captionId);
     if (caption) { caption.textContent = ar(text); caption.hidden = !access.transcript; }
     return audio.play().catch(error => { if (error.name !== 'AbortError') showToast('تعذّر تشغيل التسجيل.'); });
   }
@@ -409,7 +430,7 @@ window.FractionJourney = (() => {
 
   function stop() { audio.pause(); }
   function rate() { audio.playbackRate = access.rate; }
-  function replay() { if (lastAudio) return playRecording(lastAudio.path,lastAudio.text); }
+  function replay() { if (lastAudio) return playRecording(lastAudio.path,lastAudio.text,lastAudio.captionId); }
   function entered(id) {
     if (!profile.visited.includes(id)) profile.visited.push(id);
     save();
@@ -443,7 +464,8 @@ window.FractionJourney = (() => {
       (level === 6 ? '<path d="m53 113 6 6-6 6-6-6Zm94 0 6 6-6 6-6-6Z" fill="#923a4f"/>' : '') +
       '</svg><figcaption>' + milestones[level] + '</figcaption>' +
       (level === 6 ? '<img src="' + asset('book/island/grandmother.webp') + '" alt="الجدة الفلسطينية" width="72"><blockquote>' +
-        grandmotherWords + '</blockquote><button onclick="FractionJourney.grandmother()">استمع إلى حكاية الشجرة بصوت الجدة</button>' : '') + '</figure>';
+        grandmotherWords + '</blockquote>' + narrationButton('grandmother-quote','استمع إلى كلمات الجدة بصوت الراوية') +
+        '<button onclick="FractionJourney.grandmother()">استمع إلى حكاية الشجرة بصوت الجدة</button>' : '') + '</figure>';
   }
 
   function grandmother() {
@@ -483,7 +505,7 @@ window.FractionJourney = (() => {
   }
 
   return { ar, math, asset, restore, nameChanged, save, start, entered, open, close, drawDiagnostic, answerDiagnostic,
-    answer, hint, next, compareStep, alignComparison, togglePiece, readConcept, playRecording, stop, rate, replay, originalAnswer, originalHint,
+    answer, hint, next, compareStep, alignComparison, togglePiece, readConcept, narrate, playRecording, stop, rate, replay, originalAnswer, originalHint,
     passport, tree, grandmother, resume, drawing, transcript,
     readCurrent() { if (selected) return readConcept(selected.id); },
     get isCurrentName() { return activeName === state.studentName.trim(); },
