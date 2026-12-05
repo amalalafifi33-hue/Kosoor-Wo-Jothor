@@ -2597,21 +2597,61 @@
     function setReadTab(idx) { if(calm){stopAllLearningAudio();calmRead=false;document.getElementById('kasroonHintReadout').hidden=true;} state.readGlossaryOpen=false; state.readTab = idx; state.readSelectedWord = null; renderStage(); }
     function toggleGlossary() { state.readGlossaryOpen = !state.readGlossaryOpen; renderStage(); }
     function selectGlossaryWord(i) { state.readGlossaryOpen = true; state.readSelectedWord = i; renderStage(); }
+
+    // Progressive formative feedback: independent of score and audio.
+    const formativeAttempts = Object.create(null);
+    const formativeData = {
+      read0: [8,3,'عدّ جميع قطع الكعكة، وليس القطع المأكولة.','المقام ٨ لأن الكعكة قُسّمت إلى ثمانية أجزاء متساوية.','رغيف مقسّم إلى ٦ قطع متساوية، أُخذت منه قطعتان. ما المقام؟',['٢','٦','٤'],1],
+      read1: [6,3,'قارن نصف الشكل مع ثلاثة أجزاء من ستة.','٣/٦ يكافئ ١/٢ لأننا ضربنا البسط والمقام في ٣.','أي كسر يكافئ ١/٢؟',['٢/٤','٢/٣','٣/٤'],0],
+      lab0: [7,5,'عدّ مجموع الأجزاء الملوّنة من نفس الكل.','٢/٧ + ٣/٧ = ٥/٧؛ نجمع البسطين ويبقى المقام ٧.','ما ناتج ١/٧ + ٢/٧؟',['٣/١٤','٣/٧','٢/٧'],1],
+      lab1: [9,5,'ابدأ بسبعة أجزاء واحذف جزأين؛ لا تغيّر المقام.','٧/٩ − ٢/٩ = ٥/٩؛ نطرح البسطين ويبقى المقام ٩.','ما ناتج ٦/٩ − ٢/٩؟',['٤/٩','٤/٧','٨/٩'],0],
+      listen0: [8,5,'اجمع أجزاء أحمد وسلمى من الفطيرة نفسها.','أكل أحمد شريحتين وسلمى ثلاثًا؛ المجموع ٥/٨.','أكل طفل ١/٨ وأكل آخر ٣/٨ من فطيرة واحدة. ما المجموع؟',['٤/١٦','٣/٨','٤/٨'],2],
+      listen1: [6,4,'ابدأ باللوح الكامل واستبعد القطعتين المعطاتين.','٦/٦ − ٢/٦ = ٤/٦، وهي القطع المتبقية مع خالد.','لوح من ٦ قطع؛ أعطينا ٣ قطع. ما الكسر المتبقي؟',['٣/٦','٦/٦','٢/٦'],0]
+    };
+    function showFormativeFeedback(kind, index, correct, buttonName) {
+      const key=kind+index, d=formativeData[key]; if(!d)return;
+      const n=correct?0:(formativeAttempts[key]||0)+1;
+      formativeAttempts[key]=n;
+      document.getElementById('formativeFeedback')?.remove();
+      const btn=document.querySelector('#stageContainer [onclick^="'+buttonName+'("]');
+      if(!btn)return;
+      const panel=document.createElement('section');
+      panel.id='formativeFeedback'; panel.dir='rtl';
+      panel.style.cssText='margin:1rem 0;padding:1rem;border:2px solid #148080;border-radius:14px;background:#F0F6EE;color:#0F3D3E;line-height:1.8';
+      const message=correct?'أحسنت! '+d[3]:n===1?'أعد المحاولة، لا تستسلم.':n===2?'تلميح كسرون: '+d[2]:'لنتعلّم من المحاولة: '+d[3];
+      const p=document.createElement('p');p.textContent=message;p.style.fontWeight='bold';panel.append(p);
+      if(n>=2){
+        const visual=document.createElement('div');visual.style.cssText='display:flex;gap:4px;max-width:360px;margin:8px 0;direction:ltr';
+        visual.setAttribute('role','img');
+        const shown=n===2?(key==='read0'?3:key==='read1'?3:key==='lab0'||key==='listen0'?2:key==='lab1'?7:6):d[1];
+        visual.setAttribute('aria-label',shown+' أجزاء ملوّنة من '+d[0]+' أجزاء متساوية');
+        for(let i=0;i<d[0];i++){const cell=document.createElement('span');cell.style.cssText='flex:1;height:28px;border:1px solid #0F3D3E;border-radius:3px;background:'+(i<shown?'#148080':'#fff');visual.append(cell);}
+        panel.append(visual);
+      }
+      if(n>=3){
+        const q=document.createElement('p');q.textContent='جرّب سؤالًا مشابهًا: '+d[4];panel.append(q);
+        const result=document.createElement('p');result.setAttribute('role','status');
+        d[5].forEach((option,i)=>{const b=document.createElement('button');b.type='button';b.textContent=option;b.style.cssText='padding:8px 14px;margin:4px;border:1px solid #148080;border-radius:8px;background:white;color:#0F3D3E';b.addEventListener('click',()=>{result.textContent=i===d[6]?'أحسنت! الآن عُد إلى السؤال الأصلي.':'حاول مرة أخرى واستعن بالرسم.';});panel.append(b);});
+        panel.append(result);
+      }
+      btn.parentElement.after(panel);announceLearning(message);
+    }
     function answerRead(idx) {
       const tab = READ_TABS[state.readTab];
       state.readAnswers[state.readTab] = idx;
       if (idx === tab.correct) {
         playSuccessSound();
-        if(!calm)showToast('إجابة صحيحة! 👏');
+
       } else {
         playErrorSound();
-        if(!calm)showToast('تأكد من الإجابة باستخدام زر التلميح 💡');
+
       }
       if (state.readAnswers[0] === READ_TABS[0].correct && state.readAnswers[1] === READ_TABS[1].correct) {
         markTaskComplete(5);
       }
       renderStage();
       updateChrome();
+      showFormativeFeedback('read',state.readTab,idx===tab.correct,'answerRead');
     }
 
     // Stage 6: Fraction Lab
@@ -2694,10 +2734,10 @@
       state.labAnswers[state.labTab] = idx;
       if (idx === ex.correct) {
         playSuccessSound();
-        showToast('ممتاز! إجابة صحيحة 👏');
+
       } else {
         playErrorSound();
-        showToast('تذكّر: المقام الموحّد لا يتغير!');
+
       }
       if (state.labAnswers[0] === LAB_EXERCISES[0].correct && state.labAnswers[1] === LAB_EXERCISES[1].correct) {
         if (!state.stars.has('lab')) showToast('أنهيت المختبر بنجاح وحصلت على نجمة ⭐');
@@ -2705,6 +2745,7 @@
       }
       renderStage();
       updateChrome();
+      showFormativeFeedback('lab',state.labTab,idx===ex.correct,'answerLab');
     }
 
     // Stage 7: Order Game
@@ -3020,10 +3061,10 @@
       state.listenAnswers[state.listenTab] = idx;
       if (idx === tab.correct) {
         playSuccessSound();
-        if(!calm)showToast('إجابة صحيحة! 👏');
+
       } else {
         playErrorSound();
-        if(!calm)showToast('استمع مرة أخرى أو استخدم التلميح 💡');
+
       }
       if (state.listenAnswers[0] === LISTEN_TABS[0].correct && state.listenAnswers[1] === LISTEN_TABS[1].correct) {
         if (!calm && !state.stars.has('listen')) showToast('أحسنت في ركن الاستماع! حصلت على نجمة ⭐');
@@ -3031,6 +3072,7 @@
       }
       renderStage();
       updateChrome();
+      showFormativeFeedback('listen',state.listenTab,idx===tab.correct,'answerListen');
     }
 
     // Stage 9: Final Challenge + Certificate
