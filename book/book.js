@@ -238,3 +238,49 @@ window.bookAnswer = KasBook.answer;
     }
   };
 })();
+
+
+/* A self-contained certificate, shared by the on-screen, print and PNG views. */
+if (typeof certificateArtwork === 'function') certificateArtwork = function gradeFourCertificate() {
+  const raw = state.studentName.trim() || 'مستكشف الكسور';
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (ctx) ctx.font = 'bold 118px Arial';
+  const font = Math.min(118, Math.floor(118 * 1170 / Math.max(1, ctx?.measureText(raw).width || raw.length * 85)));
+  const digits = n => n.toLocaleString('ar-EG');
+  const cross = (x,y,c) => `<path d="M${x-4} ${y-4}l8 8m0-8l-8 8" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const motif = (x,y) => Array.from({length:9},(_,j)=>Array.from({length:9},(_,i)=>{
+    const d=Math.abs(i-4)+Math.abs(j-4);
+    return (d===4||d===2||d===0)?cross(x+i*11,y+j*11,d===2?'#846527':'#982b45'):'';
+  }).join('')).join('');
+  const stitch = Array.from({length:69},(_,i)=>cross(120+i*20,59,i%4===0?'#72845c':'#a95762')+cross(120+i*20,941,i%4===0?'#72845c':'#a95762')).join('');
+  const metric = (x,label,value) => `<rect x="${x}" y="710" width="274" height="99" rx="22" fill="#f3f1e3" stroke="#dcd5bf"/><text x="${x+137}" y="750" font-size="29" font-weight="bold" direction="rtl">${label}</text><text x="${x+137}" y="789" font-size="27" direction="rtl">${value}</text>`;
+  const mascot = document.querySelector('#kasroonButton image')?.getAttribute('href');
+  const badge = mascot?.startsWith('data:image/')
+    ? `<image href="${mascot}" x="741" y="96" width="118" height="130" preserveAspectRatio="xMidYMid meet"/>`
+    : '<circle cx="800" cy="157" r="44" fill="#f2953e"/><path d="M798 113q18-25 42-14q-12 20-42 19" fill="#56794b"/><circle cx="785" cy="154" r="4" fill="#4f3123"/><circle cx="816" cy="154" r="4" fill="#4f3123"/><path d="M788 169q12 14 24 0" fill="none" stroke="#4f3123" stroke-width="4" stroke-linecap="round"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" lang="ar" aria-labelledby="gradeFourCertificateTitle">
+    <title id="gradeFourCertificateTitle">شهادة مستكشف الكسور: ${escapeStudentText(raw)}</title>
+    <defs><pattern id="gradeFourNameThread" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#86263f"/><path d="M0 0l10 10m0-10L0 10" stroke="#ae4860" stroke-width="1.5"/></pattern></defs>
+    <rect width="1600" height="1000" fill="#fffaf0"/>
+    <rect x="34" y="34" width="1532" height="932" rx="34" fill="none" stroke="#842b42" stroke-width="5"/>
+    <rect x="77" y="78" width="1446" height="844" rx="26" fill="#fffdf6" stroke="#d1b786" stroke-width="2"/>
+    <g aria-hidden="true">${stitch}${motif(113,108)}${motif(1399,108)}${motif(113,799)}${motif(1399,799)}
+    <path d="M751 174l-10 89 58-25 59 25-10-89Z" fill="#8c2e49"/>
+    <circle cx="800" cy="159" r="82" fill="#f9e0a7" stroke="#a77530" stroke-width="6"/>
+    <circle cx="800" cy="159" r="70" fill="#fff2cb" stroke="#c39451" stroke-width="2" stroke-dasharray="5 5"/>
+    ${badge}</g>
+    <g font-family="Arial,sans-serif" text-anchor="middle" fill="#2c4839">
+      <text x="800" y="299" font-size="31" font-weight="bold" direction="rtl">كسور وجذور  ·  الصف الرابع</text>
+      <text x="800" y="380" font-size="69" font-weight="bold" fill="#69263a" direction="rtl">شهادة مستكشف الكسور</text>
+      <text x="800" y="436" font-size="34" direction="rtl">يقدّم كسرون هذه الشهادة إلى</text>
+      <text x="800" y="566" font-size="${font}" font-weight="bold" fill="url(#gradeFourNameThread)" direction="rtl">${escapeStudentText(raw)}</text>
+      <path d="M458 602h684" stroke="#ad754b" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 9"/>
+      <text x="800" y="665" font-size="37" font-weight="bold" direction="rtl">أحسنت! أتممت رحلة الكسور العادية.</text>
+      ${metric(989,'نتيجة التحدّي',digits(graduationScore())+' من ٦')}
+      ${metric(663,'النجوم',digits(state.stars.size)+' من ٥')}
+      ${metric(337,'الأختام',digits(state.completedTasks.size)+' من ٨')}
+      <text x="800" y="856" font-size="27" direction="rtl">إعداد أ. أمل عبدالله العفيفي</text>
+      <text x="800" y="892" font-size="25" direction="rtl">إشراف أ.د. مجدي سعيد عقل</text>
+    </g>
+  </svg>`;
+};
