@@ -9,7 +9,7 @@
 .calm-journey .journey-header h1{font-size:clamp(1rem,2vw,1.25rem);letter-spacing:0}
 .calm-journey .journey-header img{max-width:3.15rem}
 .calm-journey #journeySidebar{display:none}
-.calm-journey.calm-map-open #journeySidebar{display:block;grid-column:1/-1;width:100%;max-width:55rem;margin:auto}
+.calm-journey.calm-map-open #journeySidebar{display:block;order:-1;grid-column:1/-1;width:100%;max-width:55rem;margin:auto}
 .calm-journey.calm-map-open #journeySidebar>div+div,.calm-journey #toggleSidebarBtn{display:none}
 .calm-journey #journeyNav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.35rem}
 .calm-journey #mainLearning{grid-column:1/-1;width:100%;max-width:55rem;margin-inline:auto}

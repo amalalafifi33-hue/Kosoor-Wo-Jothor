@@ -109,7 +109,7 @@ window.RootsGift = (() => {
     return el;
   }
   const getScene=()=>viewing?{id:viewing,s:archive,root:document.querySelector('#rg-story-dialog [data-rg-main]'),isArchive:true}:{id:activeId,s:live,root:document.querySelector('#rootsGiftFinale [data-rg-main]'),isArchive:false};
-  function refresh(focus=true){const {id,s,root,isArchive}=getScene();if(!id||!root)return;root.innerHTML=panel(byId(id),s,isArchive);if(focus)root.querySelector('[data-rg-focus]')?.focus({preventScroll:true});}
+  function refresh(focus=true){FractionJourney.save();const {id,s,root,isArchive}=getScene();if(!id||!root)return;root.innerHTML=panel(byId(id),s,isArchive);if(focus)root.querySelector('[data-rg-focus]')?.focus({preventScroll:true});}
   function motion(){ cancelAnimationFrame(raf); const e=document.querySelector(viewing?'#rg-story-dialog .rg-portrait':'#rootsGiftFinale .rg-portrait'); if(e)IslandGuide.giftMouth(e,'',0); }
   function stop(){voice.pause();music.pause();voice.currentTime=0;audioKey=null;motion();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
   function animate(){
@@ -120,7 +120,7 @@ window.RootsGift = (() => {
   voice.addEventListener('ended',()=>{audioKey=null;motion();if(music.paused)document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);});
   function speak(key,manual=false){
     if(!voices()[key]||!soundEnabled||(!manual&&(access.manualAudio||forceStop)))return;
-    stopKasroonVoice(); voice.pause(); motion(); voice.src=asset(voices()[key].path||'book/roots/'+voices()[key].file);audioKey=key;
+    stopKasroonVoice(); voice.pause(); motion(); voice.src=asset(voices()[key].path||'book/roots/'+voices()[key].file);audioKey=key;voice.playbackRate=access.rate;
     const root=getScene().root;
     let control=root?.querySelector('[data-rg="stop"]');
     if(root&&!control){root.querySelector('.rg-content').insertAdjacentHTML('beforeend','<button type="button" class="rg-text-button" data-rg="stop">إيقاف الصوت</button>');control=root.querySelector('[data-rg="stop"]');}
@@ -128,6 +128,7 @@ window.RootsGift = (() => {
     voice.play().then(()=>animate()).catch(()=>{audioKey=null;motion();if(control)control.hidden=true;});
   }
   function toggleMusic(force=false){
+    if(!access.music){if(!force)showToast('يمكنك تشغيل الموسيقى من رحلتي بطريقتي.');return;}
     if(!soundEnabled){showToast('فعّل الصوت من أدوات الرحلة أولًا.');return;}
     if(!music.paused){if(force)return;music.pause();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));return;}
     if(!music.getAttribute('src'))music.src=asset('book/roots/theme.mp3');
@@ -189,5 +190,18 @@ window.RootsGift = (() => {
     if(op==='passport'){stop();openPassport();}
     if(op==='card')showCard(x);
   });
-  return {award,arrive,finale,collection,stop};
+  function snapshot(){return activeId ? {activeId,live} : null;}
+  function restore(saved){
+    stop();
+    activeId = byId(saved?.activeId) ? saved.activeId : null;
+    live = activeId ? {...saved.live} : {page:'box',step:0};
+  }
+  function applyAudioPreferences(){
+    voice.playbackRate=access.rate;
+    if(!access.music && !music.paused){
+      music.pause();
+      document.querySelectorAll('[data-rg="music"]').forEach(button=>button.setAttribute('aria-pressed','false'));
+    }
+  }
+  return {award,arrive,finale,collection,stop,snapshot,restore,applyAudioPreferences};
 })();

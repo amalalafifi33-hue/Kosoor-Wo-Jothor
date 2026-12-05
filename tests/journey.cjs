@@ -1,0 +1,277 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { mkdtemp, readFile, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
+const { chromium } = require('playwright-core');
+
+global.window = globalThis;
+require('../learning/engine.js');
+require('../learning/content.js');
+const { concepts, diagnostic, sets } = FractionContent;
+const urls = [];
+const pageErrors = [];
+const httpErrors = [];
+const port = Number(process.env.JOURNEY_TEST_PORT || 3792);
+const url = 'http://127.0.0.1:' + port + '/';
+const chromiumOptions = { executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox'] };
+
+function verifyEngine() {
+  const {empty,track,status,growth} = FractionEngine;
+  const concept = empty();
+  track(concept,{kind:'diagnostic',correct:true});
+  assert.equal(status(concept),1);
+  for (let i=0;i<5;i++) track(concept,{id:'a',correct:true,level:1});
+  assert.equal(status(concept),1);
+  track(concept,{id:'b',correct:true,level:1});
+  track(concept,{id:'c',correct:true,level:1});
+  assert.equal(status(concept),2);
+  assert.equal(concept.mastered,true);
+  track(concept,{id:'d',correct:false,level:2,error:'reversed'});
+  track(concept,{id:'e',correct:false,level:2,error:'reversed'});
+  assert.equal(status(concept),0);
+  assert.equal(concept.errors.reversed,2);
+  assert.equal(concept.mastered,true);
+  const restored = empty();
+  track(restored,{id:'a',correct:false,level:0});
+  for (const id of ['b','c','d']) track(restored,{id,correct:true,level:0});
+  track(restored,{id:'a',correct:true,level:1});
+  assert.equal(restored.items.find(item=>item.id==='a').assisted,false);
+  assert.equal(status(restored),2);
+  assert.equal(growth({concepts:{restored}}),6);
+  console.log('PASS configurable engine, unique evidence, recovery, permanent mastery milestone');
+}
+
+function watch(page) {
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('request',request=>urls.push(request.url()));
+  page.on('response',response=>{ if(response.status() >= 400 && !response.url().endsWith('/favicon.ico')) httpErrors.push(response.url()); });
+}
+
+async function ready(page) {
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.locator('#studentWelcomeName').waitFor();
+}
+
+async function waitForOffline(page) {
+  await page.waitForFunction(() => navigator.serviceWorker.controller, {timeout:30000});
+  assert.match(await page.locator('#offlineStatus').textContent(),/جاهزة/);
+}
+
+async function start(page,name,pattern) {
+  const id = '#fractionActivity';
+  await page.locator('#studentWelcomeName').fill(name);
+  await page.locator('#welcomeStudentStep [type=submit]').click();
+  await page.getByRole('button',{name:'هيا نبدأ',exact:true}).click();
+  for (const [i,q] of Object.values(diagnostic).entries()) {
+    const selected = pattern[i] ? q.answer : (q.answer + 1) % q.options.length;
+    await page.locator(id+' .fj-choices button').nth(selected).click();
+  }
+  assert.equal(await page.locator(id+' select').isVisible(),true);
+}
+
+async function correctPracticePrompt(page) {
+  const question = await page.locator('#fj-question').textContent();
+  const comparable = text => text.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d)\/(\d)/g,'$1$2');
+  const item = Object.values(sets).flat(2).find(q=>comparable(q.text)===comparable(question));
+  assert.ok(item,question);
+  await page.locator('#fractionActivity .fj-choices button').nth(item.answer).click();
+}
+
+async function chooseConcept(page,id) {
+  await page.locator('#fractionActivity select').selectOption(id);
+}
+
+async function settings(page) {
+  await page.getByRole('button',{name:'رحلتي بطريقتي',exact:true}).click();
+  await page.locator('#accessibilityModal').waitFor();
+}
+
+async function a11y(page,label) {
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  await page.evaluate(() => document.fonts.ready);
+  const result = await page.evaluate(() => axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+  console.log('AXE',label,JSON.stringify(result.violations.map(item => ({id:item.id, nodes:item.nodes.map(node=>node.target)}))));
+  return result.violations;
+}
+
+(async () => {
+  verifyEngine();
+  const server = spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:path.join(__dirname,'..'),stdio:'ignore'});
+  const temp = await mkdtemp(path.join(tmpdir(),'kasroon-test-'));
+  let browser;
+  let persistent;
+  try {
+    for(let i=0;i<30;i++){
+      try {if((await fetch(url)).ok) break;} catch {}
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    browser = await chromium.launch(chromiumOptions);
+    async function scenario(viewport) {
+      const page = await browser.newPage({viewport,reducedMotion:'reduce'});
+      watch(page);
+      await page.addInitScript(()=>{if(!localStorage.getItem('fractions-accessibility'))localStorage.setItem('fractions-accessibility','{"manualAudio":true}');});
+      await ready(page);
+      return page;
+    }
+
+    const support = await scenario({width:390,height:844});
+    await start(support,'طالب البذرة',[false,false,false,false,false]);
+    assert.match(await support.locator('#fractionActivity').innerText(),/مسار البذرة/);
+    for(let i=0;i<4;i++) {
+      await support.locator('#fractionActivity .fj-choices button').nth(1).click();
+      if(i===0) assert.match(await support.locator('.fj-feedback').innerText(),/قارن عرض القطع/);
+      if(i===2) assert.equal(await support.locator('#fractionActivity details').first().getAttribute('open'),'');
+    }
+    assert.match(await support.locator('.fj-feedback').innerText(),/مثال قصير/);
+    await correctPracticePrompt(support);
+    assert.match(await support.locator('.fj-feedback').innerText(),/سؤالًا مشابهًا/);
+    await correctPracticePrompt(support);
+    assert.match(await support.locator('.fj-feedback').innerText(),/أحسنت/);
+    assert.equal(await support.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    console.log('PASS 1 substantial learning gaps and targeted recovery at phone width');
+
+    const mixed = await scenario({width:768,height:1024});
+    await start(mixed,'طالب الغصن',[true,false,true,false,true]);
+    assert.equal(await mixed.locator('#fractionActivity select').inputValue(),'unit');
+    assert.match(await mixed.locator('#fractionActivity').innerText(),/مسار البذرة/);
+    await chooseConcept(mixed,'compare');
+    assert.match(await mixed.locator('#fractionActivity').innerText(),/مسار الغصن/);
+    await mixed.getByRole('button',{name:'شرح أبسط',exact:true}).click();
+    assert.match(await mixed.locator('#fractionActivity').innerText(),/مسار البذرة/);
+    assert.equal(await mixed.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    console.log('PASS 2 concept-specific placement and flexible switch on tablet viewport');
+
+    const advanced = await scenario({width:1440,height:950});
+    await start(advanced,'طالب الزيتونة',[true,true,true,true,true]);
+    for (const id of Object.keys(concepts)) {
+      await chooseConcept(advanced,id);
+      let mastered = false;
+      for(let i=0;i<6;i++){
+        await correctPracticePrompt(advanced);
+        if ((await advanced.locator('.fj-feedback').innerText()).includes('أتقنت')) {mastered=true;break;}
+        await advanced.getByRole('button',{name:'تدريب آخر',exact:true}).click();
+      }
+      assert.equal(mastered,true,id);
+    }
+    await advanced.getByRole('button',{name:'تدريب آخر',exact:true}).click();
+    assert.match(await advanced.locator('#fractionActivity').innerText(),/مسار الزيتونة/);
+    await advanced.locator('#journeyExtras summary').click();
+    await advanced.locator('#journeyExtras button[onclick="openPassport()"]').click();
+    assert.match(await advanced.locator('#passportContent').innerText(),/شجرة مكتملة/);
+    assert.match(await advanced.locator('#passportContent blockquote').innerText(),/لكل شجرة وقتها/);
+    await advanced.keyboard.press('Escape');
+    await advanced.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
+    console.log('PASS 3 independent mastery on all concepts, complete tree and enrichment');
+
+    await settings(mixed);
+    await mixed.locator('#accessRate').selectOption('0.75');
+    await mixed.locator('#accessTranscript').check();
+    await mixed.locator('#accessMotion').check();
+    await mixed.locator('#accessMusic').uncheck();
+    await mixed.locator('#accessEffects').uncheck();
+    await mixed.keyboard.press('Escape');
+    await mixed.getByRole('button',{name:'استمع إلى شرح المفهوم',exact:true}).click();
+    await mixed.waitForFunction(()=>lastLearningAudio?.type==='adaptive');
+    assert.equal(await mixed.locator('#fj-audio-caption').isVisible(),true);
+    assert.equal(await mixed.evaluate(()=>access.rate),0.75);
+    assert.ok(urls.some(url=>url.endsWith('/audio/hints/ORDER_CHALLENGES-0.mp3')));
+    console.log('PASS 4 recorded explanation, transcript and reduced speed');
+
+    await settings(mixed);
+    await mixed.locator('#accessContrast').check();
+    await mixed.locator('#accessFont').selectOption('24');
+    assert.equal(await mixed.locator('body').evaluate(body=>body.classList.contains('high-contrast')),true);
+    assert.equal(await mixed.locator('html').evaluate(html=>getComputedStyle(html).fontSize),'24px');
+    await mixed.keyboard.press('Escape');
+    assert.equal(await mixed.locator('#fractionActivity .fj-strip[aria-label]').count()>0,true);
+    console.log('PASS 5 high contrast, text sizing and non-color representations');
+
+    const pieces = await scenario({width:390,height:844});
+    await settings(pieces);
+    await pieces.locator('#accessClick').check();
+    await pieces.keyboard.press('Escape');
+    const piece = pieces.locator('#welcomePuzzleCanvas [data-piece]').first();
+    const old = await piece.getAttribute('aria-pressed');
+    await piece.focus();
+    await pieces.keyboard.press('Enter');
+    assert.notEqual(await piece.getAttribute('aria-pressed'),old);
+    const changed = await piece.getAttribute('aria-pressed');
+    await piece.click();
+    assert.notEqual(await piece.getAttribute('aria-pressed'),changed);
+    console.log('PASS 6 original puzzle supports both keyboard and click-only setting');
+
+    persistent=await chromium.launchPersistentContext(temp,{...chromiumOptions, viewport:{width:390,height:844}});
+    let offline = persistent.pages()[0];
+    watch(offline);
+    await ready(offline);
+    await waitForOffline(offline);
+    const cached = await offline.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).length);
+    assert.equal(cached,await offline.evaluate(()=>Object.keys(JOURNEY_CACHE.files).length+1));
+    await start(offline,'طالب دون إنترنت',[true,true,true,true,true]);
+    await offline.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
+    await offline.evaluate(()=>{goToStage(6);answerLab(LAB_EXERCISES[0].correct);});
+    await persistent.setOffline(true);
+    await offline.locator('#fjLaunch').click();
+    await offline.close();
+    await persistent.close();
+    persistent=await chromium.launchPersistentContext(temp,{...chromiumOptions,viewport:{width:390,height:844},offline:true});
+    offline = persistent.pages()[0];
+    watch(offline);
+    await ready(offline);
+    await offline.locator('#welcomeStudentStep [type=submit]').click();
+    assert.equal(await offline.locator('#fractionActivity select').isVisible(),true);
+    await offline.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
+    assert.equal(await offline.locator('#stageContainer').getAttribute('data-stage'),'6');
+    assert.equal(await offline.evaluate(()=>state.labAnswers[0]===LAB_EXERCISES[0].correct),true);
+    await offline.evaluate(()=>goToStage(3));
+    assert.equal(await offline.locator('#kas-book').isVisible(),true);
+    assert.equal(await offline.evaluate(()=>document.fonts.check('400 16px Cairo','كسور')),true);
+    const range = await offline.evaluate(async()=>{
+      const response=await fetch('book/quarter.mp4',{headers:{Range:'bytes=0-127'}});
+      return [response.status,(await response.arrayBuffer()).byteLength];
+    });
+    assert.deepEqual(range,[206,128]);
+    console.log('PASS 7 cold browser process reopened offline, saved station/answer, cache '+cached+', font, book and media seeking');
+
+    await settings(pieces);
+    const choices = pieces.locator('#accessibilityModal button:visible');
+    const last = choices.last();
+    await last.focus();
+    await pieces.keyboard.press('Tab');
+    assert.match(await pieces.evaluate(()=>document.activeElement.getAttribute('aria-label')),/إغلاق/);
+    await pieces.keyboard.press('Escape');
+    assert.equal(await pieces.evaluate(()=>document.activeElement.id),'btnAccessibility');
+    await a11y(pieces,'welcome');
+    await a11y(mixed,'adaptive');
+    await settings(pieces);
+    await a11y(pieces,'settings');
+    await pieces.keyboard.press('Escape');
+    console.log('PASS 8 keyboard focus trap, Escape, focus restoration, Arabic accessible names');
+
+    await advanced.evaluate(()=>{goToStage(9);for(let i=0;i<QUIZ_QUESTIONS.length;i++)state.quizAnswers[i]=QUIZ_QUESTIONS[i].correct;submitQuiz();});
+    assert.match(await advanced.locator('#journeyCertificate').textContent(),/مثابرتك/);
+    assert.doesNotMatch(await advanced.locator('#journeyCertificate').textContent(),/الرابع|نتيجة التحدّي/);
+    const download = advanced.waitForEvent('download');
+    await advanced.getByRole('button',{name:/حفظ الشهادة PNG/}).click();
+    const certificate = await download;
+    const png = await readFile(await certificate.path());
+    assert.equal(png.subarray(1,4).toString(),'PNG');
+    await advanced.evaluate(()=>{window.print = ()=>{window.printCalled = true;};});
+    await advanced.getByRole('button',{name:/طباعة أو حفظ PDF/}).click();
+    await advanced.waitForFunction(()=>window.printCalled);
+    assert.equal(await advanced.locator('#rootsGiftFinale [data-rg=open]').isVisible(),true);
+    await advanced.locator('#rootsGiftFinale [data-rg=open]').click();
+    await advanced.waitForSelector('#rootsGiftFinale [data-rg=step]');
+    console.log('PASS certificate PNG, print invocation, existing grandmother gift');
+    assert.deepEqual(pageErrors,[]);
+    assert.deepEqual(httpErrors,[]);
+    assert.ok(urls.every(value=>new URL(value).origin===new URL(url).origin));
+    console.log('PASS no JavaScript errors, missing resources or external runtime requests');
+  } finally {
+    await persistent?.close();
+    await browser?.close();
+    server.kill();
+    await rm(temp,{recursive:true,force:true});
+  }
+})().catch(error=>{console.error(error);console.error({pageErrors,httpErrors});process.exitCode=1;});

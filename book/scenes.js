@@ -162,7 +162,7 @@ window.BookScenes = (() => {
   });
   document.addEventListener('pointerdown',event=>{
     const el=event.target.closest('#kas-book [data-bks-piece]');
-    if(!el)return;
+    if(!el || access.clickOnly)return;
     const svg=el.closest('svg'),rect=svg.getBoundingClientRect();
     drag={el,svg,id:event.pointerId,x:event.clientX,y:event.clientY,cx:rect.x+rect.width/2,cy:rect.y+rect.height/2,r:rect.width*.38,base:el.getAttribute('transform')};
     el.setPointerCapture?.(event.pointerId);
