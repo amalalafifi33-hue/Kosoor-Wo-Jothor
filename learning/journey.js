@@ -220,6 +220,57 @@ window.FractionJourney = (() => {
     open(id, FractionEngine.status(profile.concepts[id]), row.key);
   }
 
+  function comparisonDenominators(lesson) {
+    return lesson.row.question.options
+      .filter(option => typeof option === 'string' && /^1\/\d+$/.test(option))
+      .map(option => Number(option.split('/')[1])).sort((a,b)=>a-b);
+  }
+
+  function comparisonCheck(lesson) {
+    const denominators = comparisonDenominators(lesson);
+    return FractionContent.comparisonChecks[denominators.includes(3) ? 1 : 0];
+  }
+
+  function compareStep(phase) {
+    if (!selected || !['compareModel','compareCheck'].includes(selected.phase)) return;
+    selected.phase = phase;
+    save();
+    drawPractice();
+    document.getElementById('fj-question')?.focus();
+  }
+
+  function drawComparisonSupport(host, lesson) {
+    const [small,large] = comparisonDenominators(lesson);
+    const model = lesson.phase === 'compareModel';
+    const check = comparisonCheck(lesson);
+    const fraction = n => fracHTML(1,n);
+    host.innerHTML = '<section class="fj-card"><button onclick="FractionJourney.close()">العودة إلى المحطة</button>' +
+      '<h2 id="fj-activity-title" tabindex="-1">مقارنة الكسور</h2>' +
+      (model ? '<h3 id="fj-question" tabindex="-1">قارن قطعتين من كلّين متساويين</h3>' +
+        '<p>الشريطان بالحجم نفسه. في كل شريط قطعة واحدة منقوشة.</p>' +
+        '<div class="fj-compare-model">' + [small,large].map(den =>
+          '<div class="fj-compare-row"><span>' + fraction(den) + '</span>' + drawing({parts:[1,den]},false) + '</div>'
+        ).join('') + '</div>' +
+        '<button type="button" aria-expanded="false" aria-controls="fj-comparison-aligned" onclick="FractionJourney.alignComparison(this)">حاذِ القطعتين</button>' +
+        '<div id="fj-comparison-aligned" hidden><div class="fj-compare-overlay" aria-hidden="true">' +
+        '<span style="width:' + 100/small + '%"></span><span style="width:' + 100/large + '%"></span></div>' +
+        '<p role="status">' + fraction(small) + ' تمتد أبعد من ' + fraction(large) +
+        '. عندما نقسّم الكل نفسه إلى أجزاء أكثر، تصغر القطعة الواحدة.</p></div>' +
+        '<div class="fj-actions"><button onclick="FractionJourney.compareStep(\'compareCheck\')">جرّب مقارنة جديدة</button></div>' :
+        '<p class="fj-feedback" role="status">' + (lesson.correct ? 'أحسنت! طبّقت الفكرة في موقف جديد.' :
+          lesson.supportTries ? 'تخيّل الكلّين بالحجم نفسه قبل أن تختار.' : '') + '</p>' +
+        '<h3 id="fj-question" tabindex="-1">جرّب مقارنة جديدة</h3><p>' + math(check.text) + '</p>' +
+        (lesson.correct ? '<button onclick="FractionJourney.next()">تدريب آخر</button>' :
+          choices(check,'FractionJourney.answer') +
+          '<button onclick="FractionJourney.compareStep(\'compareModel\')">ارجع إلى الرسم</button>')) + '</section>';
+    improveSemantics(host);
+  }
+
+  function alignComparison(button) {
+    button.setAttribute('aria-expanded','true');
+    document.getElementById('fj-comparison-aligned').hidden = false;
+  }
+
   function drawPractice() {
     const host = document.getElementById('fractionActivity');
     const {id,row,attempts,hints,error,correct,phase,supportTries} = selected;
@@ -228,6 +279,7 @@ window.FractionJourney = (() => {
     const help = Math.max(attempts, hints);
     host.hidden = false;
     document.body.classList.add('fj-overlay-activity');
+    if (phase === 'compareModel' || phase === 'compareCheck') return drawComparisonSupport(host, selected);
     const foundation = phase === 'foundation';
     const verification = phase === 'verification';
     const shown = foundation ? sets[id][0][0] : verification ? sets[id][0][1] : item;
@@ -272,10 +324,11 @@ window.FractionJourney = (() => {
 
   function answer(index) {
     const lesson = selected;
-    if (!lesson || lesson.correct) return;
+    if (!lesson || lesson.correct || lesson.phase === 'compareModel') return;
     const {id,row,phase} = lesson;
     const support = phase !== 'question';
-    const item = support ? sets[id][0][phase === 'foundation' ? 0 : 1] : row.question;
+    const item = phase === 'compareCheck' ? comparisonCheck(lesson) :
+      support ? sets[id][0][phase === 'foundation' ? 0 : 1] : row.question;
     const correct = item.answer === index;
     lesson.error = item.mistakes[index] || '';
     FractionEngine.track(profile.concepts[id], {
@@ -289,12 +342,17 @@ window.FractionJourney = (() => {
     } else if (correct) lesson.correct = true;
     else {
       lesson.attempts++;
-      if (lesson.attempts >= 4) lesson.phase = 'foundation';
+      if (id === 'compare' && lesson.error === 'largerDen' && comparisonDenominators(lesson).length === 2) {
+        lesson.phase = 'compareModel';
+      } else if (lesson.attempts >= 4) {
+        lesson.phase = 'foundation';
+      }
     }
     save();
     drawPractice();
     document.getElementById('fj-question')?.focus();
-    announceLearning(document.querySelector('#fractionActivity .fj-feedback').textContent);
+    const feedback = document.querySelector('#fractionActivity .fj-feedback')?.textContent;
+    if (feedback) announceLearning(feedback);
     if (!access.manualAudio && !correct && lesson.attempts === 3 && !support) readConcept(id);
   }
 
@@ -412,7 +470,7 @@ window.FractionJourney = (() => {
   }
 
   return { ar, math, asset, restore, nameChanged, save, start, entered, open, close, drawDiagnostic, answerDiagnostic,
-    answer, hint, next, togglePiece, readConcept, playRecording, stop, rate, replay, originalAnswer, originalHint,
+    answer, hint, next, compareStep, alignComparison, togglePiece, readConcept, playRecording, stop, rate, replay, originalAnswer, originalHint,
     passport, tree, grandmother, resume, drawing, transcript,
     readCurrent() { if (selected) return readConcept(selected.id); },
     get isCurrentName() { return activeName === state.studentName.trim(); },

@@ -619,7 +619,7 @@
       <div id="stageArrivalPanel" hidden class="rounded-xl border border-[#D4E3D5] bg-[#F0F6EE] px-4 py-3 flex flex-wrap items-center justify-between gap-2"><p id="stageArrivalCaption" class="text-xs font-bold text-[#0F3D3E]"></p><button onclick="playStageCheer(state.currentStage,true)" class="text-xs font-bold underline text-[#148080]">🔊 أعد هتاف كسرون</button></div>
       <p id="activityInstruction" class="rounded-xl bg-[#E6F4EE] p-4 text-sm leading-relaxed text-[#0F3D3E]"></p>
       <section id="kasroonHintReadout" hidden class="rounded-2xl bg-[#FFF9E5] border border-[#E2BD5C] p-4 space-y-2" aria-label="تلميح كسرون"><p class="text-xs font-extrabold text-[#0F3D3E]">💡 كسرون يساعدك</p><p id="kasroonHintText" class="text-sm leading-relaxed text-[#0F3D3E]"></p><button onclick="stopAllLearningAudio()" class="text-xs font-bold underline text-[#0F3D3E]">إيقاف قراءة التلميح</button></section>
-      <button id="fjLaunch" type="button" class="calm-link tatreez-secondary" onclick="FractionJourney.open()" hidden>تدرّب مع كسرون</button>
+      <button id="fjLaunch" type="button" class="calm-link tatreez-secondary" onclick="FractionJourney.open(state.currentStage === 7 ? 'compare' : undefined)" hidden>تدرّب مع كسرون</button>
       <div id="fractionActivity" hidden></div>
       <div id="stageContainer" class="card-base p-4 sm:p-7 min-h-[540px]"></div>
 
@@ -2118,7 +2118,9 @@
       document.getElementById('activityInstruction').textContent = getStageInstruction();
       updateKasroon();
       adaptivePanel();
-      document.getElementById('fjLaunch').hidden = state.currentStage === 1;
+      const practiceButton = document.getElementById('fjLaunch');
+      practiceButton.hidden = state.currentStage === 1;
+      practiceButton.textContent = state.currentStage === 7 ? 'تدرّب على مقارنة الكسور' : 'تدرّب مع كسرون';
       improveSemantics();
       FractionJourney.save();
       if (focused) {

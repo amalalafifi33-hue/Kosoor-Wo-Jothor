@@ -76,3 +76,11 @@
 .journey-guide-audio button, .journey-guide-audio summary { min-height:44px; }
 .journey-finish-note { border:1px solid #d6bc96; border-radius:.75rem; padding:.6rem .8rem; color:#173a32; background:#fffaf0; }
 .high-contrast :is(.journey-guide,.journey-guide-key li,.journey-finish-note) { background:#fff; color:#000; border-color:#000; }
+
+.fj-compare-model, .fj-compare-overlay { width:min(100%, 24rem); margin-block:.5rem; }
+.fj-compare-row { display:grid; grid-template-columns:2rem minmax(0,1fr); align-items:center; gap:.5rem; }
+.fj-compare-row .fj-strip { width:100%; }
+.fj-compare-overlay { width:min(calc(100% - 2.5rem),21.5rem); position:relative; height:2rem; border-block-end:1px solid currentColor; direction:ltr; }
+.fj-compare-overlay span { display:block; position:absolute; inset-inline-start:0; border:2px solid currentColor; }
+.fj-compare-overlay span:first-child { height:1.6rem; background:#f3d9be; }
+.fj-compare-overlay span:last-child { height:1rem; background:repeating-linear-gradient(45deg,#8b3950 0 2px,#fffaf0 2px 5px); }

@@ -65,12 +65,12 @@ window.FractionContent = (() => {
        question('النقش يغطي جزأين. أضفنا قطعتين إلى آخر الشريط دون نقش. اختر الرسم إذا كان طول الشريط أولًا أربع قطع.',[split(4,6),split(2,4),split(2,6)],2,['selected','whole',''])]
     ],
     compare: [
-      [question('أي حصة أكبر من منقوشتين متساويتين؟',['1/4','1/2','الحصتان متساويتان'],1,['largerDen','','largerNum']),
+      [question('أي حصة أكبر من منقوشتين متساويتين؟',['1/8','1/4','الحصتان متساويتان'],1,['largerDen','','largerNum']),
        question('أي شريط يغطي جزءًا أكبر من الكل نفسه؟',[split(2,5),split(4,5),split(1,5)],1,['selected','','selected'])],
       [question('أي حصة أكبر من لوحي صابون بالحجم نفسه؟',['1/6','1/3','الحصتان متساويتان'],1,['largerDen','','largerNum']),
        question('أي كسر أكبر؟',['3/8','5/8','2/8'],1,['selected','','selected'])],
       [question('أيهما أكبر من رغيفين بالحجم نفسه؟',['5/8','3/4','متساويان'],1,['largerNum','','equivalent']),
-       question('أكل أحمد ربع منقوشة ثم ربعًا آخر. أكلت سلمى ثلث منقوشة مساوية لها. من أكل أكثر؟',['أحمد','سلمى','أكلا المقدار نفسه'],0,['','largerDen','largerNum'])]
+       question('أكل أحمد ربع منقوشة ثم ربعًا آخر. أكلت سلمى ثلث منقوشة مساوية لها. من أكل أكثر؟',['أحمد','سلمى','أكلا المقدار نفسه'],0,['','largerNum','equivalent'])]
     ],
     equivalent: [
       [question('أي كسر يغطي المساحة نفسها التي يغطيها 1/2؟',['2/4','1/4','2/3'],0,['','equivalent','equivalent'],split(1,2)),
@@ -96,5 +96,11 @@ window.FractionContent = (() => {
     representation:question('اختر الرسم الذي يمثّل 3/4 من المنقوشة.',[split(1,4),split(3,4),split(3,5)],1,['selected','','whole']),
     compare:question('أي حصة أكبر من قطعتين متساويتين من القماش؟',[split(1,3),split(1,4),'متساويتان'],0,['','largerDen','largerNum'])
   };
-  return { errors, concepts, sets, diagnostic };
+  const comparisonChecks = [
+    question('قُسّم شريطان من القماش بالحجم نفسه إلى أثلاث وأسْداس. أي قطعة تغطي مساحة أكبر؟',
+      ['1/6','1/3','القطعتان متساويتان'],1,['largerDen','','equivalent']),
+    question('قُسّم رغيفان بالحجم نفسه إلى أنصاف وأخماس. أي قطعة تغطي مساحة أكبر؟',
+      ['1/2','1/5','القطعتان متساويتان'],0,['','largerDen','equivalent'])
+  ];
+  return { errors, concepts, sets, diagnostic, comparisonChecks };
 })();

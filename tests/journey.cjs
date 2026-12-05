@@ -157,6 +157,21 @@ async function a11y(page,label) {
     assert.equal(await mixed.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     console.log('PASS 2 concept-specific placement and flexible switch on tablet viewport');
 
+    await mixed.locator('#fractionActivity .fj-choices button').first().click();
+    assert.equal(await mixed.locator('.fj-compare-row').count(),2);
+    await mixed.getByRole('button',{name:'حاذِ القطعتين',exact:true}).click();
+    assert.deepEqual(await mixed.locator('.fj-compare-overlay span').evaluateAll(spans=>spans.map(span=>span.style.width)),['25%','12.5%']);
+    await mixed.getByRole('button',{name:'جرّب مقارنة جديدة',exact:true}).click();
+    assert.equal(await mixed.locator('.fj-compare-overlay').count(),0);
+    assert.match(await mixed.locator('#fractionActivity').innerText(),/أثلاث وأسْداس/);
+    await mixed.locator('#fractionActivity .fj-choices button').first().click();
+    assert.match(await mixed.locator('.fj-feedback').innerText(),/تخيّل الكلّين/);
+    await mixed.locator('#fractionActivity .fj-choices button').nth(1).click();
+    assert.match(await mixed.locator('.fj-feedback').innerText(),/طبّقت الفكرة/);
+    await mixed.getByRole('button',{name:'تدريب آخر',exact:true}).click();
+    console.log('PASS denominator misconception: aligned quarter/eighth, fresh third/sixth check, retry and success');
+
+
     const advanced = await scenario({width:1440,height:950});
     await start(advanced,'طالب الزيتونة',[true,true,true,true,true]);
     for (const id of Object.keys(concepts)) {
@@ -186,7 +201,9 @@ async function a11y(page,label) {
     await mixed.locator('#accessMusic').uncheck();
     await mixed.locator('#accessEffects').uncheck();
     await mixed.keyboard.press('Escape');
+    const recordingRequest = mixed.waitForRequest(request=>request.url().endsWith('/audio/hints/ORDER_CHALLENGES-0.mp3'));
     await mixed.getByRole('button',{name:'استمع إلى شرح المفهوم',exact:true}).click();
+    await recordingRequest;
     await mixed.waitForFunction(()=>lastLearningAudio?.type==='adaptive');
     assert.equal(await mixed.locator('#fj-audio-caption').isVisible(),true);
     assert.equal(await mixed.evaluate(()=>access.rate),0.75);
