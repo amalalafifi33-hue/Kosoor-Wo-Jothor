@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
+.adaptive-support{margin-top:1rem;padding:1rem;border:1px solid #a6b8a9;border-radius:16px;background:#f7f4e9;color:#163d35;line-height:1.8}.adaptive-support p{margin:.5rem 0}.adaptive-support button,.adaptive-support summary{cursor:pointer;border:1px solid currentColor;border-radius:10px;padding:.5rem .8rem;margin:.25rem;min-height:44px;font:inherit;background:#fff;color:#163d35}.adaptive-support button:focus-visible,.adaptive-support summary:focus-visible{outline:3px solid #9c4822;outline-offset:3px}.high-contrast .adaptive-support,.high-contrast .adaptive-support button,.high-contrast .adaptive-support summary{background:#fff;color:#000;border-color:#000}
     :root {
       --bg-cream: #FAF8F3;
       --card-white: #FFFFFF;
@@ -1695,6 +1696,7 @@
       try { sessionStorage.setItem('fractions-student-profile', JSON.stringify({name: state.studentName, encouragement: state.encouragementEnabled})); } catch (_) {}
     }
     function setStudentName(value) {
+      if(state.studentName!==cleanStudentName(value)) adaptiveMemory.clear();
       state.studentName = cleanStudentName(value);
       saveStudentProfile();
     }
@@ -2041,11 +2043,55 @@
       if (state.currentStage === 8) updateListeningStory();
       document.getElementById('activityInstruction').textContent = getStageInstruction();
       updateKasroon();
+      adaptivePanel();
       improveSemantics();
       if (focused) {
         const replacement = [...el.querySelectorAll('button')].find(button => button.getAttribute('onclick') === focused.action && !button.disabled);
         if (replacement) replacement.focus({preventScroll:true}); else document.getElementById('mainLearning').focus({preventScroll:true});
       }
+    }
+
+
+    const adaptiveMemory = new Map();
+    const adaptiveKey = () => state.currentStage+':'+({2:state.activeHotspot,4:'match',6:state.labTab,7:state.orderChallenge,8:state.listenTab}[state.currentStage]??'');
+    const adaptiveData = {
+      2:{hint:'عدّ جميع الأجزاء المتساوية أولًا، ثم اختر العدد المطلوب فقط.',example:[1,3],q:'إذا قُسّمت برتقالة إلى ٦ أجزاء، فما الكسر الذي يمثّل جزأين؟',opts:['2/6','6/2','1/6'],ok:0},
+      4:{hint:'المقام عدد الأجزاء كلها، والبسط عدد الأجزاء الملوّنة.',example:[2,5],q:'طرّزت الجدة ٣ أجزاء من ٨ أجزاء متساوية. ما الكسر؟',opts:['8/3','3/8','3/5'],ok:1},
+      6:{hint:'عند جمع أو طرح أجزاء بالحجم نفسه، يبقى المقام ثابتًا.',example:[3,8],q:'ما ناتج ٤/٨ + ٢/٨ في أبسط صورة؟',opts:['6/16','3/4','2/8'],ok:1},
+      7:{hint:'قارن أجزاء من الكل نفسه؛ إذا تساوت المقامات نقارن البسط.',example:[2,4],q:'أيهما أكبر: ٣/٤ أم ٥/٨؟',opts:['3/4','5/8','متساويان'],ok:0},
+      8:{hint:'حدّد الكل، وما أُخذ منه، وهل المطلوب المجموع أم الباقي.',example:[2,6],q:'قُسّمت منقوشة إلى ٨ قطع، أكلنا ٣ ثم قطعة. ما الكسر المتبقي في أبسط صورة؟',opts:['1/2','3/8','1/8'],ok:0}
+    };
+    function adaptiveRecord(ok,message) {
+      const key=adaptiveKey(), old=adaptiveMemory.get(key)||{errors:0,correct:false,help:0,extra:null};
+      if(ok) old.correct=true; else {old.errors++;old.correct=false;old.help=Math.max(old.help,Math.min(old.errors,2));}
+      old.message=message;adaptiveMemory.set(key,old);
+    }
+    function adaptivePanel() {
+      const data=adaptiveData[state.currentStage]; if(!data)return;
+      if(state.currentStage===8 && calm && !calmListen)return;
+      const key=adaptiveKey(), entry=adaptiveMemory.get(key)||{errors:0,correct:false,help:0,extra:null};
+      const root=document.getElementById('stageContainer');
+      const box=document.createElement('section');box.className='adaptive-support';box.setAttribute('aria-label','دعم التعلم');
+      const heading=document.createElement('strong');heading.textContent='مع كسرون خطوة بخطوة';box.append(heading);
+      const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);return b;};
+      const status=document.createElement('p');status.setAttribute('role','status');status.textContent=entry.message||'يمكنك طلب المساعدة أو المحاولة من جديد دون وقت محدد.';box.append(status);
+      const refresh=()=>{adaptiveMemory.set(key,entry);box.remove();adaptivePanel();};
+      if(!entry.correct){
+        box.append(button('ساعدني يا كسرون',()=>{entry.help=Math.min(2,entry.help+1);refresh();root.querySelector('.adaptive-support button')?.focus();}));
+        if(entry.help){const hint=document.createElement('p');hint.textContent=data.hint;box.append(hint);}
+        if(entry.help>=2){
+          const [n,d]=data.example;const sample=document.createElement('div');sample.innerHTML=renderBarSVG(n,d,160,30);
+          sample.setAttribute('role','img');sample.setAttribute('aria-label',n+' أجزاء ملونة من '+d);box.append(sample);
+          const note=document.createElement('p');note.textContent='مثال مشابه: '+n+' أجزاء مختارة من '+d+' أجزاء متساوية. جرّب السؤال الأصلي مرة أخرى.';box.append(note);
+        }
+      }else{
+        const details=document.createElement('details');details.open=entry.extra!==null;const summary=document.createElement('summary');summary.textContent='تحدٍ إضافي اختياري';details.append(summary);
+        const q=document.createElement('p');q.textContent=data.q;details.append(q);
+        data.opts.forEach((opt,i)=>details.append(button(opt,()=>{entry.extra=i;refresh();root.querySelector('.adaptive-support summary')?.focus();})));
+        if(entry.extra!==null){const p=document.createElement('p');p.setAttribute('role','status');p.textContent=entry.extra===data.ok?'أحسنت! استدلال رائع.':'فكّر في حجم الأجزاء وعددها، ثم حاول مرة أخرى.';details.append(p);}
+        box.append(details);
+      }
+      root.append(box);
     }
 
     // Stage 1: Welcome
@@ -2364,6 +2410,7 @@
     function checkMapMission() {
       const id=state.activeHotspot;
       if(state.mapSolved.has(id))return;
+      adaptiveRecord(state.mapPieces[id].size===HOTSPOTS[id].fraction[0],state.mapPieces[id].size===HOTSPOTS[id].fraction[0]?'أحسنت!': 'راجع عدد القطع المختارة: '+(state.mapPieces[id].size<HOTSPOTS[id].fraction[0]?'تحتاج إلى قطع أكثر.':'اخترت قطعًا أكثر من المطلوب.'));
       if(state.mapPieces[id].size===HOTSPOTS[id].fraction[0]) {
         state.mapSolved.add(id);
         state.mapFeedback[id]='أحسنت! كوّنت الكسر المطلوب وحصلت على ختم هذه المحطة.';
@@ -2464,6 +2511,7 @@
     }
     function checkMatchPair() {
       if (state.selectedRight && state.selectedLeft) {
+        adaptiveRecord(state.selectedRight===state.selectedLeft,state.selectedRight===state.selectedLeft?'أحسنت!':explainMatchError(MATCH_ITEMS.find(item=>item.id===state.selectedRight),MATCH_ITEMS.find(item=>item.id===state.selectedLeft)));
         if (state.selectedRight === state.selectedLeft) {
           state.matchedIds.add(state.selectedRight);
           state.selectedRight = null;
@@ -2676,7 +2724,7 @@
               ${ex.options.map((opt, idx) => {
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
-                  if (idx === ex.correct) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
+                  if (idx === ex.correct && ans===ex.correct) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
                   else if (idx === ans) cls = 'bg-red-50 border-red-400 text-red-700';
                 }
                 return `<button onclick="answerLab(${idx})" class="p-3 rounded-xl border-2 font-extrabold text-sm ${cls}" dir="ltr">${formatFractionOption(opt)}</button>`;
@@ -2691,6 +2739,7 @@
     function setLabTab(idx) { state.labTab = idx; renderStage(); }
     function answerLab(idx) {
       const ex = LAB_EXERCISES[state.labTab];
+      adaptiveRecord(idx===ex.correct,idx===ex.correct?'أحسنت! يمكنك تجربة تحدٍ جديد.':(state.labTab===0?(idx===0?'جمعت المقامين أيضًا؛ المقام يصف حجم الأجزاء ولا يتغير.':'راجع جمع البسطين فقط.'):(idx===1?'لا نطرح المقامين، فالمقام يصف حجم القطعة.':'المطلوب طرح البسطين لا جمعهما.')));
       state.labAnswers[state.labTab] = idx;
       if (idx === ex.correct) {
         playSuccessSound();
@@ -2793,6 +2842,7 @@
         return;
       }
       const ok = ch.solution.every((val, i) => state.orderPlaced[i] === val);
+      adaptiveRecord(ok,ok?'ترتيب رائع!':explainOrderError(ch,state.orderPlaced));
       if (ok) {
         state.orderFeedback = '';
         playSuccessSound();
@@ -2977,7 +3027,7 @@
                 const letters = ['A', 'B', 'C'];
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
-                  if (idx === tab.correct && (!calm || ans===tab.correct)) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
+                  if (idx === tab.correct && ans===tab.correct) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
                   else if (idx === ans) cls = 'bg-red-50 border-red-400 text-red-700';
                 }
                 return `
@@ -3017,6 +3067,7 @@
     function toggleTranscript() { state.listenTranscriptOpen = !state.listenTranscriptOpen; renderStage(); }
     function answerListen(idx) {
       const tab = LISTEN_TABS[state.listenTab];
+      adaptiveRecord(idx===tab.correct,idx===tab.correct?'أحسنت! فهمت المسألة.':state.listenTab===0?(idx===2?'الفطيرة نفسها مقسمة إلى ثمانية أجزاء؛ لا تجمع المقامين.':'المطلوب ما أكله أحمد وسلمى معًا، لا أحدهما فقط.'):(idx===0?'هذا الجزء الذي أعطاه خالد؛ المطلوب ما بقي معه.':'هذا هو اللوح الكامل قبل أن يعطي قطعتين.'));
       state.listenAnswers[state.listenTab] = idx;
       if (idx === tab.correct) {
         playSuccessSound();
