@@ -15,6 +15,7 @@ window.JourneyOffline = (() => {
     if (window.BOOK_FILES) return document.documentElement.outerHTML;
     const source = await (await read('index.html')).text();
     const doc = new DOMParser().parseFromString(source,'text/html');
+    doc.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon]').forEach(link => link.remove());
     const files = {};
     const paths = Object.keys(JOURNEY_CACHE.files).filter(path => /\.(mp3|mp4|webp|woff2)$/.test(path));
     const pending = paths.slice();
@@ -68,6 +69,35 @@ window.JourneyOffline = (() => {
     }
   }
 
-  document.addEventListener('DOMContentLoaded',prepare,{once:true});
+  let installPrompt = null;
+  const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function updateInstall() {
+    const panel = document.getElementById('appInstall');
+    const button = document.getElementById('appInstallPrompt');
+    if (!panel || !button) return;
+    panel.hidden = Boolean(window.BOOK_FILES) || !window.isSecureContext || location.protocol === 'file:' || isInstalled();
+    button.hidden = panel.hidden || !installPrompt;
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    updateInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    const panel = document.getElementById('appInstall');
+    if (panel) panel.hidden = true;
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('appInstallPrompt')?.addEventListener('click', async () => {
+      const current = installPrompt;
+      if (!current) return;
+      installPrompt = null;
+      updateInstall();
+      try { await current.prompt(); } catch { /* The browser's manual instructions remain available. */ }
+    });
+    updateInstall();
+    prepare();
+  }, {once:true});
   return {exportPage};
 })();

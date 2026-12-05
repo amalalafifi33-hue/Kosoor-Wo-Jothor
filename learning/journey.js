@@ -33,7 +33,15 @@ window.FractionJourney = (() => {
     let start = 0, out = '';
     for (const match of text.matchAll(adaptiveOperation)) {
       out += stackAdaptive(text.slice(start, match.index));
-      out += '<bdi dir="ltr" class="learning-math-inline" data-math-display>' + stackAdaptive(match[0].replace(/[–-]/g,'−')) + '</bdi>';
+      const equation = match[0].replace(/[–-]/g,'−');
+      if (equation.includes('−')) {
+        // Explicit isolated tokens keep the minuend on the right, including with Arabic digits.
+        const terms = equation.match(/[٠-٩]+\/[٠-٩]+|[+−=]/g);
+        out += '<bdi dir="rtl" class="learning-math-inline learning-subtraction" data-math-display>' +
+          terms.map(term => '<span dir="ltr">' + stackAdaptive(term) + '</span>').join('') + '</bdi>';
+      } else {
+        out += '<bdi dir="ltr" class="learning-math-inline" data-math-display>' + stackAdaptive(equation) + '</bdi>';
+      }
       start = match.index + match[0].length;
     }
     return out + stackAdaptive(text.slice(start));

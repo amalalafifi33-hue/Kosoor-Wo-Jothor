@@ -3,25 +3,35 @@ const root = new URL('./', self.location.href);
 const prefix = 'kosoor-wo-jothor:' + root.pathname + ':';
 const cacheName = prefix + JOURNEY_CACHE.release;
 const assets = ['learning/precache.js', ...Object.keys(JOURNEY_CACHE.files)];
-const urls = new Set(assets.map(path => new URL(path,root).href));
+// Keep cache indexes small for browsers with a per-cache storage limit.
+const filesPerCache = 55;
+const folders = new Map(assets.map((path,i) => [new URL(path,root).href,
+  cacheName + ':part' + Math.floor(i/filesPerCache)]));
+const currentCaches = new Set(folders.values());
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(cacheName);
     try {
-      // Keep the previous release usable until the entire next one has downloaded.
-      const pending = assets.slice();
-      await Promise.all(Array.from({length:8}, async () => {
-        while (pending.length) {
-          const path = pending.shift();
-          const url = new URL(path,root);
-          const response = await fetch(url,{cache:'reload'});
-          if (!response.ok || response.status !== 200 || response.redirected) throw Error(path);
-          await cache.put(url,response);
+      const stores = new Map(await Promise.all([...currentCaches].map(async name =>
+        [name,await caches.open(name)])));
+      const pending = [...folders.entries()];
+      let failure;
+      await Promise.all(Array.from({length:2}, async () => {
+        while (pending.length && !failure) {
+          const [url,name] = pending.shift();
+          try {
+            const response = await fetch(url,{cache:'reload'});
+            if (!response.ok || response.status !== 200 || response.redirected) throw Error(url);
+            await stores.get(name).put(url,response);
+          } catch (error) {
+            failure = error;
+          }
         }
       }));
+      if (failure) throw failure;
     } catch (error) {
-      await caches.delete(cacheName);
+      // Leave the last installed release untouched if any entry fails.
+      await Promise.all([...currentCaches].map(name => caches.delete(name)));
       throw error;
     }
   })());
@@ -30,11 +40,13 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+      if (key.startsWith(prefix) && !currentCaches.has(key)) await caches.delete(key);
     }
     await self.clients.claim();
   })());
 });
+
+const cached = url => caches.match(url,{cacheName:folders.get(String(url))});
 
 async function withRange(request, response) {
   const range = request.headers.get('range');
@@ -61,9 +73,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const entry = new URL('index.html',root);
   if (request.mode === 'navigate' && url.origin === root.origin && [root.pathname,entry.pathname].includes(url.pathname)) {
-    event.respondWith(caches.open(cacheName).then(cache => cache.match(entry)).then(value => value || fetch(request)));
-  } else if (urls.has(url.href)) {
-    event.respondWith(caches.open(cacheName).then(cache => cache.match(request.url))
+    event.respondWith(cached(entry.href).then(value => value || fetch(request)));
+  } else if (folders.has(url.href)) {
+    event.respondWith(cached(request.url)
       .then(value => value ? withRange(request,value) : fetch(request)));
   }
 });

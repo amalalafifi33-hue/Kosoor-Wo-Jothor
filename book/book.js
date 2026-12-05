@@ -343,12 +343,21 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
       result ||= document.createDocumentFragment();
       result.append(digits(source.slice(last,m.index)));
       const group=document.createElement('bdi');
-      group.dir='ltr';
-      group.className='learning-math-inline';
+      const subtract = /[−–-]/.test(m[0]) && (m[0].includes('/') || m[0].includes('⁄') || /−|[ \t][–-][ \t]/.test(m[0]));
+      group.dir=subtract?'rtl':'ltr';
+      group.className='learning-math-inline'+(subtract?' learning-subtraction':'');
       group.dataset.mathDisplay='';
-      for(const part of m[0].match(new RegExp(fraction + '|.', 'gu')) || []) {
+      const tokens = new RegExp(subtract ? fraction + '|' + number + '|[+=−–×÷<>≤≥-]' : fraction + '|.', 'gu');
+      for(const part of m[0].match(tokens) || []) {
         const p=part.match(pair);
-        group.append(p ? viewFraction(p[1],p[2]) : (/^[–-]$/.test(part) ? '−' : digits(part)));
+        const content = p ? viewFraction(p[1],p[2]) : (/^[–-]$/.test(part) ? '−' : digits(part));
+        if (!subtract || p) group.append(content);
+        else {
+          const token=document.createElement('bdi');
+          token.dir='ltr';
+          token.textContent=content;
+          group.append(token);
+        }
       }
       result.append(group);
       last=m.index+m[0].length;
@@ -378,6 +387,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     style.id='learning-number-style';
     style.textContent=`
       .learning-math-inline{unicode-bidi:isolate;display:inline-block;vertical-align:baseline;white-space:normal;max-width:100%}
+      .learning-math-inline.learning-subtraction{display:inline-flex;flex-flow:row nowrap;align-items:center;direction:rtl;column-gap:.3em;vertical-align:middle;white-space:nowrap}
       .learning-stacked-fraction{display:inline-grid;grid-template-rows:auto auto;justify-items:stretch;min-inline-size:1.12em;text-align:center;vertical-align:-.48em;line-height:1.05;margin-inline:.11em;font-variant-numeric:tabular-nums;font-weight:inherit}
       .learning-stacked-fraction .learning-numerator{border-bottom:.095em solid currentColor;padding:0 .16em .08em}
       .learning-stacked-fraction .learning-denominator{padding:.08em .16em 0}
