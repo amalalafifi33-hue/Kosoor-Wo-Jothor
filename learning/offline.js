@@ -39,7 +39,7 @@ window.JourneyOffline = (() => {
       node.replaceWith(replacement);
     }));
     for (const node of doc.querySelectorAll('script:not([src])')) {
-      if (node.textContent.includes('const STAGES')) node.textContent = replaceAssets(node.textContent);
+      if (node.id === 'journeyApp') node.textContent = replaceAssets(node.textContent);
     }
     for (const node of doc.querySelectorAll('[src], [poster], svg image[href]')) {
       for (const attr of ['src','poster','href']) if (files[node.getAttribute(attr)]) node.setAttribute(attr,files[node.getAttribute(attr)]);

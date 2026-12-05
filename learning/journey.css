@@ -50,3 +50,29 @@
   .journey-header { position:relative; }
   .fj-choices { grid-template-columns:1fr; }
 }
+
+.journey-guide { color:#173a32; }
+.journey-guide > p { margin-block:.65rem; }
+.journey-guide-key {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap:.5rem;
+  margin-block:.65rem;
+  list-style:none;
+  padding:0;
+}
+.journey-guide-key li {
+  background:#fffaf0;
+  border:1px solid #c4ab94;
+  border-inline-start:3px solid #973b50;
+  border-radius:.6rem;
+  display:flex;
+  gap:.55rem;
+  align-items:flex-start;
+  padding:.55rem .7rem;
+}
+.journey-guide-key p { margin-block:.15rem 0; }
+.journey-guide-audio { margin-block:.75rem; }
+.journey-guide-audio button, .journey-guide-audio summary { min-height:44px; }
+.journey-finish-note { border:1px solid #d6bc96; border-radius:.75rem; padding:.6rem .8rem; color:#173a32; background:#fffaf0; }
+.high-contrast :is(.journey-guide,.journey-guide-key li,.journey-finish-note) { background:#fff; color:#000; border-color:#000; }

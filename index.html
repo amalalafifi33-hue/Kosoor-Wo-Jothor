@@ -523,7 +523,7 @@
   <a class="skip-link" href="#mainLearning">انتقل إلى نشاط التعلم</a>
   <div id="learningAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <audio id="welcomeAudio" preload="metadata" src="media/4094a8775c3e6ceae80e.mp3"></audio>
+  <audio id="welcomeAudio" preload="metadata" src="audio/journey/welcome.mp3"></audio>
 
   <!-- Top Header Bar -->
   <header class="journey-header sticky top-0 z-30 bg-[#FAF8F3]/95 backdrop-blur border-b border-[#E6E1D6]">
@@ -567,9 +567,9 @@
         <button id="btnSound" title="تفعيل أو كتم الصوت" class="w-9 h-9 rounded-xl bg-white border border-[#E6E1D6] flex items-center justify-center hover:bg-[#F4EFE4] transition text-base">
           🔊
         </button>
-        <div id="starBadge" class="px-3 h-9 rounded-xl bg-[#FEF9C3] border border-[#FDE047] text-[#854D0E] font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-          <span id="starCountText">0 / 5</span>
-          <span>⭐</span>
+        <div id="starBadge" aria-label="نجوم التشجيع" class="px-3 h-9 rounded-xl bg-[#FEF9C3] border border-[#FDE047] text-[#854D0E] font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <span id="starCountText"></span>
+          <span aria-hidden="true">⭐</span>
         </div>
       </div></details></div>
     </div>
@@ -591,8 +591,8 @@
         <!-- Progress Card -->
         <div class="mt-4 pt-4 border-t border-[#E6E1D6]">
           <div class="flex items-center justify-between text-xs font-bold text-[#0F3D3E] mb-1.5">
-            <span>تقدم المهام</span>
-            <span id="progressCounter">0 / 8</span>
+            <span>أختام الجواز</span>
+            <span id="progressCounter"></span>
           </div>
           <div class="w-full h-2.5 bg-[#F4EFE4] rounded-full overflow-hidden">
             <div id="progressBar" class="h-full bg-[#148080] rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -603,7 +603,7 @@
       <!-- Compass Tip -->
       <div class="rounded-2xl bg-[#F4EFE4] border border-[#E6E1D6] p-3.5 flex items-start gap-2.5 text-xs text-[#4B5563]">
         <span class="text-lg shrink-0">🧭</span>
-        <p class="leading-relaxed">أكمل المهام واجمع أختامها في جواز الرحلة. النجوم تشجيع خاص لبعض الأنشطة. يمكنك استخدام التلميح كلما احتجت.</p>
+        <p class="leading-relaxed">افتح جواز رحلتي لمعرفة المهام التي أنجزتها والختم التالي الذي يمكنك جمعه.</p>
       </div>
     </aside>
 
@@ -628,7 +628,7 @@
         <button id="prevStageBtn" class="px-4 py-2 rounded-xl border border-[#E6E1D6] bg-white hover:bg-[#F4EFE4] text-sm font-bold text-[#0F3D3E] transition disabled:opacity-40">
           → السابق
         </button>
-        <div id="pageIndicator" class="text-sm font-extrabold text-[#148080]">1 / 8</div>
+        <div id="pageIndicator" class="text-sm font-extrabold text-[#148080]"></div>
         <button id="nextStageBtn" class="btn-primary px-5 py-2 rounded-xl text-sm font-bold">
           التالي ←
         </button>
@@ -795,20 +795,21 @@
         <p><strong class="text-[#0F3D3E]">إعداد وتصميم:</strong> أ. أمل عبدالله العفيفي</p>
         <p><strong class="text-[#0F3D3E]">الهدف التعليمي:</strong> تمكين طلبة المرحلة الابتدائية من فهم الكسور العادية (البسط، المقام، التمثيل البصري، الكسور المتكافئة، المقارنة، والجمع والطرح) عبر بيئة تعلم تفاعلية محفزة.</p>
         <div class="bg-[#F4EFE4] rounded-xl p-3 space-y-1.5">
-          <p class="font-extrabold text-[#0F3D3E]">خطوات استخدام الرحلة:</p>
+          <p class="font-extrabold text-[#0F3D3E]">خطوات استخدام الرحلة</p>
           <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-[#374151]">
-            <li>ابدأ من <strong>الاستكشاف</strong> لاكتشاف الكسور في الحياة اليومية على الخريطة.</li>
-            <li>افتح <strong>كتاب حكايات الكسور</strong>، واجمع تسع غرز بحلّ تحدّياته.</li>
-            <li>تدرّب في ألعاب <strong>التوصيل</strong> و<strong>المختبر</strong> و<strong>ترتيب الكسور</strong>.</li>
-            <li>استمع للمسائل الكلامية في <strong>ركن الاستماع</strong> ثم أجب عن أسئلة الفهم.</li>
-            <li>أكمل <strong>التحدي النهائي</strong> (6 أسئلة) لتحصل على شهادة الإنجاز والنجوم الخمس!</li>
+            <li>ابدأ بتحدّي كسرون الاستكشافي لتحديد الدعم لكل مفهوم.</li>
+            <li>اختر نشاطًا من الجزيرة أو الحكايات أو التطبيقات حسب هدف الحصة.</li>
+            <li>استخدم الجواز لمراجعة الأختام، وشجرة جذوري لمناقشة تقدّم فهم الكسور.</li>
+            <li>أرسل التحدّي النهائي لفتح الشهادة والهدية، وارجع للتدريب واستكمال الأختام حسب الحاجة.</li>
           </ol>
+          <p class="mt-3"><a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor#readme" target="_blank" rel="noopener">دليل المعلم الكامل</a></p>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
+  <script src="learning/progression.js"></script>
+  <script id="journeyApp">
     let calm = true, calmMap = false, calmRead = false, calmListen = false;
     try { calm = localStorage.getItem('fractions-calm-v1') !== 'off'; } catch (_) {}
     function syncCalm() {
@@ -900,13 +901,12 @@
       if(listenBtn){listenBtn.textContent='▶';listenBtn.setAttribute('aria-label','تشغيل المسألة الصوتية');listenBtn.closest('.playing')?.classList.remove('playing');}
     }
     function getStageInstruction() {
+      if(state.currentStage===3 && KasBook.isReading) return 'اقرأ النص أو استمع إليه، ثم أجب عن سؤالي الكتاب لتجمع ختم الأسئلة.';
       if(state.currentStage===3) return KasBook.instruction();
       const instructions = {
-        1:calm?'ابدأ من الجزيرة، أو افتح كتاب حكايات الكسور من قائمة المحطات.':'اكتب اسمك، ثم استكشف الجزيرة أو افتح كتاب حكايات الكسور. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.',
+        1:'اكتب اسمك وابدأ بتحدّي كسرون الاستكشافي. يمكنك استكمال رحلتك من آخر نقطة عند العودة.',
         2:'اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.',
-        3:'اختر بطاقة لكشف المفهوم. اضغط استماع لسماع تسجيل الشرح. تعلم مفهومًا واحدًا في كل مرة.',
         4:'اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.',
-        5:'اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.',
         6:'غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.',
         7:'اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.',
         8:'اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.',
@@ -917,10 +917,12 @@
     function readCurrentStage() {
       if (FractionJourney.isDiagnostic) return playKasroonVoice('hello');
       if (FractionJourney.isOpen) return FractionJourney.readCurrent();
-      if(state.currentStage===3) return KasBook.play("instructions");
-      stopAllLearningAudio();
-      const text = getStageInstruction(); announceLearning(text);
-      if(calm) playKasroonVoice('instruction-'+state.currentStage); else { showToast(text); speakArabic(text, 0.85); }
+      if (state.currentStage===3 && KasBook.isReading) {
+        return KasBook.play('readingInstructions');
+      }
+      if (state.currentStage===3) return KasBook.play('instructions');
+      announceLearning(getStageInstruction());
+      return playKasroonVoice('instruction-'+state.currentStage);
     }
     function replayLearningAudio() {
       if (!lastLearningAudio) { showToast('شغّل تسجيلًا أولاً ثم أعده من هنا'); return; }
@@ -958,7 +960,7 @@
       else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first?.focus(); }
     });
 
-    const kasroonVoiceClips = {"hello": {"text": "أهلًا! أنا كسرون، صديقك في رحلة الكسور! نتعلّم معًا خطوة بخطوة. اضغط على أي زر، وسأساعدك بكل سرور.", "source": "media/a04b83aa4c55a61a6012.mp3"}, "instruction-1": {"text": "اكتب اسمك، ثم اختر استكشف الجزيرة أو حقيبة المفاهيم. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "media/47a17ccad5a45aa9fac5.mp3"}, "instruction-2": {"text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/e6637d890ac81877fab5.mp3"}, "instruction-3": {"text": "اختر بطاقة لكشف المفهوم. اضغط استماع لسماع تسجيل الشرح. تعلم مفهومًا واحدًا في كل مرة.", "source": "media/042598ceb2e1a982364a.mp3"}, "instruction-4": {"text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/e64c7afe9834ab368496.mp3"}, "instruction-5": {"text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/4931a8c398eb3b6ad55a.mp3"}, "instruction-6": {"text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/0d3af1e37fe8e7e6d1a7.mp3"}, "instruction-7": {"text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/6b097bd84d1549b85630.mp3"}, "instruction-8": {"text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/90426dd5ece2140700b6.mp3"}, "instruction-9": {"text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/1d81a035021e9c767d48.mp3"}, "hint": {"text": "إليك تلميحًا صغيرًا. اقرأه بهدوء، ثم جرّب بنفسك. أنا أثق بقدرتك!", "source": "media/00d641eec84a31bb4b7b.mp3"}, "praise-0": {"text": "أنت رائع! أحبّ محاولاتك الجميلة، واصل التعلّم!", "source": "media/5b5318bb537720dd5f53.mp3"}, "praise-1": {"text": "ما شاء الله، أنت بطل! خطوة جديدة، وإنجاز جميل!", "source": "media/9286b0ecf93a7ebface2.mp3"}};
+    const kasroonVoiceClips = {"hello": {"text": "أهلًا! أنا كسرون، صديقك في رحلة الكسور! نتعلّم معًا خطوة بخطوة. اضغط على أي زر، وسأساعدك بكل سرور.", "source": "media/a04b83aa4c55a61a6012.mp3"}, "instruction-1": {"text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-kasroon.mp3"}, "instruction-2": {"text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/e6637d890ac81877fab5.mp3"}, "instruction-3": {"text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, "instruction-4": {"text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/e64c7afe9834ab368496.mp3"}, "instruction-5": {"text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/4931a8c398eb3b6ad55a.mp3"}, "instruction-6": {"text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/0d3af1e37fe8e7e6d1a7.mp3"}, "instruction-7": {"text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/6b097bd84d1549b85630.mp3"}, "instruction-8": {"text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/90426dd5ece2140700b6.mp3"}, "instruction-9": {"text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/1d81a035021e9c767d48.mp3"}, "hint": {"text": "إليك تلميحًا صغيرًا. اقرأه بهدوء، ثم جرّب بنفسك. أنا أثق بقدرتك!", "source": "media/00d641eec84a31bb4b7b.mp3"}, "praise-0": {"text": "أنت رائع! أحبّ محاولاتك الجميلة، واصل التعلّم!", "source": "media/5b5318bb537720dd5f53.mp3"}, "praise-1": {"text": "ما شاء الله، أنت بطل! خطوة جديدة، وإنجاز جميل!", "source": "media/9286b0ecf93a7ebface2.mp3"}};
     const kasroonVoiceAudio = new Audio();
     kasroonVoiceAudio.preload = 'metadata';
     let kasroonVoiceRequest = 0;
@@ -1025,7 +1027,7 @@
       const dock = document.getElementById('kasroonDock');
       if (!dock) return;
       dock.hidden = kasroonHidden;
-      const stage = STAGES.find(item => item.id === state.currentStage);
+      const stage = JourneyProgress.station(state.currentStage);
       document.getElementById('kasroonBubble').textContent = state.currentStage === 1 ? 'اضغط عليّ، نتعلّم معًا' : 'معك في ' + stage.title;
       const button = document.getElementById('kasroonButton');
       const reduced = access.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1037,7 +1039,7 @@
     function openKasroon(fromMascot = false) {
       const name = cleanStudentName(state.studentName).trim();
       document.getElementById('kasroonGreeting').textContent = name ? `أهلًا يا ${name}! أنا معك خطوة بخطوة.` : 'أهلًا بك! أنا معك خطوة بخطوة.';
-      document.getElementById('kasroonStage').textContent = STAGES.find(item => item.id === state.currentStage).title;
+      document.getElementById('kasroonStage').textContent = JourneyProgress.station(state.currentStage).title;
       document.getElementById('kasroonHelpText').textContent = getStageInstruction();
       document.getElementById('kasroonButton').setAttribute('aria-expanded','true');
       openModal('kasroonModal');
@@ -1069,9 +1071,24 @@
       document.getElementById('kasroonQuestion').value = button.textContent.trim();
       submitKasroonQuestion();
     }
-    function kasroonStart() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); if(!access.manualAudio)playKasroonVoice('instruction-'+state.currentStage); }
-    function kasroonListen() { if(state.currentStage===3) return KasBook.play("instructions");  document.getElementById('kasroonHelpText').textContent = getStageInstruction(); playKasroonVoice('instruction-'+state.currentStage); }
-    function kasroonHint() { if (FractionJourney.isOpen && !FractionJourney.isDiagnostic) { closeModal('kasroonModal'); return FractionJourney.hint(); } if(state.currentStage===3 && !KasBook.isReading) return KasBook.play("instructions");
+    function kasroonStart() {
+      document.getElementById('kasroonHelpText').textContent = getStageInstruction();
+      if(!access.manualAudio) readCurrentStage();
+    }
+    function kasroonListen() {
+      document.getElementById('kasroonHelpText').textContent = getStageInstruction();
+      readCurrentStage();
+    }
+    function kasroonHint() {
+      if (FractionJourney.isOpen && !FractionJourney.isDiagnostic) {
+        closeModal('kasroonModal');
+        return FractionJourney.hint();
+      }
+      if (state.currentStage===1) {
+        document.getElementById('kasroonHelpText').textContent = getStageInstruction();
+        return playKasroonVoice('instruction-1');
+      }
+      if (state.currentStage===3 && !KasBook.isReading) return KasBook.play('instructions');
       const general = {
         1:'ابدأ باستكشاف الجزيرة، أو افتح حكاية واحدة من كتاب حكايات الكسور. لا تحتاج إنهاء كل شيء مرة واحدة.',
         2:'تخيّل الشيء كاملًا أولًا. إلى كم جزء متساوٍ قُسّم؟ هذا هو المقام. كم جزءًا أُخذ؟ هذا هو البسط.',
@@ -1362,7 +1379,7 @@
     }
 
     // Generated Arabic recordings; no browser speech synthesis.
-    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك، ثم اختر استكشف الجزيرة أو حقيبة المفاهيم. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "media/519eadd4aa4f4aec2834.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "اختر بطاقة لكشف المفهوم. اضغط استماع لسماع تسجيل الشرح. تعلم مفهومًا واحدًا في كل مرة.", "source": "media/98c7df89ce4326d81895.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/9857a30ad90efd464189.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟", "source": "media/f508b7eca4ffcbdd6081.mp3"}];
+    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-narrator.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/9857a30ad90efd464189.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟", "source": "media/f508b7eca4ffcbdd6081.mp3"}];
     const generatedNarrationAudio = new Audio();
     generatedNarrationAudio.preload = 'metadata';
     let generatedNarrationRequest = 0;
@@ -1423,9 +1440,40 @@
       const names={2:'أنصاف',3:'أثلاث',4:'أرباع',6:'أسداس',8:'أثمان'};
       return `<details class="denominator-key"><summary>ألوان عالم الكسور · الرقم واللون معًا</summary><div class="denominator-chips">${[2,3,4,6,8].map(den=>`<span class="denominator-chip"><span class="denominator-dot" style="--den-color:${denominatorColor(den)}" aria-hidden="true"></span>${names[den]} · المقام ${den}</span>`).join('')}</div></details>`;
     }
-    kasroonVoiceClips['passport-guide'] = {"text": "أهلًا يا صديقي! هذا جواز رحلتك في عالم الكسور. في كل محطة، أكمل النشاط لتحصل على ختمها. استكشف الجزيرة، وافتح بطاقات المفاهيم، وجرّب الألعاب، ثم أكمل التحدّي النهائي. عندما تنهي محطة، يظهر ختمها الملوّن في جوازك. أمامك ثمانية أختام لتجمعها! اضغط على أي محطة في الجواز لتذهب إليها. هيا نجمع الأختام معًا، خطوة بخطوة!", "source": "media/8e5d91d45b52434ec1f5.mp3"};
+    kasroonVoiceClips['passport-guide'] = {
+      text:'أهلًا يا صديقي! هذا جواز رحلتك في عالم الكسور. اضغط على أي محطة في الجواز لتذهب إليها. هيا نجمع الأختام معًا خطوة بخطوة! اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.',
+      source:'audio/journey/guide.mp3'
+    };
+    function countProgress(done,total) {
+      return FractionJourney.ar(done)+' من '+FractionJourney.ar(total);
+    }
+    function renderPassportProgress() {
+      const {earnedSeals,nextSeal} = JourneyProgress.summary(state.completedTasks);
+      const text = nextSeal ? 'يمكنك متابعة جمع الأختام' : 'اكتملت أختام جوازك!';
+      return `${text} · ${countProgress(earnedSeals,JourneyProgress.seals.length)} أختام`;
+    }
+    function renderJourneyGuide() {
+      const {stations,seals,bonuses} = JourneyProgress;
+      return `<details class="welcome-options journey-guide"><summary>كيف أكمل رحلتي؟</summary>
+        <p>اكتب اسمك، ثم جرّب تحدّي كسرون الاستكشافي. بعدها تنقّل بين المحطات أو تابع من آخر نقطة.</p>
+        <ul class="journey-guide-key">
+          <li><span aria-hidden="true">🧭</span><div><strong>المحطات · ${stations.length}</strong><p>ابدأ بالترحيب، ثم افتح الأنشطة من خريطة الرحلة.</p></div></li>
+          <li><span aria-hidden="true">🛂</span><div><strong>أختام الجواز · ${seals.length}</strong><p>أنجز المهام لتجمع الأختام. للكتاب ختم للحكايات وختم لأسئلته.</p></div></li>
+          <li><span aria-hidden="true">⭐</span><div><strong>نجوم التشجيع · ${bonuses.length}</strong><p>تأتي مع أختام ${bonuses.map(seal=>seal.title).join('، ')}.</p></div></li>
+          <li><span aria-hidden="true">🌱</span><div><strong>شجرة جذوري</strong><p>تنمو مع فهم الكسور والتحسّن والمثابرة في التدريب.</p></div></li>
+          <li><span aria-hidden="true">📜</span><div><strong>شهادة مستكشف الكسور</strong><p>أرسل التحدّي النهائي لتحصل على الشهادة والهدية. يمكنك بعدها إكمال الأختام والتدريب.</p></div></li>
+        </ul>
+        ${renderPassportGuide()}
+      </details>`;
+    }
     function renderPassportGuide() {
-      return `<div class="rounded-2xl border border-[#D8E3D5] bg-white p-3 mb-4"><div class="flex flex-wrap items-center gap-2"><button onclick="playKasroonVoice('passport-guide')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">🔊 أعد شرح الجواز بصوت كسرون</button><button onclick="stopKasroonVoice()" class="border rounded-xl px-3 py-2 text-xs font-bold text-[#0F3D3E]">⏹ إيقاف الشرح</button></div><details class="mt-3"><summary class="cursor-pointer text-xs font-bold text-[#42685B]">نص شرح الجواز</summary><p class="mt-2 text-sm leading-loose text-[#0F3D3E]">${escapeStudentText(kasroonVoiceClips['passport-guide'].text)}</p></details></div>`;
+      return `<div class="journey-guide-audio">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="playKasroonVoice('passport-guide')" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold">🔊 استمع إلى دليل الرحلة</button>
+          <button type="button" onclick="stopKasroonVoice()" class="border rounded-xl px-3 py-2 text-xs font-bold text-[#0F3D3E]">إيقاف التسجيل</button>
+        </div>
+        <details><summary>نص التسجيل</summary><p>${kasroonVoiceClips['passport-guide'].text}</p></details>
+      </div>`;
     }
     function renderPassportCover() {
       return `<div class="passport-learning-cover" aria-label="غلاف جواز رحلة الكسور التعليمي">
@@ -1447,10 +1495,9 @@
     function renderPassport() {
       return `<div class="passport-front-spread">${renderPassportCover()}<div class="passport-front-intro flex gap-3 items-center mb-4"><div class="passport-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
-</svg></div><div><p class="text-sm font-extrabold text-[#0F3D3E]">${state.studentName?escapeStudentText(state.studentName)+'، ':''}كل محطة حكاية وإنجاز!</p><p class="text-xs text-[#42685B] mt-1">جمعت ${state.completedTasks.size} من 8 أختام في رحلتك.</p></div></div></div>${renderPassportGuide()}<div class="passport-grid">${STAGES.filter(stage=>stage.id>1).map(stage=>{const done=state.completedTasks.has(stage.id);return `<button class="passport-stamp ${done?'earned':''}" onclick="closeModal('passportModal');goToStage(${stage.id})" aria-label="${stage.title}، ${done?'ختم مكتسب':'لم يكتمل بعد'}"><span class="stamp-icon" aria-hidden="true">${stage.icon}</span><strong>${stage.title}</strong><small>${done?'✓ ختم الإنجاز':'أكمل المحطة لتحصل على ختمها'}</small></button>`;}).join('')}</div>${RootsGift.collection()}${FractionJourney.passport()}`;
+</svg></div><div><p class="text-sm font-extrabold text-[#0F3D3E]">${state.studentName?escapeStudentText(state.studentName)+'، ':''}كل محطة حكاية وإنجاز!</p><p class="text-xs text-[#42685B] mt-1">${renderPassportProgress()}</p></div></div></div>${renderJourneyGuide()}<div class="passport-grid">${JourneyProgress.seals.map(stage=>{const done=state.completedTasks.has(stage.id);return `<button class="passport-stamp ${done?'earned':''}" onclick="closeModal('passportModal');goToStage(${stage.id})" aria-label="${stage.title}، ${done?'ختم مكتسب':stage.task}${stage.star?'، نجمة تشجيع':''}"><span class="stamp-icon" aria-hidden="true">${stage.icon}</span><strong>${stage.title}</strong><small>${done?'✓ ختم الإنجاز':stage.task}${stage.star?' · نجمة تشجيع ⭐':''}</small></button>`;}).join('')}</div>${RootsGift.collection()}${FractionJourney.passport()}`;
     }
     function openPassport() {document.getElementById('passportContent').innerHTML=renderPassport();openModal('passportModal');if(!calm&&!access.manualAudio)playKasroonVoice('passport-guide');}
-    function graduationScore() {return QUIZ_QUESTIONS.reduce((sum,q,i)=>sum+(state.quizAnswers[i]===q.correct?1:0),0);}
     let graduationTimer=null;
     function celebrateGraduation() {
       document.body.classList.remove('celebrating');clearTimeout(graduationTimer);
@@ -1472,7 +1519,7 @@
       const fontSize=Math.min(92,Math.floor(92*1020/Math.max(1,ctx.measureText(rawName).width)));
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="#FFFDF4"/><rect x="35" y="35" width="1530" height="930" rx="28" fill="none" stroke="#97313e" stroke-width="5"/><rect x="58" y="58" width="1484" height="884" rx="18" fill="none" stroke="#b39f76" stroke-width="2"/><defs><pattern id="nameThread" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#981a43"/><path d="m.6.6 5.8 5.8" stroke="#e98d99" stroke-width="2"/><path d="m.6 6.4 5.8-5.8" stroke="#bb3a57" stroke-width="2.4"/></pattern></defs><image href="data:image/png;base64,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" x="70" y="70" width="190" height="144"/><image href="data:image/png;base64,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" x="70" y="70" width="190" height="144" transform="rotate(180 800 500)"/><g transform="translate(110 330) scale(2)">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/>
-</g><g font-family="Arial,sans-serif" text-anchor="middle" fill="#0F3D3E"><text x="900" y="180" font-size="26" direction="rtl">رحلة الكسور العادية · مع كسرون</text><text x="900" y="280" font-size="80" font-weight="bold" fill="#72412a" direction="rtl">شهادة إنجاز</text><text x="900" y="370" font-size="30" direction="rtl">يقدّم كسرون هذه الشهادة إلى</text><text x="900" y="495" font-size="${fontSize}" font-weight="bold" fill="url(#nameThread)" stroke="#8b2340" stroke-width=".6" direction="rtl">${name}</text><text x="900" y="590" font-size="30" direction="rtl">لإتمام رحلة الكسور العادية</text><text x="900" y="670" font-size="28" direction="rtl">الدرجة: ${graduationScore()} من 6 · النجوم: ${state.stars.size} من 5 · الأختام: ${state.completedTasks.size} من 8</text><text x="900" y="790" font-size="25" direction="rtl">إعداد وإشراف: أ. أمل عبدالله العفيفي</text><text x="900" y="855" font-size="24" fill="#785C9A" direction="rtl">كل جزء له حكاية… وكل محاولة إنجاز!</text></g></svg>`;
+</g><g font-family="Arial,sans-serif" text-anchor="middle" fill="#0F3D3E"><text x="900" y="180" font-size="26" direction="rtl">رحلة الكسور العادية · مع كسرون</text><text x="900" y="280" font-size="80" font-weight="bold" fill="#72412a" direction="rtl">شهادة إنجاز</text><text x="900" y="370" font-size="30" direction="rtl">يقدّم كسرون هذه الشهادة إلى</text><text x="900" y="495" font-size="${fontSize}" font-weight="bold" fill="url(#nameThread)" stroke="#8b2340" stroke-width=".6" direction="rtl">${name}</text><text x="900" y="590" font-size="30" direction="rtl">لإتمام رحلة الكسور العادية</text><text x="900" y="670" font-size="28" direction="rtl">تقديرًا لتعلّمك ومثابرتك · ${renderPassportProgress()}</text><text x="900" y="790" font-size="25" direction="rtl">إعداد وإشراف: أ. أمل عبدالله العفيفي</text><text x="900" y="855" font-size="24" fill="#785C9A" direction="rtl">كل جزء له حكاية… وكل محاولة إنجاز!</text></g></svg>`;
     }
     function saveJourneyCertificate() {
       if(!state.quizSubmitted)return;
@@ -1541,27 +1588,17 @@
     }
 
     // ---------- Application State ----------
-    const STAGES = [
-      { id: 1, num: '01', title: 'الصفحة الترحيبية', icon: '🏠' },
-      { id: 2, num: '02', title: 'استكشاف الجزيرة', icon: '🗺️' },
-      { id: 3, num: '03', title: 'كتاب حكايات الكسور', icon: '📖' },
-      { id: 4, num: '04', title: 'صل الكسر بالرسم', icon: '🧩' },
-      { id: 5, num: '05', title: 'أسئلة الكتاب', icon: '📝' }, // ختم داخل الكتاب، وليس محطة منفصلة
-      { id: 6, num: '06', title: 'مختبر الكسور', icon: '🧪' },
-      { id: 7, num: '07', title: 'رتّب الكسور', icon: '🧱' },
-      { id: 8, num: '08', title: 'ركن الاستماع', icon: '🎧' },
-      { id: 9, num: '09', title: 'التحدي النهائي', icon: '🏆' }
-    ];
-
-    const JOURNEY_STAGES = STAGES.filter(stage=>stage.id!==5);
-    const stagePosition = () => JOURNEY_STAGES.findIndex(stage=>stage.id===state.currentStage);
-    function stepJourney(delta) { const next=JOURNEY_STAGES[stagePosition()+delta]; if(next)goToStage(next.id); }
+    const stagePosition = () => JourneyProgress.position(state.currentStage);
+    function stepJourney(delta) {
+      const next = JourneyProgress.stations[stagePosition()+delta];
+      if (next) goToStage(next.id);
+    }
 
     const state = {
       currentStage: 1,
       fontLevel: 0,
-      completedTasks: new Set(), // max 8 (stages 2..9)
-      stars: new Set(), // 5 stars: concepts, match, lab, listen, challenge
+      completedTasks: new Set(), // Stable seal IDs, including the book’s second seal.
+      stars: new Set(), // Derived from the seals. Kept in saved profiles for compatibility.
       // Stage 2: Explore
       activeHotspot: 0,
       visitedHotspots: new Set([0]),
@@ -1599,7 +1636,7 @@
       listenAnswers: { 0: null, 1: null },
       // Stage 9: Final Quiz
       quizIndex: 0,
-      quizAnswers: Array(6).fill(null),
+      quizAnswers: [],
       quizSubmitted: false,
       studentName: '',
       certificateName: null,
@@ -1888,6 +1925,8 @@
       }
     ];
 
+    state.quizAnswers = QUIZ_QUESTIONS.map(()=>null);
+
     const DIALOGUE_SCENES = [
       {
         speaker: 'ليان',
@@ -1942,13 +1981,9 @@
     ];
 
     // ---------- Progress & Stars ----------
-    function markTaskComplete(stageId, starKey = null) {
-      if (stageId >= 2 && stageId <= 9) {
-        state.completedTasks.add(stageId);
-      }
-      if (starKey) {
-        state.stars.add(starKey);
-      }
+    function markTaskComplete(sealId) {
+      if (!JourneyProgress.seal(sealId)) return;
+      state.completedTasks.add(sealId);
       updateChrome();
       FractionJourney.save();
       const passport=document.getElementById('passportModal');if(passport && !passport.classList.contains('hidden'))document.getElementById('passportContent').innerHTML=renderPassport();
@@ -1956,18 +1991,17 @@
 
     function updateChrome() {
       // Progress bar
-      const done = state.completedTasks.size;
-      document.getElementById('progressCounter').textContent = `${done} / 8`;
-      document.getElementById('progressBar').style.width = `${(done / 8) * 100}%`;
-
-      // Stars
-      document.getElementById('starCountText').textContent = `${state.stars.size} / 5`;
+      const {earnedSeals,earnedStars} = JourneyProgress.summary(state.completedTasks);
+      state.stars = new Set(JourneyProgress.starKeys(state.completedTasks));
+      document.getElementById('progressCounter').textContent = countProgress(earnedSeals,JourneyProgress.seals.length);
+      document.getElementById('progressBar').style.width = `${100 * earnedSeals / JourneyProgress.seals.length}%`;
+      document.getElementById('starCountText').textContent = countProgress(earnedStars,JourneyProgress.bonuses.length);
 
       // Sidebar Nav
       const nav = document.getElementById('journeyNav');
-      nav.innerHTML = JOURNEY_STAGES.map((s,index) => {
+      nav.innerHTML = JourneyProgress.stations.map((s,index) => {
         const active = s.id === state.currentStage;
-        const isDone = state.completedTasks.has(s.id);
+        const isDone = JourneyProgress.completeStation(s.id,state.completedTasks);
         return `
           <button onclick="goToStage(${s.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
             active
@@ -1980,18 +2014,18 @@
               }">${String(index+1).padStart(2,"0")}</span>
               <span>${s.title}</span>
             </span>
-            <span>${isDone ? '✅' : s.icon}</span>
+            <span aria-hidden="true">${isDone ? '✅' : s.icon}</span>${isDone ? '<span class="sr-only">أكملت مهام المحطة</span>' : ''}
           </button>
         `;
       }).join('');
 
       // Pagination
-      document.getElementById('pageIndicator').textContent = `${stagePosition()+1} / ${JOURNEY_STAGES.length}`;
-      document.getElementById('prevStageBtn').disabled = state.currentStage === 1;
-      document.getElementById('nextStageBtn').disabled = state.currentStage === 9;
+      document.getElementById('pageIndicator').textContent = countProgress(stagePosition()+1,JourneyProgress.stations.length);
+      document.getElementById('prevStageBtn').disabled = stagePosition() === 0;
+      document.getElementById('nextStageBtn').disabled = stagePosition() === JourneyProgress.stations.length-1;
     }
 
-    const kasroonStageCheers = [{"stage": 1, "id": "stage-cheer-1", "text": "أهلًا بعودتك! هيا نبدأ رحلة الكسور العادية معًا!", "source": "media/6d0c10b022088df91917.mp3"}, {"stage": 2, "id": "stage-cheer-2", "text": "هيا نكتشف جزيرة الكسور العادية معًا!", "source": "media/79d411adbb95becb4502.mp3"}, {"stage": 3, "id": "stage-cheer-3", "text": "هيا نفتح حقيبة المفاهيم، ونكتشف أسرار الكسور!", "source": "media/1d347afe4ed4a168ac00.mp3"}, {"stage": 4, "id": "stage-cheer-4", "text": "هيا نصل كل كسر بالرسم المناسب!", "source": "media/af784a862643211e1695.mp3"}, {"stage": 5, "id": "stage-cheer-5", "text": "هيا نقرأ ونكتشف، فكل كلمة تقرّبنا من الفهم!", "source": "media/0e28c20d08714298a0aa.mp3"}, {"stage": 6, "id": "stage-cheer-6", "text": "مرحبًا بك في مختبر الكسور! هيا نجرّب ونتعلّم!", "source": "media/7cebf28ccecfb0db74ad.mp3"}, {"stage": 7, "id": "stage-cheer-7", "text": "هيا نرتّب الكسور من الأصغر إلى الأكبر!", "source": "media/474e0acea10d3af20171.mp3"}, {"stage": 8, "id": "stage-cheer-8", "text": "هيا نستمع جيدًا، ثم نجيب!", "source": "media/47219258a3f0714f90bc.mp3"}, {"stage": 9, "id": "stage-cheer-9", "text": "حان وقت التحدّي النهائي! هيا نظهر ما تعلّمناه!", "source": "media/951de7fb1784457278a1.mp3"}];
+    const kasroonStageCheers = [{"stage": 1, "id": "stage-cheer-1", "text": "أهلًا بعودتك! هيا نبدأ رحلة الكسور العادية معًا!", "source": "media/6d0c10b022088df91917.mp3"}, {"stage": 2, "id": "stage-cheer-2", "text": "هيا نكتشف جزيرة الكسور العادية معًا!", "source": "media/79d411adbb95becb4502.mp3"}, {"stage": 3, "id": "stage-cheer-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"stage": 4, "id": "stage-cheer-4", "text": "هيا نصل كل كسر بالرسم المناسب!", "source": "media/af784a862643211e1695.mp3"}, {"stage": 5, "id": "stage-cheer-5", "text": "هيا نقرأ ونكتشف، فكل كلمة تقرّبنا من الفهم!", "source": "media/0e28c20d08714298a0aa.mp3"}, {"stage": 6, "id": "stage-cheer-6", "text": "مرحبًا بك في مختبر الكسور! هيا نجرّب ونتعلّم!", "source": "media/7cebf28ccecfb0db74ad.mp3"}, {"stage": 7, "id": "stage-cheer-7", "text": "هيا نرتّب الكسور من الأصغر إلى الأكبر!", "source": "media/474e0acea10d3af20171.mp3"}, {"stage": 8, "id": "stage-cheer-8", "text": "هيا نستمع جيدًا، ثم نجيب!", "source": "media/47219258a3f0714f90bc.mp3"}, {"stage": 9, "id": "stage-cheer-9", "text": "حان وقت التحدّي النهائي! هيا نظهر ما تعلّمناه!", "source": "media/951de7fb1784457278a1.mp3"}];
     for(const clip of kasroonStageCheers)kasroonVoiceClips[clip.id]={text:clip.text,source:clip.source};
     function playStageCheer(stage, requested=false) {
       if(!soundEnabled || (access.manualAudio && !requested))return;
@@ -2021,8 +2055,9 @@
       }
       if (id !== 1 && !FractionJourney.start(id)) return;
       if (FractionJourney.isOpen) FractionJourney.close();
-      const openReadQuestions=id===5;
-      if(openReadQuestions)id=3;
+      const stationId = JourneyProgress.seal(id)?.stationId ?? id;
+      const openReadQuestions = stationId !== id;
+      id = stationId;
       const stageChanged=state.currentStage!==id;
       if(stageChanged && state.currentStage===2) IslandGuide.leave();
       if(state.currentStage===3 && stageChanged) KasBook.leave();
@@ -2049,7 +2084,7 @@
       renderStage();
       updateChrome();
       document.getElementById('mainLearning').focus({preventScroll:true});
-      announceLearning(STAGES.find(stage => stage.id === id)?.title || 'نشاط التعلم');
+      announceLearning(JourneyProgress.station(id)?.title || 'نشاط التعلم');
       window.scrollTo({ top: 0, behavior: calm || access.motion ? 'instant' : 'smooth' });
       if(stageChanged){
         if(id===3) { if(!openReadQuestions) KasBook.arrive(); }
@@ -2064,8 +2099,8 @@
       const el = document.getElementById('stageContainer');
       const focused = el.contains(document.activeElement) ? {action:document.activeElement.getAttribute('onclick'), text:document.activeElement.textContent, id:document.activeElement.id} : null;
       el.dataset.stage = state.currentStage;
-      document.getElementById('calmStageName').textContent = STAGES.find(item=>item.id===state.currentStage).title;
-      document.getElementById('calmStageCount').textContent = 'محطة '+(stagePosition()+1).toLocaleString('ar-EG')+' من '+JOURNEY_STAGES.length.toLocaleString('ar-EG');
+      document.getElementById('calmStageName').textContent = JourneyProgress.station(state.currentStage).title;
+      document.getElementById('calmStageCount').textContent = 'المحطة '+countProgress(stagePosition()+1,JourneyProgress.stations.length);
       document.getElementById('mainLearning').dataset.stage = state.currentStage;
       switch (state.currentStage) {
         case 1: el.innerHTML = renderStage1(); break;
@@ -2270,6 +2305,7 @@
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
 </svg></div>
           </div>
+          ${renderJourneyGuide()}
           <section id="welcomePuzzleStep" tabindex="-1" class="space-y-3 scroll-mt-36" aria-labelledby="welcomePuzzleHeading">
             <h3 id="welcomePuzzleHeading" class="text-lg font-extrabold text-[#0F3D3E]">فكّ الكسور وأعد تركيبها</h3>
             ${renderWelcomePuzzle()}
@@ -2296,7 +2332,7 @@
           </details>
           <details class="welcome-options">
             <summary>الانتقال السريع بين المحطات</summary>
-          <div class="rounded-2xl border border-[#D1E0D4] bg-[#EAF3E9] p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-extrabold text-[#0F3D3E]">جواز رحلتي مع كسرون</h3><p class="text-xs mt-1 text-[#42685B]">${state.completedTasks.size} من 8 أختام · أكمل المحطات لتملأ جوازك.</p></div><button onclick="openPassport()" class="bg-white border rounded-xl px-4 py-2 text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>افتح جواز رحلتي</button></div>
+          <div class="rounded-2xl border border-[#D1E0D4] bg-[#EAF3E9] p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-extrabold text-[#0F3D3E]">جواز رحلتي مع كسرون</h3><p class="text-xs mt-1 text-[#42685B]">${renderPassportProgress()}</p></div><button onclick="openPassport()" class="bg-white border rounded-xl px-4 py-2 text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>افتح جواز رحلتي</button></div>
           <div>
             <h3 class="text-sm font-extrabold text-[#148080] mb-3">البدء السريع</h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -2353,7 +2389,7 @@
             <div>
               <h2 class="map-heading text-xl font-extrabold text-[#0F3D3E]">رحلة الزيتون في جزيرة الكسور</h2>
             </div>
-            <span class="px-3 py-1 rounded-full bg-[#F4EFE4] text-xs font-bold text-[#0F3D3E]">${state.visitedHotspots.size} من 3 محطات مكتشفة</span>
+            <span class="px-3 py-1 rounded-full bg-[#F4EFE4] text-xs font-bold text-[#0F3D3E]">${state.visitedHotspots.size} من ${HOTSPOTS.length} مواقع في الجزيرة</span>
           </div>
 
           <p class="text-sm font-bold">اضغط على لافتة المكان لفتح مهمّته.</p>
@@ -2369,7 +2405,7 @@
               </button>`).join('')}
           </div>
 
-          <div class="map-passport" aria-label="جواز مستكشف الجزيرة"><span class="text-xs font-extrabold text-[#0F3D3E]">جواز رحلتك:</span>${HOTSPOTS.map((spot,i)=>`<span class="map-stamp ${state.mapSolved.has(i)?'done':''}">${spot.icon} ${spot.label} ${state.mapSolved.has(i)?'✓':''}</span>`).join('')}<span class="text-xs font-bold">${state.mapSolved.size} / 3 مهام</span></div>
+          <div class="map-passport" aria-label="مهام جزيرة الكسور"><span class="text-xs font-extrabold text-[#0F3D3E]">مهام الجزيرة:</span>${HOTSPOTS.map((spot,i)=>`<span class="map-stamp ${state.mapSolved.has(i)?'done':''}">${spot.icon} ${spot.label} ${state.mapSolved.has(i)?'✓':''}</span>`).join('')}<span class="text-xs font-bold">${state.mapSolved.size} من ${HOTSPOTS.length} مهام</span></div>
           <div class="rounded-2xl bg-[#FAF8F3] border border-[#E6E1D6] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
             <div class="shrink-0 text-center">
               ${renderPieSVG(h.fraction[0], h.fraction[1], 88)}
@@ -2378,7 +2414,7 @@
             <div class="flex-1 space-y-2 text-center sm:text-right">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-lg font-extrabold text-[#0F3D3E]">${h.icon} ${h.title}</h3>
-                <span class="text-xs font-bold text-[#148080]">${state.activeHotspot + 1} من 3</span>
+                <span class="text-xs font-bold text-[#148080]">${state.activeHotspot + 1} من ${HOTSPOTS.length}</span>
               </div>
               <p class="text-sm text-[#374151] leading-relaxed">${h.desc}</p>
               <button onclick="IslandGuide.replay()" class="px-3.5 py-1.5 rounded-xl bg-[#FEF9C3] border border-[#FDE047] text-xs font-bold text-[#854D0E] hover:bg-[#FEF08A] transition">
@@ -2395,7 +2431,7 @@
             </div>
             <div class="text-center text-lg font-extrabold text-[#0F3D3E] mb-3" aria-label="كسرك الحالي">${fracHTML(state.mapPieces[state.activeHotspot].size,h.fraction[1])}</div>
             <p class="map-mission-feedback" role="status">${state.mapFeedback[state.activeHotspot] || 'جرّب تكوين الكسر المطلوب بالأجزاء.'}</p>
-            <div class="flex flex-wrap gap-2 mt-3">${state.mapSolved.has(state.activeHotspot)?'<span class="px-4 py-2 text-sm font-bold text-[#1E7E5C]">✓ أُضيف ختمك إلى الجواز</span>':'<button onclick="checkMapMission()" class="btn-primary px-5 py-2 rounded-xl font-bold text-sm">تحقّق من كسري ✓</button>'}<button onclick="nextIslandStation()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold text-[#0F3D3E]">${state.mapSolved.size===3?'استكشف المحطات مجددًا':'إلى محطة أخرى ←'}</button></div>
+            <div class="flex flex-wrap gap-2 mt-3">${state.mapSolved.has(state.activeHotspot)?'<span class="px-4 py-2 text-sm font-bold text-[#1E7E5C]">✓ أكملت مهمة هذا الموقع</span>':'<button onclick="checkMapMission()" class="btn-primary px-5 py-2 rounded-xl font-bold text-sm">تحقّق من كسري ✓</button>'}<button onclick="nextIslandStation()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold text-[#0F3D3E]">${state.mapSolved.size===HOTSPOTS.length?'استكشف المواقع مجددًا':'إلى موقع آخر ←'}</button></div>
           </section>
           <details class="welcome-options">
             <summary>جرّب تكافؤ الكسور بشريط تطريز</summary>
@@ -2408,7 +2444,7 @@
               <p class="mt-2">وحدتان من ثماني وحدات تساويان مجموعة واحدة من أربع مجموعات. إذن ${fracHTML(2,8)} = ${fracHTML(1,4)}.</p>
             </details>
           </details>
-          ${state.mapSolved.size===3?`<div class="island-certificate" role="status"><div class="text-3xl" aria-hidden="true">🏝️🏅</div><h3 class="font-extrabold mt-2">${state.studentName?escapeStudentText(state.studentName)+'، ':''}أنت مستكشف جزيرة الكسور!</h3><p class="text-sm mt-1">أتممت المهام الثلاث وجمعت أختام رحلتك. مستعد لفتح كتاب الحكايات؟</p><button onclick="goToStage(3)" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold mt-3">إلى كتاب حكايات الكسور ←</button></div>`:''}
+          ${state.mapSolved.size===HOTSPOTS.length?`<div class="island-certificate" role="status"><div class="text-3xl" aria-hidden="true">🏝️🏅</div><h3 class="font-extrabold mt-2">${state.studentName?escapeStudentText(state.studentName)+'، ':''}أنت مستكشف جزيرة الكسور!</h3><p class="text-sm mt-1">أتممت مهامّ الجزيرة ونلت ختم الجزيرة في جواز رحلتك. مستعد لفتح كتاب الحكايات؟</p><button onclick="goToStage(3)" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold mt-3">إلى كتاب حكايات الكسور ←</button></div>`:''}
         </div>
       `;
     }
@@ -2466,12 +2502,12 @@
       adaptiveRecord(state.mapPieces[id].size===HOTSPOTS[id].fraction[0],state.mapPieces[id].size===HOTSPOTS[id].fraction[0]?'أحسنت!': 'راجع عدد القطع المختارة: '+(state.mapPieces[id].size<HOTSPOTS[id].fraction[0]?'تحتاج إلى قطع أكثر.':'اخترت قطعًا أكثر من المطلوب.'));
       if(state.mapPieces[id].size===HOTSPOTS[id].fraction[0]) {
         state.mapSolved.add(id);
-        state.mapFeedback[id]='أحسنت! كوّنت الكسر المطلوب وحصلت على ختم هذه المحطة.';
+        state.mapFeedback[id]='أحسنت! كوّنت الكسر المطلوب وأكملت مهمة هذا الموقع.';
         if (id < oliveRouteSegments.length) {
           state.mapFeedback[id] += ' أضاء الطريق إلى ' + HOTSPOTS[id + 1].label + '.';
         }
         playSuccessSound();
-        if(state.mapSolved.size===3)markTaskComplete(2);
+        if(state.mapSolved.size===HOTSPOTS.length)markTaskComplete(2);
       } else {
         state.mapFeedback[id]='حاول مرة أخرى: عدد الأجزاء الملوّنة هو البسط، وعدد الأجزاء كلها هو المقام.';
         playErrorSound();
@@ -2496,7 +2532,7 @@
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-extrabold text-[#D96B43]">صل الكسر · 03</span>
+              <span class="text-xs font-extrabold text-[#D96B43]">صل الكسر · ${stagePosition()+1}</span>
               <h2 class="text-xl font-extrabold text-[#0F3D3E]">طابق الكسر بالرسم المظلل المناسب</h2>
             </div>
             <div class="flex items-center gap-2">
@@ -2572,7 +2608,7 @@
           playSuccessSound();
           showToast('إجابة صحيحة! أحسنت 👏');
           if (state.matchedIds.size === 4) {
-            markTaskComplete(4, 'match');
+            markTaskComplete(4);
             showToast('رائع! أكملت التوصيل وحصلت على نجمة ⭐');
           }
         } else {
@@ -2640,7 +2676,7 @@
             ${READ_TABS.map((t,idx)=>`
               <button type="button" onclick="setReadTab(${idx})" aria-pressed="${state.readTab===idx}"><span aria-hidden="true">${(idx+1).toLocaleString('ar-EG')}</span>${t.title.slice(3)}${state.readAnswers[idx]===t.correct?' ✓':''}</button>
             `).join('')}
-            <span class="bk-reading-count">${READ_TABS.filter((tab,i)=>state.readAnswers[i]===tab.correct).length.toLocaleString('ar-EG')} من ٢</span>
+            <span class="bk-reading-count">${READ_TABS.filter((tab,i)=>state.readAnswers[i]===tab.correct).length.toLocaleString('ar-EG')} من ${READ_TABS.length}</span>
           </div>
 
           <section id="calmLesson" tabindex="-1" class="calm-reading rounded-2xl bg-[#FAF8F3] border border-[#E6E1D6] p-5 space-y-3" ${calm&&calmRead?'hidden':''}>
@@ -2709,7 +2745,7 @@
         playErrorSound();
         if(!calm)showToast('تأكد من الإجابة باستخدام زر التلميح 💡');
       }
-      if (state.readAnswers[0] === READ_TABS[0].correct && state.readAnswers[1] === READ_TABS[1].correct) {
+      if (READ_TABS.every((tab,index)=>state.readAnswers[index]===tab.correct)) {
         markTaskComplete(5);
       }
       renderStage();
@@ -2723,7 +2759,7 @@
       return `
         <div class="space-y-5">
           <div>
-            <span class="text-xs font-extrabold text-[#D96B43]">مختبر الكسور · 05</span>
+            <span class="text-xs font-extrabold text-[#D96B43]">مختبر الكسور · ${stagePosition()+1}</span>
             <h2 class="text-xl font-extrabold text-[#0F3D3E]">قاعدة جمع وطرح الكسور ذات المقامات الموحّدة</h2>
           </div>
 
@@ -2802,9 +2838,9 @@
         playErrorSound();
         showToast('تذكّر: المقام الموحّد لا يتغير!');
       }
-      if (state.labAnswers[0] === LAB_EXERCISES[0].correct && state.labAnswers[1] === LAB_EXERCISES[1].correct) {
+      if (LAB_EXERCISES.every((exercise,index)=>state.labAnswers[index]===exercise.correct)) {
         if (!state.stars.has('lab')) showToast('أنهيت المختبر بنجاح وحصلت على نجمة ⭐');
-        markTaskComplete(6, 'lab');
+        markTaskComplete(6);
       }
       renderStage();
       updateChrome();
@@ -2817,7 +2853,7 @@
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-extrabold text-[#D96B43]">لعبة الترتيب · 06</span>
+              <span class="text-xs font-extrabold text-[#D96B43]">لعبة الترتيب · ${stagePosition()+1}</span>
               <h2 class="text-xl font-extrabold text-[#0F3D3E]">رتّب الكسور تصاعدياً</h2>
             </div>
             <div class="flex gap-2">
@@ -3020,7 +3056,7 @@
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-extrabold text-[#D96B43]">ركن الاستماع · 07</span>
+              <span class="text-xs font-extrabold text-[#D96B43]">ركن الاستماع · ${stagePosition()+1}</span>
               <h2 class="text-xl font-extrabold text-[#0F3D3E]">مسائل كلامية صوتية</h2>
             </div>
             <div class="flex gap-2">
@@ -3078,7 +3114,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               ${tab.options.map((opt, idx) => {
-                const letters = ['A', 'B', 'C'];
+                const letters = ['أ', 'ب', 'ج'];
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
                   if (idx === tab.correct && ans===tab.correct) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
@@ -3130,9 +3166,9 @@
         playErrorSound();
         if(!calm)showToast('استمع مرة أخرى أو استخدم التلميح 💡');
       }
-      if (state.listenAnswers[0] === LISTEN_TABS[0].correct && state.listenAnswers[1] === LISTEN_TABS[1].correct) {
+      if (LISTEN_TABS.every((tab,index)=>state.listenAnswers[index]===tab.correct)) {
         if (!calm && !state.stars.has('listen')) showToast('أحسنت في ركن الاستماع! حصلت على نجمة ⭐');
-        markTaskComplete(8, 'listen');
+        markTaskComplete(8);
       }
       renderStage();
       updateChrome();
@@ -3146,26 +3182,27 @@
 </svg></div><div><p class="text-xs font-bold text-[#148080]">محاولاتك صنعت إنجازًا</p><h2 class="text-xl font-extrabold text-[#0F3D3E]">كسرون يقدّم لك شهادتك!</h2></div></div>
           <div class="celebration-sprinkles" aria-hidden="true">${Array.from({length:18},(_,i)=>`<span style="--i:${i+1};--color:${Object.values(denominatorPalette)[i%5]}"></span>`).join('')}</div>
           <article id="journeyCertificate" class="embroidered-certificate" aria-label="شهادة إنجاز">${certificateArtwork()}</article>
+          <p class="journey-finish-note">أكملت التحدّي النهائي ونلت الشهادة. ${renderPassportProgress()}</p>
           <label class="block text-sm font-bold text-[#0F3D3E]">الاسم على الشهادة<input type="text" maxlength="40" value="${escapeStudentText(state.certificateName ?? state.studentName)}" oninput="updateCertificateName(this.value)" class="block w-full mt-2 p-3 border rounded-xl" placeholder="اكتب اسمك هنا..." /></label>
           <div class="flex flex-wrap gap-2"><button onclick="printJourneyCertificate()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">🖨 طباعة أو حفظ PDF</button><button onclick="saveJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↓ حفظ الشهادة PNG</button><button onclick="openPassport()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button><button onclick="resetQuiz()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↺ إعادة التحدي</button></div>${RootsGift.finale()}</div>`;
       }
 
       const q = QUIZ_QUESTIONS[state.quizIndex];
       const chosen = state.quizAnswers[state.quizIndex];
-      const letters = ['A', 'B', 'C'];
+      const letters = ['أ', 'ب', 'ج'];
 
       return `
         <div class="space-y-5">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-xs font-extrabold text-[#D96B43]">التحدي النهائي · 08</span>
+              <span class="text-xs font-extrabold text-[#D96B43]">التحدي النهائي · ${stagePosition()+1}</span>
               <h2 class="text-xl font-extrabold text-[#0F3D3E]">اختبار مستكشف الكسور</h2>
             </div>
-            <span class="text-xs font-extrabold text-[#148080]">${state.quizIndex + 1} من 6</span>
+            <span class="text-xs font-extrabold text-[#148080]">${state.quizIndex + 1} من ${QUIZ_QUESTIONS.length}</span>
           </div>
 
           <!-- 6-Segment Progress Bar -->
-          <div class="grid grid-cols-6 gap-1.5">
+          <div class="grid gap-1.5" style="grid-template-columns:repeat(${QUIZ_QUESTIONS.length},minmax(0,1fr))">
             ${QUIZ_QUESTIONS.map((_, i) => `
               <div class="h-2 rounded-full ${
                 i < state.quizIndex ? 'bg-[#1E7E5C]' :
@@ -3193,7 +3230,7 @@
 
           <div class="flex items-center justify-between">
             <button onclick="prevQuizQ()" ${state.quizIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-white border border-[#E6E1D6] text-xs font-bold text-[#0F3D3E] disabled:opacity-40">السؤال السابق</button>
-            ${state.quizIndex < 5 ? `
+            ${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? `
               <button onclick="nextQuizQ()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">السؤال التالي</button>
             ` : `
               <button onclick="submitQuiz()" class="btn-coral px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">إنهاء وإصدار الشهادة 🏆</button>
@@ -3216,7 +3253,7 @@
     function submitQuiz() {
       if(state.quizSubmitted)return;
       if (state.quizAnswers.includes(null)) {
-        showToast('يرجى الإجابة عن جميع الأسئلة الستة');
+        showToast('أجب عن جميع أسئلة التحدّي قبل الإرسال.');
         return;
       }
       const concepts = ['terms','representation','equivalent','operations','operations','compare'];
@@ -3224,7 +3261,7 @@
         FractionJourney.originalAnswer(concepts[i],'final:'+i,state.quizAnswers[i]===q.correct);
       }
       state.quizSubmitted = true;
-      markTaskComplete(9, 'challenge');
+      markTaskComplete(9);
       RootsGift.award();
       renderStage();
       updateChrome();
@@ -3235,7 +3272,7 @@
       RootsGift.stop();
       clearTimeout(graduationTimer);document.body.classList.remove('celebrating');
       state.quizIndex = 0;
-      state.quizAnswers = Array(6).fill(null);
+      state.quizAnswers = QUIZ_QUESTIONS.map(()=>null);
       state.quizSubmitted = false;
       renderStage();
     }

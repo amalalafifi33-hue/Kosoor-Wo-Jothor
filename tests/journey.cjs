@@ -7,6 +7,7 @@ const { chromium } = require('playwright-core');
 
 global.window = globalThis;
 require('../learning/engine.js');
+require('../learning/progression.js');
 require('../learning/content.js');
 const { concepts, diagnostic, sets } = FractionContent;
 const urls = [];
@@ -15,6 +16,19 @@ const httpErrors = [];
 const port = Number(process.env.JOURNEY_TEST_PORT || 3792);
 const url = 'http://127.0.0.1:' + port + '/';
 const chromiumOptions = { executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox'] };
+
+function verifyProgression() {
+  const {stations,seals,bonuses,summary,completeStation} = JourneyProgress;
+  assert.equal(stations.length,8);
+  assert.equal(seals.length,8);
+  assert.equal(bonuses.length,5);
+  assert.equal(new Set(seals.map(seal=>seal.id)).size,seals.length);
+  assert.equal(stations.some(station=>station.id===5),false);
+  assert.equal(seals.find(seal=>seal.id===5).stationId,3);
+  assert.equal(completeStation(3,new Set([3])),false);
+  assert.equal(completeStation(3,new Set([3,5])),true);
+  assert.deepEqual(summary(new Set([1,9,999])),{earnedSeals:1,earnedStars:1,nextSeal:seals[0]});
+}
 
 function verifyEngine() {
   const {empty,track,status,growth} = FractionEngine;
@@ -96,6 +110,7 @@ async function a11y(page,label) {
 }
 
 (async () => {
+  verifyProgression();
   verifyEngine();
   const server = spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:path.join(__dirname,'..'),stdio:'ignore'});
   const temp = await mkdtemp(path.join(tmpdir(),'kasroon-test-'));
@@ -249,8 +264,43 @@ async function a11y(page,label) {
     await pieces.keyboard.press('Escape');
     console.log('PASS 8 keyboard focus trap, Escape, focus restoration, Arabic accessible names');
 
+    for (const [page,device] of [[pieces,'phone'],[advanced,'desktop']]) {
+      await page.evaluate(()=>goToStage(1));
+      await page.locator('.journey-guide > summary:visible').click();
+      await page.getByRole('button',{name:/استمع إلى دليل الرحلة/}).click();
+      await page.waitForFunction(() => kasroonVoiceAudio.currentTime > 0.15 && !kasroonVoiceAudio.paused);
+      assert.match(await page.evaluate(()=>kasroonVoiceAudio.currentSrc),/audio\/journey\/guide\.mp3$/);
+      await page.getByRole('button',{name:'إيقاف التسجيل',exact:true}).click();
+      assert.equal(await page.evaluate(()=>kasroonVoiceAudio.paused),true);
+      const width = await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+      assert.ok(width[0]<=width[1],device);
+      console.log('PASS '+device+' guide audio plays and stops, responsive layout');
+    }
+
+    // Isolate real seal-trigger tests on the phone profile.
+    await start(pieces,'اختبار الأختام',[true,true,true,true,true]);
+    await pieces.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
+    await pieces.locator('#journeyExtras > summary').click();
+    await pieces.locator('#journeyExtras [onclick="openPassport()"]').click();
+    const stampGrid = pieces.locator('.passport-grid');
+    assert.equal(await stampGrid.locator('.passport-stamp').count(),8);
+    await stampGrid.getByRole('button',{name:/أسئلة الكتاب/}).click();
+    assert.equal(await pieces.locator('#stageContainer').getAttribute('data-stage'),'3');
+    assert.match(await pieces.locator('#calmStageCount').innerText(),/٣ من ٨/);
+    await pieces.evaluate(()=>READ_TABS.forEach((tab,i)=>{setReadTab(i);answerRead(tab.correct);}));
+    assert.deepEqual(await pieces.evaluate(()=>[...state.completedTasks]),[5]);
+    assert.match(await pieces.locator('#starCountText').textContent(),/٠ من ٥/);
+    await pieces.evaluate(()=>{KasBook.openReading(false);for(const c of CONCEPTS){KasBook.turn(c.id);KasBook.answer(true);}});
+    assert.match(await pieces.locator('#progressCounter').textContent(),/٢ من ٨/);
+    assert.match(await pieces.locator('#starCountText').textContent(),/١ من ٥/);
+    assert.equal(await pieces.evaluate(()=>JourneyProgress.completeStation(3,state.completedTasks)),true);
+    console.log('PASS book route, two valid seals, one book star and eight passport entries');
+
     await advanced.evaluate(()=>{goToStage(9);for(let i=0;i<QUIZ_QUESTIONS.length;i++)state.quizAnswers[i]=QUIZ_QUESTIONS[i].correct;submitQuiz();});
     assert.match(await advanced.locator('#journeyCertificate').textContent(),/مثابرتك/);
+    assert.match(await advanced.locator('#journeyCertificate').textContent(),/١ من ٨/);
+    assert.match(await advanced.locator('.journey-finish-note').textContent(),/يمكنك متابعة جمع الأختام/);
+    assert.deepEqual(await advanced.evaluate(()=>[...state.stars]),['challenge']);
     assert.doesNotMatch(await advanced.locator('#journeyCertificate').textContent(),/الرابع|نتيجة التحدّي/);
     const download = advanced.waitForEvent('download');
     await advanced.getByRole('button',{name:/حفظ الشهادة PNG/}).click();

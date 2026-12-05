@@ -18,7 +18,7 @@ window.RootsGift = (() => {
   };
   const farewell='يا حبايب القلب، تعلّمنا اليوم أن الأجزاء الصغيرة تصنع شيئًا كاملًا، وأن حكاياتنا الصغيرة تصنع ذاكرة وطننا الكبير. لا تنسوا أن لكم في فلسطين حكاية.';
   const fullTree='كما تنمو شجرة الزيتون بجذورها الراسخة في الأرض، تنمو معرفتك بوطنك مع كل حكاية تحفظها في قلبك.';
-  const opening='يا فرحة قلبي! لقد أتقنت الكسور، واليوم أهديك كنزًا من جذورنا. لكل هدية حكاية من حكايات وطننا. افتح هديتك، واحفظ حكايتها في قلبك، واحكها لمن تحب.';
+  const opening='يا فرحة قلبي! واليوم أهديك كنزًا من جذورنا. لكل هدية حكاية من حكايات وطننا. افتح هديتك، واحفظ حكايتها في قلبك، واحكها لمن تحب.';
   const praise='بارك الله فيك! أصبحت هذه الحكاية الآن جزءًا من ذاكرتك وجذورك.';
   const art=id=>window.RootsGiftArt.icon(id);
   let data={gifts:[],learned:[]}, activeId=null, live={page:'box',step:0}, archive={page:'story',step:0}, viewing=null, timer=0, raf=0, audioKey=null, forceStop=false;
@@ -56,7 +56,7 @@ window.RootsGift = (() => {
     return '<section class="rg-collection" dir="rtl"><header><p class="rg-kicker">صندوق الذكريات</p><h3>كنوز جذوري</h3><p>'+toArabic(n)+' من '+toArabic(items.length)+' كنوز · '+toArabic(learned)+' حكاية مكتشفة</p></header><div class="rg-collection-layout"><div><div class="rg-items">'+items.map(x=>data.gifts.includes(x.id)?
       '<button type="button" data-rg="archive:'+x.id+'" class="rg-shelf-item" aria-label="'+esc(x.title)+'، افتح الحكاية">'+art(x.id)+'<span>'+esc(x.title)+'</span></button>':
       '<div class="rg-shelf-item rg-locked" aria-hidden="true"><span>✦</span></div>').join('')+'</div>'+(n?'':'<p>أكمل التحدي النهائي لتفتح هديتك الأولى.</p>')+'</div>'+
-      '<div class="rg-treecard">'+tree()+'<strong>شجرة جذوري</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
+      '<div class="rg-treecard">'+tree()+'<strong>شجرة حكايات التراث</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
   }
   const toArabic=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[+x]);
   function heading(name){return '<p class="rg-kicker">لكل هدية حكاية</p><h2 id="rg-finale-title" tabindex="-1">هدية من جذورنا</h2><p class="rg-invite">'+(name?'<strong>'+esc(name)+'،</strong> ':'')+'الجدة جابت لك هدية!</p>';}
@@ -90,7 +90,7 @@ window.RootsGift = (() => {
     if(isBox){
       controls='<p class="rg-story">'+opening+'</p><div class="rg-meta">'+voiceButton('intro')+musicButton()+'</div><button type="button" class="rg-open" data-rg="open">'+box()+'<strong>افتح الهدية</strong></button><button type="button" class="rg-text-button" data-rg="skip">تخطَّ المشهد</button>';
     }else if(last){
-      controls='<p class="rg-story">'+(data.learned.length===items.length?fullTree+' ':'')+farewell+'</p><div class="rg-meta">'+voiceButton('outro')+voiceButton('tree','🔊 حكاية الشجرة')+'</div><p class="rg-motto">أتقنتُ الكسور وحملتُ في قلبي الجذور</p><p class="rg-tag">نتعلّم الكسور… ونحفظ الجذور</p>'+button('card','طباعة أو حفظ بطاقة الهدية')+(fromArchive?'':button('passport','كنوز جذوري','rg-secondary'));
+      controls='<p class="rg-story">'+(data.learned.length===items.length?fullTree+' ':'')+farewell+'</p><div class="rg-meta">'+voiceButton('outro')+voiceButton('tree','🔊 حكاية الشجرة')+'</div><p class="rg-motto">تدرّبتُ على الكسور وحملتُ في قلبي الجذور</p><p class="rg-tag">نتعلّم الكسور… ونحفظ الجذور</p>'+button('card','طباعة أو حفظ بطاقة الهدية')+(fromArchive?'':button('passport','كنوز جذوري','rg-secondary'));
     }else{
       controls='<div class="rg-reveal rg-reveal--'+s.page+'"><div class="rg-model" aria-hidden="true">'+art(x.id)+'</div></div><p class="rg-story">'+esc(x.story)+'</p><div class="rg-meta">'+voiceButton(latestKey)+(s.page==='quiz'?voiceButton(x.id,'↺ إعادة الحكاية'):'')+sourceLink(x)+'</div>'+review(x);
       if(s.page==='story'){
@@ -163,7 +163,7 @@ window.RootsGift = (() => {
   function showCard(x){
     const old=document.getElementById('rg-print-card');old?.remove();
     const card=document.createElement('article');card.id='rg-print-card';card.dir='rtl';
-    card.innerHTML='<div class="rg-print-inner"><p>كسور وجذور • كنوز جذوري</p><h1>'+esc(x.title)+'</h1>'+art(x.id)+'<strong>'+esc(state.studentName.trim()||'مستكشف الكسور')+'</strong><p>'+esc(x.fact||x.story)+'</p><footer>أتقنتُ الكسور وحملتُ في قلبي الجذور</footer></div>';
+    card.innerHTML='<div class="rg-print-inner"><p>كسور وجذور • كنوز جذوري</p><h1>'+esc(x.title)+'</h1>'+art(x.id)+'<strong>'+esc(state.studentName.trim()||'مستكشف الكسور')+'</strong><p>'+esc(x.fact||x.story)+'</p><footer>تدرّبتُ على الكسور وحملتُ في قلبي الجذور</footer></div>';
     document.body.append(card);document.body.classList.add('rg-printing');window.print();document.body.classList.remove('rg-printing');card.remove();
   }
   document.addEventListener('click',event=>{

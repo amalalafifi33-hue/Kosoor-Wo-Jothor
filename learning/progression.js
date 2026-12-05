@@ -1,0 +1,46 @@
+/* IDs are saved in existing learner profiles. Keep them stable when changing the map. */
+globalThis.JourneyProgress = (() => {
+  const stations = [
+    {id:1, title:'الصفحة الترحيبية', icon:'🏠', seals:[]},
+    {id:2, title:'استكشاف الجزيرة', icon:'🗺️', seals:[
+      {id:2, task:'أكمل مهامّ الجزيرة.'}
+    ]},
+    {id:3, title:'كتاب حكايات الكسور', icon:'📖', seals:[
+      {id:3, task:'أكمل تحدّيات الحكايات واجمع غُرَز الكتاب.', star:'concepts'},
+      {id:5, title:'أسئلة الكتاب', icon:'📝', task:'أجب عن سؤالي الكتاب إجابة صحيحة.'}
+    ]},
+    {id:4, title:'صل الكسر بالرسم', icon:'🧩', seals:[
+      {id:4, task:'صِل كل كسر بالرسم المطابق.', star:'match'}
+    ]},
+    {id:6, title:'مختبر الكسور', icon:'🧪', seals:[
+      {id:6, task:'أجب عن تمرينَي المختبر إجابة صحيحة.', star:'lab'}
+    ]},
+    {id:7, title:'رتّب الكسور', icon:'🧱', seals:[
+      {id:7, task:'أكمل تحدّيَي الترتيب.'}
+    ]},
+    {id:8, title:'ركن الاستماع', icon:'🎧', seals:[
+      {id:8, task:'أجب عن المسألتين إجابة صحيحة.', star:'listen'}
+    ]},
+    {id:9, title:'التحدّي النهائي', icon:'🏆', seals:[
+      {id:9, task:'أجب عن كل الأسئلة وأرسل التحدّي لفتح الشهادة.', star:'challenge'}
+    ]}
+  ];
+  const seals = stations.flatMap(({id, title, icon, seals}) => seals.map(seal => ({
+    stationId:id, title, icon, ...seal
+  })));
+  const bonuses = seals.filter(seal => seal.star);
+  const station = id => stations.find(station => station.id === id);
+  const seal = id => seals.find(seal => seal.id === id);
+  const position = id => stations.findIndex(station => station.id === id);
+  const completeStation = (id, earned) =>
+    Boolean(station(id)?.seals.length && station(id).seals.every(seal => earned.has(seal.id)));
+  const starKeys = earned => bonuses.filter(seal => earned.has(seal.id)).map(seal => seal.star);
+  function summary(earned) {
+    return {
+      earnedSeals:seals.filter(seal => earned.has(seal.id)).length,
+      earnedStars:starKeys(earned).length,
+      nextSeal:seals.find(seal => !earned.has(seal.id))
+    };
+  }
+  return {stations, seals, bonuses, station, seal, position, completeStation, starKeys, summary};
+})();

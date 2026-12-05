@@ -359,7 +359,7 @@ window.FractionJourney = (() => {
   function tree() {
     const level = profile.growth;
     const leaves = [[65,73,-26],[82,54,38],[99,38,70],[119,60,-42],[135,78,29],[107,82,42],[77,91,-19]];
-    return '<figure class="fj-tree"><h3>شجرة جذوري</h3><svg viewBox="0 0 200 200" role="img" aria-label="' + milestones[level] + '">' +
+    return '<figure class="fj-tree"><h3>شجرة جذوري</h3><p class="fj-caption">تنمو مع فهم الكسور والتحسّن والمثابرة.</p><svg viewBox="0 0 200 200" role="img" aria-label="' + milestones[level] + '">' +
       '<defs><pattern id="fj-linen" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#faf0d9"/><path d="M0 3h6M3 0v6" stroke="#ddd0ae" stroke-width=".5"/></pattern></defs>' +
       '<circle cx="100" cy="100" r="94" fill="#926044" stroke="#593b29" stroke-width="3"/><circle cx="100" cy="100" r="84" fill="url(#fj-linen)" stroke="#b78c57" stroke-width="4"/>' +
       '<circle cx="100" cy="100" r="77" fill="none" stroke="#9a3448" stroke-width="2" stroke-dasharray="2 5"/>' +
@@ -380,7 +380,8 @@ window.FractionJourney = (() => {
   }
 
   function passport() {
-    const visited = STAGES.filter(stage => profile.visited.includes(stage.id)).map(stage => stage.title);
+    const visited = JourneyProgress.stations.filter(stage => profile.visited.includes(stage.id)).map(stage => stage.title);
+    const {nextSeal} = JourneyProgress.summary(state.completedTasks);
     const list = ids.map(id => {
       const item = profile.concepts[id];
       const improved = item.diagnostic === false && item.items.some(attempt => attempt.correct);
@@ -390,7 +391,9 @@ window.FractionJourney = (() => {
         '</span></li>';
     }).join('');
     return '<section class="fj-card fj-passport"><h3>سجل تعلّمي</h3><p>زرت: ' + visited.join('، ') +
-      '</p><ul>' + list + '</ul><p>اقتراح كسرون: ' + concepts[recommendation()].name + '</p>' +
+      '</p>' + (nextSeal ? '<p>الختم التالي: ' + nextSeal.title + '</p><button onclick="closeModal(\'passportModal\');goToStage(' +
+        nextSeal.id + ')">تابع مهام الجواز</button>' : '<p>أكملت مهام جواز الرحلة.</p>') +
+      '<ul>' + list + '</ul><p>تدريب يقترحه كسرون: '  + concepts[recommendation()].name + '</p>' +
       '<div class="fj-actions"><button onclick="closeModal(\'passportModal\');FractionJourney.open()">اتبع اقتراح كسرون</button>' +
       (profile.stage > 1 ? '<button onclick="closeModal(\'passportModal\');FractionJourney.resume()">استكمل من آخر محطة</button>' : '') +
       '</div>' + tree() + '</section>';
