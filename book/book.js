@@ -171,7 +171,14 @@ window.bookAnswer = KasBook.answer;
 (() => {
   const seenKey = 'fractions-welcome-sequence-heard-v2';
   const audioPath = 'audio/journey/welcome-sequence.mp3';
-  const sectionStarts = [33.00263, 37.56864];
+  const sectionStarts = [33.00263, 40.94385];
+  const razanPath = 'audio/journey/razan-instructions.mp3';
+  const startInstructions = typeof generatedNarrationClips !== 'undefined'
+    && generatedNarrationClips.find(item => item.id === 'instruction-1');
+  if (startInstructions) {
+    startInstructions.text = 'اكتب اسمك، ثم استكشف الجزيرة أو افتح كتاب حكايات الكسور. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.';
+    startInstructions.source = window.BOOK_FILES?.[razanPath] || razanPath;
+  }
   const sectionLabels = ['١ / ٣ · رسالة الترحيب', '٢ / ٣ · تعليمات البداية', '٣ / ٣ · كسرون يعرّف بنفسه'];
   const enabledStores = () => [() => window.localStorage, () => window.sessionStorage];
   let heardThisPage = false;
@@ -332,7 +339,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     const source=old.replace(/[½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,ch=>vulgar[ch]);
     let last=0, result=null;
     for (const m of source.matchAll(math)) {
-      if (!m[0].includes('/') && !m[0].includes('⁄')) continue;
+      if (!m[0].includes('/') && !m[0].includes('⁄') && !/[+=−×÷]|[ \t][–-][ \t]/.test(m[0])) continue;
       result ||= document.createDocumentFragment();
       result.append(digits(source.slice(last,m.index)));
       const group=document.createElement('bdi');
@@ -341,7 +348,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
       group.dataset.mathDisplay='';
       for(const part of m[0].match(new RegExp(fraction + '|.', 'gu')) || []) {
         const p=part.match(pair);
-        group.append(p ? viewFraction(p[1],p[2]) : digits(part));
+        group.append(p ? viewFraction(p[1],p[2]) : (/^[–-]$/.test(part) ? '−' : digits(part)));
       }
       result.append(group);
       last=m.index+m[0].length;
@@ -392,4 +399,314 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:labels});
   };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run,{once:true}); else run();
+})();
+
+/* Illustrated cutouts for the second listening story; keep its original frame/audio controller. */
+(() => {
+  if (typeof renderListeningStory !== 'function' || typeof storyChild !== 'function') return;
+  const illustration = name => {
+    const path = `book/listening/${name}.webp`;
+    return window.BOOK_FILES?.[path] || path;
+  };
+  const flatChild = storyChild;
+  storyChild = function(x,y,name,shirt,hair) {
+    const character = name === 'زيد' ? 'zaid-listening' : name === 'خالد' ? 'khaled-listening' : null;
+    if (state.listenTab !== 1 || !character) return flatChild(x,y,name,shirt,hair);
+    return `<g transform="translate(${x} 218)">
+      <g class="listening-head-sway story-${name === 'زيد' ? 'salma' : 'ahmad'}">
+        <image href="${illustration(character)}" x="-55" y="-191" width="110" height="191" preserveAspectRatio="xMidYMax meet"/>
+      </g>
+      <text x="0" y="24" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#802839">${name}</text>
+    </g>`;
+  };
+
+  const baseScene = renderListeningStory;
+  renderListeningStory = function() {
+    const scene = baseScene();
+    if (state.listenTab !== 1) return scene;
+    const tray = '<rect x="241" y="103" width="158" height="110" rx="14" fill="#C5D5C3"/>';
+    return scene.replace(tray, `<g aria-hidden="true">
+      <rect x="233" y="94" width="174" height="118" rx="14" fill="#FBF7EC" stroke="#BDCCBB" stroke-width="2"/>
+      ${Array.from({length:6},(_,i)=>`<rect x="${239+(i%3)*54}" y="${100+Math.floor(i/3)*53}" width="51" height="50" rx="7" fill="#E9DCC9" stroke="#D6C5AE" stroke-width="1"/>`).join('')}
+    </g>`).replace(/<rect id="storyPiece([0-5])" class="story-chocolate-piece"[^>]*\/>/g, (_,i) =>
+      `<g id="storyPiece${i}" class="story-chocolate-piece"><image href="${illustration('chocolate-piece')}" x="${239+(i%3)*54}" y="${100+Math.floor(i/3)*53}" width="51" height="50" preserveAspectRatio="xMidYMid meet"/></g>`);
+  };
+})();
+
+/* The gift ends the story; the finished certificate is an optional passport document. */
+(() => {
+  const originalChallenge = renderStage9;
+  renderStage9 = function() {
+    if (!state.quizSubmitted) {
+      return originalChallenge().replace('إنهاء وإصدار الشهادة 🏆','إنهاء التحدّي');
+    }
+    const gift = RootsGift.finale();
+    return `<div class="space-y-5">
+      ${gift || '<div class="journey-finish-note"><h2>أكملت التحدّي النهائي!</h2><p>بتلاقي هدايا الجدة في «كنوز جذوري» داخل جواز رحلتك.</p><button type="button" onclick="openPassport()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">جواز رحلتي</button></div>'}
+      <div id="journeyFinalChoices" class="journey-finish-note space-y-2" aria-label="خيارات بعد الختام">
+        <p>شهادتك محفوظة في جواز رحلتك.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openPassportCertificate()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">فتح الشهادة في الجواز</button>
+          <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">إعادة التحدّي</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const originalPassport = renderPassport;
+  renderPassport = function() {
+    const pages = originalPassport();
+    if (!state.quizSubmitted) return pages;
+    return pages + `<details id="passportCertificate" class="welcome-options space-y-3">
+      <summary>شهادة مستكشف الكسور</summary>
+      <label class="block text-sm font-bold text-[#0F3D3E]">الاسم على الشهادة<input type="text" maxlength="40" value="${escapeStudentText(state.certificateName ?? state.studentName)}" oninput="updateCertificateName(this.value)" class="block w-full mt-2 p-3 border rounded-xl" placeholder="اكتب اسمك هنا..."></label>
+      <article id="journeyCertificate" class="embroidered-certificate" aria-label="شهادة إنجاز">${certificateArtwork()}</article>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="saveJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold">حفظ الشهادة PNG</button>
+        <button type="button" onclick="printJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold">طباعة أو حفظ PDF</button>
+      </div>
+    </details>`;
+  };
+
+  window.openPassportCertificate = function() {
+    if (!state.quizSubmitted) return;
+    stopAllLearningAudio();
+    document.getElementById('passportContent').innerHTML = renderPassport();
+    openModal('passportModal');
+    const details = document.getElementById('passportCertificate');
+    details.open = true;
+    requestAnimationFrame(() => {
+      if (!details.isConnected || document.getElementById('passportModal').classList.contains('hidden')) return;
+      details.scrollIntoView({block:'start',behavior:'instant'});
+      details.querySelector('summary')?.focus({preventScroll:true});
+    });
+  };
+
+  // Keep the certificate outside the modal's scroll box while the browser prints it.
+  const printCertificate = printJourneyCertificate;
+  printJourneyCertificate = function() {
+    if (!state.quizSubmitted || document.body.classList.contains('printing-certificate')) return;
+    const sheet = document.getElementById('journeyCertificate');
+    if (!sheet) return;
+    const marker = document.createComment('certificate position');
+    sheet.before(marker);
+    sheet.classList.add('journey-print-sheet');
+    document.body.append(sheet);
+    window.addEventListener('afterprint',() => {
+      if (marker.isConnected) marker.replaceWith(sheet);
+      else sheet.remove();
+      sheet.classList.remove('journey-print-sheet');
+    }, {once:true});
+    printCertificate();
+  };
+  if (!document.getElementById('gift-first-styles')) {
+    const style = document.createElement('style');
+    style.id = 'gift-first-styles';
+    style.textContent = `
+      body > .journey-print-sheet{display:none;}
+      #passportCertificate .embroidered-certificate, #passportCertificate .embroidered-certificate svg{min-width:0;width:100%;height:auto;}
+      @media print {
+        body.printing-certificate > :not(.journey-print-sheet){display:none!important;}
+        body.printing-certificate > .journey-print-sheet{display:block!important;}
+      }
+    `;
+    document.head.append(style);
+  }
+
+  // A single welcome from the grandmother, rather than a separate certificate celebration.
+  celebrateGraduation = () => stopAllLearningAudio();
+  RootsGift.arrive = function() {
+    FractionJourney.save();
+    const gift = document.getElementById('rootsGiftFinale');
+    if (!gift) return;
+    gift.classList.add('rg-arrived');
+    gift.querySelector('#rg-finale-title')?.focus({preventScroll:true});
+    gift.scrollIntoView({block:'start',behavior:access.motion?'instant':'smooth'});
+    if (soundEnabled && !access.manualAudio) gift.querySelector('[data-rg="voice:intro"]')?.click();
+  };
+
+  // Skipping the gift intro still leads somewhere now that the certificate is in the passport.
+  document.addEventListener('click',event => {
+    const skip = event.target.closest('#rootsGiftFinale .rg-intro [data-rg="skip"]');
+    if (!skip) return;
+    event.stopPropagation();
+    RootsGift.stop();
+    const choices = document.getElementById('journeyFinalChoices');
+    choices?.scrollIntoView({block:'nearest',behavior:access.motion?'instant':'smooth'});
+    choices?.querySelector('button')?.focus({preventScroll:true});
+  }, true);
+})();
+
+/* New seals open their own passport view, then reveal the illustrated olive tree. */
+(() => {
+  const artFor = count => count === 0 ? 'olive-seed' : count < 3 ? 'olive-sprout' : count < 6 ? 'olive-sapling' : 'olive-tree';
+  const sizeFor = count => [.32,.50,.63,.66,.77,.85,.85,.93,1][Math.max(0,Math.min(8,count))];
+  const asset = name => { const path = 'book/passport/' + name + '.webp'; return window.BOOK_FILES?.[path] || path; };
+  const prefersStill = () => access.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sealCount = () => JourneyProgress.summary(state.completedTasks).earnedSeals;
+  const modal = () => document.getElementById('passportModal');
+  let pending=[], active=null, timer=0, scheduled=false, finalGiftWaiting=false;
+
+  function treeImages(from,to) {
+    const first=artFor(from), next=artFor(to), change=first!==next;
+    return `<div class="passport-olive-landscape" aria-hidden="true" data-olive-count="${from}" style="--olive-before:${sizeFor(from)};--olive-after:${sizeFor(to)}">
+      ${change?`<img class="passport-olive-layer passport-olive-old" src="${asset(first)}" alt="">`:''}
+      <img class="passport-olive-layer passport-olive-new${change?' passport-olive-reveal':''}" src="${asset(next)}" alt="">
+    </div>`;
+  }
+  const originalPassport = renderPassport;
+  renderPassport = function() {
+    const markup=originalPassport(), count=sealCount();
+    const before=active && !active.grown ? active.from : count;
+    return markup.replace(/<figure class="fj-tree"><h3>شجرة جذوري<\/h3><p class="fj-caption">[^<]*<\/p><svg\b[\s\S]*?<\/svg><figcaption>/,
+      `<figure class="fj-tree passport-olive-tree" id="passportAchievementTree" aria-labelledby="passportAchievementTitle">
+        <h3 id="passportAchievementTitle" tabindex="-1">شجرة جذوري · شجرة الإنجاز</h3>
+        <p class="fj-caption">تكبر زيتونتك مع كل ختم تجمعه.</p>
+        ${treeImages(before,count)}
+        <p class="passport-olive-count">${countProgress(before,JourneyProgress.seals.length)} أختام</p>
+        ${active?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="closeModal('passportModal')">${active.id===9?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
+        <figcaption>تقدّمك في فهم الكسور: `);
+  };
+
+  const sheetOf = element => element.closest('#passportModal > div');
+  function scrollInside(element,mode='instant') {
+    const sheet=sheetOf(element);
+    if (!sheet) return;
+    const target=element.getBoundingClientRect(), panel=sheet.getBoundingClientRect();
+    sheet.scrollTo({top:Math.max(0,sheet.scrollTop+target.top-panel.top-80),behavior:mode});
+  }
+
+  function grow(job) {
+    if (active!==job || modal().classList.contains('hidden')) return;
+    const tree=document.getElementById('passportAchievementTree');
+    if (!tree) return;
+    job.grown=true;
+    const art=tree.querySelector('.passport-olive-landscape');
+    art?.classList.add('olive-grown');
+    if(art)art.dataset.oliveCount=String(sealCount());
+    const counter=tree.querySelector('.passport-olive-count');
+    if(counter)counter.textContent=countProgress(sealCount(),JourneyProgress.seals.length)+' أختام';
+  }
+  function showTree(job) {
+    if (active!==job || modal().classList.contains('hidden')) return;
+    clearTimeout(timer);
+    const tree=document.getElementById('passportAchievementTree');
+    if (!tree) return;
+    const still=prefersStill();
+    scrollInside(tree,still?'instant':'smooth');
+    timer=setTimeout(()=>{
+      if (active!==job) return;
+      grow(job);
+      const focus=document.activeElement;
+      if(focus?.closest('#passportNewSealNotice') || focus===modal().querySelector('[onclick*="closeModal"]')) {
+        tree.querySelector('h3')?.focus({preventScroll:true});
+      }
+    },still?0:530);
+  }
+  function schedule() {
+    if (!scheduled && pending.length && !active) {
+      scheduled=true;
+      requestAnimationFrame(()=>{scheduled=false; present();});
+    }
+  }
+  function present() {
+    if (active || !pending.length || document.querySelector('[role="dialog"]:not(.hidden):not(dialog):not(#passportModal),dialog[open]')) return;
+    const next=pending.shift(), job=active=next;
+    const host=modal(), content=document.getElementById('passportContent');
+    const alreadyOpen=!host.classList.contains('hidden');
+    content.innerHTML=renderPassport();
+    if (!alreadyOpen) openModal('passportModal');
+    else improveSemantics(host);
+    host.classList.add('seal-tour-open');
+    const order=JourneyProgress.seals.findIndex(seal=>seal.id===job.id);
+    const stamp=content.querySelectorAll('.passport-grid .passport-stamp')[order];
+    if (!stamp) { active=null;return; }
+    stamp.classList.add('passport-fresh-seal');
+    const message=document.createElement('div');
+    message.className='passport-new-seal-notice';
+    message.id='passportNewSealNotice';
+    message.tabIndex=-1;
+    const title=document.createElement('p');
+    title.setAttribute('role','status');
+    title.textContent='انضاف ختم جديد لجوازك: '+JourneyProgress.seals[order].title;
+    const jump=document.createElement('button');
+    jump.type='button';jump.textContent='إلى شجرة الإنجاز';
+    jump.addEventListener('click',()=>showTree(job));
+    message.append(title,jump);
+    stamp.before(message);
+    requestAnimationFrame(()=>{
+      if(active!==job)return;
+      scrollInside(message);
+      message.focus({preventScroll:true});
+      timer=setTimeout(()=>showTree(job),prefersStill()?900:1200);
+    });
+  }
+
+  const originalComplete=markTaskComplete;
+  markTaskComplete=function(id) {
+    const fresh=Boolean(JourneyProgress.seal(id) && !state.completedTasks.has(id));
+    const from=fresh?sealCount():0;
+    const result=originalComplete(id);
+    if(fresh && state.completedTasks.has(id)){
+      pending.push({id,from,grown:false});
+      schedule();
+    }
+    return result;
+  };
+
+  const originalGiftArrive=RootsGift.arrive;
+  RootsGift.arrive=function() {
+    if(active?.id===9 || pending.some(seal=>seal.id===9)) {
+      finalGiftWaiting=true;
+      FractionJourney.save();
+      return;
+    }
+    return originalGiftArrive();
+  };
+  const originalClose=closeModal;
+  closeModal=function(id) {
+    const result=originalClose(id);
+    if (id==='passportModal' && active) {
+      const wasFinal=active.id===9;
+      clearTimeout(timer);
+      active=null;
+      modal().classList.remove('seal-tour-open');
+      if(wasFinal && finalGiftWaiting) {
+        finalGiftWaiting=false;
+        requestAnimationFrame(()=>{if(state.currentStage===9 && state.quizSubmitted)originalGiftArrive();});
+      }
+    }
+    schedule();
+    return result;
+  };
+  // Scrolling manually or touching the dialog cancels the automatic scroll, not the new stamp.
+  for (const event of ['wheel','touchstart']) {
+    modal().addEventListener(event,e=>{
+      if(active && !e.target.closest('#passportNewSealNotice button')){
+        clearTimeout(timer);
+        grow(active);
+      }
+    },{passive:true});
+  }
+
+  const style=document.createElement('style');
+  style.textContent=`
+    #passportModal.seal-tour-open > div > div:first-child{position:sticky;top:-1.25rem;z-index:2;background:#fffdf4;margin-top:-.45rem;padding-block:.45rem;border-bottom:1px solid #e6d4b5}
+    .passport-new-seal-notice{grid-column:1/-1;border:2px solid #a97b36;border-radius:.8rem;background:#fff4d8;color:#483321;padding:.7rem .9rem;font-weight:800}
+    .passport-new-seal-notice button{font-size:.82rem;text-decoration:underline;min-height:36px}
+    #passportModal .passport-stamp.passport-fresh-seal{outline:2px solid #a97b36;outline-offset:2px}
+    .passport-olive-tree{border:1px solid #dccba7;border-radius:1rem;padding:.7rem .55rem;background:#fffcf0}
+    .passport-olive-landscape{position:relative;overflow:hidden;isolation:isolate;width:min(100%,23rem);aspect-ratio:4/3;margin:.5rem auto;border-radius:.85rem;background:radial-gradient(ellipse at 51% 38%,#fbf2d5,#f6e5c4 54%,#e8d7ad 100%);border:1px solid #ddcaa0}
+    .passport-olive-landscape::after{content:"";position:absolute;bottom:4%;left:20%;right:20%;height:9%;z-index:-1;border-radius:50%;background:#917a52;filter:blur(13px);opacity:.12}
+    #passportModal .passport-olive-landscape .passport-olive-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 90%;margin:0;padding:.35rem .65rem .65rem;transform-origin:center 90%;transition:transform 1s cubic-bezier(.18,.7,.28,1),opacity .65s ease}
+    .passport-olive-old{transform:scale(var(--olive-before))}
+    .passport-olive-new{transform:scale(var(--olive-before))}
+    .passport-olive-reveal{opacity:0}
+    .olive-grown .passport-olive-old{opacity:0;transform:scale(var(--olive-after))}
+    .olive-grown .passport-olive-new{opacity:1;transform:scale(var(--olive-after))}
+    .passport-olive-count{font-weight:800;color:#345733;margin-block:.5rem}
+    body.reduce-motion #passportModal .passport-olive-layer{transition:none}
+    @media(prefers-reduced-motion:reduce){#passportModal .passport-olive-layer{transition:none}}
+  `;
+  document.head.append(style);
 })();

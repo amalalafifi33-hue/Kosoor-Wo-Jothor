@@ -24,7 +24,20 @@ window.FractionJourney = (() => {
   let activityOpen = false;
   const defaults = {};
   const ar = value => String(value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[digit]);
-  const math = value => escapeStudentText(ar(value)).replace(/([٠-٩]+)\/([٠-٩]+)/g, (_, n, d) => fracHTML(n,d));
+  // Keep each complete equation in its own left-to-right span inside Arabic prose.
+  const adaptiveFraction = /([٠-٩]+)\/([٠-٩]+)/g;
+  const adaptiveOperation = /[٠-٩]+\/[٠-٩]+(?:[ \t]*[+−=–-][ \t]*[٠-٩]+\/[٠-٩]+)+/g;
+  const stackAdaptive = text => escapeStudentText(text).replace(adaptiveFraction, (_, n, d) => fracHTML(n,d));
+  function math(value) {
+    const text = ar(value);
+    let start = 0, out = '';
+    for (const match of text.matchAll(adaptiveOperation)) {
+      out += stackAdaptive(text.slice(start, match.index));
+      out += '<bdi dir="ltr" class="learning-math-inline" data-math-display>' + stackAdaptive(match[0].replace(/[–-]/g,'−')) + '</bdi>';
+      start = match.index + match[0].length;
+    }
+    return out + stackAdaptive(text.slice(start));
+  }
   const asset = path => window.BOOK_FILES?.[path] || path;
   const audio = new Audio();
 
