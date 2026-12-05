@@ -17,7 +17,7 @@ window.JourneyOffline = (() => {
     const doc = new DOMParser().parseFromString(source,'text/html');
     doc.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon]').forEach(link => link.remove());
     const files = {};
-    const paths = Object.keys(JOURNEY_CACHE.files).filter(path => /\.(mp3|mp4|webp|woff2)$/.test(path));
+    const paths = Object.keys(JOURNEY_CACHE.files).filter(path => /\.(mp3|mp4|webp|png|woff2)$/.test(path));
     const pending = paths.slice();
     await Promise.all(Array.from({length:8},async () => {
       while (pending.length) {
@@ -26,7 +26,7 @@ window.JourneyOffline = (() => {
         if (path.startsWith('book/') && /\.(webp|mp4)$/.test(path)) files[path.split('/').pop()] = files[path];
       }
     }));
-    const replaceAssets = text => text.replace(/(?:audio|book|media|vendor)\/[a-zA-Z0-9_./-]+\.(?:mp3|mp4|webp|woff2)/g, path => files[path] || path);
+    const replaceAssets = text => text.replace(/(?:audio|book|media|vendor)\/[a-zA-Z0-9_./-]+\.(?:mp3|mp4|webp|png|woff2)/g, path => files[path] || path);
     await Promise.all([...doc.querySelectorAll('script[src],link[rel=stylesheet]')].map(async node => {
       const js = node.tagName === 'SCRIPT';
       const path = node.getAttribute(js?'src':'href');
@@ -42,6 +42,7 @@ window.JourneyOffline = (() => {
     for (const node of doc.querySelectorAll('script:not([src])')) {
       if (node.id === 'journeyApp') node.textContent = replaceAssets(node.textContent);
     }
+    for (const node of doc.querySelectorAll('style')) node.textContent = replaceAssets(node.textContent);
     for (const node of doc.querySelectorAll('[src], [poster], svg image[href]')) {
       for (const attr of ['src','poster','href']) if (files[node.getAttribute(attr)]) node.setAttribute(attr,files[node.getAttribute(attr)]);
     }

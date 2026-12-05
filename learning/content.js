@@ -1,7 +1,7 @@
 /* Text uses fraction tokens that the interface renders as accessible stacked fractions. */
 window.FractionContent = (() => {
   const errors = {
-    uneven: 'قارن عرض القطع أولًا. يجب أن يحصل كل شخص على قطعة بالحجم نفسه.',
+    uneven: 'قارن حجم القطع أولًا. يجب أن يحصل كل شخص على قطعة بالحجم نفسه.',
     names: 'عدّ أجزاء الكل التي تعطي قطعًا بالحجم نفسه. هذا العدد يحدد اسم القطعة الواحدة.',
     reversed: 'البسط في الأعلى لعدّ الأجزاء المختارة. المقام في الأسفل لعدّ أجزاء الكل.',
     whole: 'ابدأ بعدّ جميع أجزاء الشكل، بما فيها الأجزاء غير المختارة.',
@@ -13,22 +13,27 @@ window.FractionContent = (() => {
     operation: 'حدّد ما أُضيف وما أُخذ أولًا. مثّل كل خطوة بقطع من الكل نفسه.'
   };
   const concepts = {
-    equal: { name:'الأجزاء المتساوية', stage:2, voice:2, error:'uneven', model:[1,2],
+    equal: { name:'الأجزاء المتساوية', stage:2, voice:2, error:'uneven', shape:'bread', model:[1,2],
       example:'قسّمت الجدة رغيفًا إلى قطعتين لهما الحجم نفسه. كل قطعة نصف الرغيف. عندما يكون أحد الجزأين أكبر، لا نسمي أيًّا منهما نصفًا.' },
-    unit: { name:'النصف والثلث والربع', stage:3, voice:2, error:'names', model:[1,4],
+    unit: { name:'النصف والثلث والربع', stage:3, voice:2, error:'names', shape:'orange', model:[1,4],
       example:'قسّمنا برتقالة يافا إلى أربع قطع متساوية. قطعة واحدة منها هي الربع 1/4. ولو كانت ثلاث قطع متساوية لأصبحت القطعة ثلثًا.' },
     terms: { name:'البسط والمقام', stage:3, voice:0, error:'reversed', model:[2,5],
       example:'طرّزنا قطعتين من خمس قطع قماش. نكتب 2/5. العدد ٢ يعدّ القطعتين المطرزتين، والعدد ٥ يعدّ الكل.' },
     representation: { name:'الكسر وتمثيله', stage:4, voice:3, error:'selected', model:[2,6],
       example:'زيّنا قطعتين من ست قطع متساوية. يضع الرسم نقشًا على القطعتين ويترك أربعًا دون نقش. هذا يمثّل 2/6.' },
-    compare: { name:'مقارنة الكسور', stage:7, recording:'audio/hints/ORDER_CHALLENGES-0.mp3', error:'largerDen', model:[1,2],
+    compare: { name:'مقارنة الكسور', stage:7, recording:'audio/hints/ORDER_CHALLENGES-0.mp3', error:'largerDen', shape:'bread', model:[1,2],
       example:'في رغيفين بالحجم نفسه، 1/2 أكبر من 1/4. جرّب وضع ربعين على نصف الرغيف.' },
     equivalent: { name:'تكافؤ الكسور وتبسيطها', stage:3, voice:6, error:'equivalent', model:[3,6],
       example:'نصف قطعة التطريز يغطي المساحة نفسها التي تغطيها ثلاث غرز من ست. لذلك 1/2 = 3/6.' },
     operations: { name:'الجمع والطرح', stage:6, recording:'audio/hints/LAB_EXERCISES-0.mp3', error:'denominator', model:[3,7],
       example:'وضع أحمد قطعتين من سبع في طبق، ثم أضاف قطعة بالحجم نفسه. 2/7 + 1/7 = 3/7. العدد في الأسفل يظل سبعة.' }
   };
-  const question = (text, options, answer, mistakes, visual) => ({ text, options, answer, mistakes, visual });
+  const question = (text, options, answer, mistakes, visual) => {
+    // Match the illustration to the object, without adding an illustration that reveals a numeric answer.
+    const shape = /برتقالة/.test(text) ? 'orange' : /رغيف|منقوشة|منقوشتين/.test(text) ? 'bread' : null;
+    const illustrated = item => item && shape && typeof item === 'object' ? {...item,shape} : item;
+    return { text, options:options.map(illustrated), answer, mistakes, visual:illustrated(visual) };
+  };
   const split = (n, d) => ({ parts:[n,d] });
   const widths = (...sizes) => ({ sizes });
   const sets = {

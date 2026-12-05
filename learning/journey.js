@@ -132,22 +132,61 @@ window.FractionJourney = (() => {
     return false;
   }
 
-  function describe(n, d) {
-    return ar(n) + ' أجزاء منقوشة من ' + ar(d) + ' أجزاء متساوية';
+  const cardinal = [null,null,null,'ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'];
+  const feminine = [null,null,null,'ثلاث','أربع','خمس','ست','سبع','ثماني','تسع','عشر'];
+  function totalParts(d) {
+    if (d === 1) return 'جزء واحد';
+    if (d === 2) return 'جزأين';
+    return (cardinal[d] || ar(d)) + (d <= 10 ? ' أجزاء' : ' جزءًا');
+  }
+  function describe(n,d) {
+    const marked = n === 0 ? 'لا أجزاء منقوشة' : n === 1 ? 'جزء واحد منقوش' :
+      n === 2 ? 'جزآن منقوشان' : (cardinal[n] || ar(n)) + (n <= 10 ? ' أجزاء منقوشة' : ' جزءًا منقوشًا');
+    return marked + ' من ' + totalParts(d);
+  }
+  function modelLabel(visual) {
+    if (!visual.sizes) return describe(...visual.parts);
+    const pieces = visual.sizes;
+    const alike = pieces.every(piece => piece === pieces[0]);
+    if (pieces.length === 2 && alike) return 'قطعتان متساويتان';
+    const count = pieces.length === 2 ? 'قطعتان' : (feminine[pieces.length] || ar(pieces.length)) + ' قطع';
+    if (alike) return count + ' متساوية';
+    const sum = pieces.reduce((a,b) => a+b,0);
+    return count + (pieces.length === 2 ? ' غير متساويتين' : ' غير متساوية') + '؛ نسب الأجزاء بدءًا من الأعلى، بالترتيب: ' +
+      pieces.map(size => ar(Math.round(size/sum*100)) + '٪').join('، ');
   }
 
-  function drawing(visual, revealDescription = true) {
+  let diagramId = 0;
+  function drawing(visual, revealDescription = true, inButton = false) {
     if (!visual) return '';
     const sizes = visual.sizes || Array(visual.parts[1]).fill(1);
     const selectedParts = visual.parts?.[0] || 0;
-    const widths = sizes.map(size => Math.round(size / sizes.reduce((sum, next) => sum + next, 0) * 100));
-    const label = visual.sizes
-      ? 'عرض القطع كنسبة مئوية من عرض الشريط، بالترتيب: ' + widths.map(ar).join('، ')
-      : describe(selectedParts, visual.parts[1]);
-    return '<span class="fj-strip" role="img" aria-label="' + label + '">' +
-      sizes.map((size, index) => '<span class="' + (index < selectedParts ? 'fj-stitched' : '') +
-        '" style="flex:' + size + '" aria-hidden="true">' + (index < selectedParts ? '×' : '·') + '</span>').join('') +
-      '</span>' + (revealDescription ? '<span class="fj-caption">' + label + '</span>' : '');
+    const disc = visual.shape === 'bread' || visual.shape === 'orange';
+    const label = modelLabel(visual).replace('بدءًا من الأعلى، بالترتيب',disc ? 'بدءًا من الأعلى وباتجاه عقارب الساعة' : 'من اليسار إلى اليمين');
+    const semantics = inButton ? ' aria-hidden="true"' : ' role="img" aria-label="' + label + '"';
+    let graphic;
+    if (disc) {
+      const id = 'fj-grain-' + (++diagramId);
+      const surface = sizes.reduce((a,b) => a+b,0);
+      const edge = turn => [50+45*Math.sin(turn),50-45*Math.cos(turn)].map(n=>n.toFixed(3)).join(' ');
+      let step = 0;
+      const sectors = sizes.map((size,i) => {
+        const start = step, end = step += 2*Math.PI*size/surface;
+        const cls = i < selectedParts ? 'fj-disc-selected' : 'fj-disc-slice';
+        if (sizes.length === 1) return '<circle class="' + cls + '" cx="50" cy="50" r="45"/>';
+        const path = 'M50 50 L' + edge(start) + ' A45 45 0 ' + (end-start > Math.PI+1e-9 ? '1' : '0') + ' 1 ' + edge(end) + ' Z';
+        return '<path class="' + cls + '" d="' + path + '"/>' +
+          (i < selectedParts ? '<path fill="url(#' + id + ')" d="' + path + '"/>' : '');
+      }).join('');
+      graphic = '<svg class="fj-disc fj-disc-' + visual.shape + '" viewBox="0 0 100 100" focusable="false"' + semantics +
+        '><defs><pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".64" fill="#fff1ce"/></pattern></defs>' +
+        sectors + '<circle class="fj-disc-rim" cx="50" cy="50" r="47" fill="none"/></svg>';
+    } else {
+      graphic = '<span class="fj-strip"' + semantics + '>' +
+        sizes.map((size, index) => '<span class="' + (index < selectedParts ? 'fj-stitched' : '') +
+          '" style="flex:' + size + '" aria-hidden="true"></span>').join('') + '</span>';
+    }
+    return graphic + (revealDescription ? '<span class="fj-caption" aria-hidden="true">' + label + '</span>' : '');
   }
 
   function narrationButton(key, label = 'استمع إلى السؤال والخيارات بصوت الراوية') {
@@ -162,9 +201,14 @@ window.FractionJourney = (() => {
   }
 
   function choices(question, action) {
-    return '<div class="fj-choices">' + question.options.map((option, i) =>
-      '<button type="button" onclick="' + action + '(' + i + ')">' +
-      (typeof option === 'string' ? math(option) : drawing(option, false)) + '</button>').join('') + '</div>';
+    return '<div class="fj-choices' + (question.options.some(o=>o && typeof o === 'object' && o.shape) ? ' fj-visual-choices' : '') + '">' +
+      question.options.map((option, i) => {
+        const isDrawing = typeof option !== 'string';
+        const label = isDrawing ? modelLabel(option).replace('بدءًا من الأعلى، بالترتيب',
+          option.shape ? 'بدءًا من الأعلى وباتجاه عقارب الساعة' : 'من اليسار إلى اليمين') : '';
+        return '<button type="button"' + (isDrawing ? ' aria-label="' + label + '"' : '') + ' onclick="' +
+          action + '(' + i + ')">' + (isDrawing ? drawing(option, false, true) : math(option)) + '</button>';
+      }).join('') + '</div>';
   }
 
   function focusTitle() {
@@ -310,7 +354,7 @@ window.FractionJourney = (() => {
   function drawPractice() {
     const host = document.getElementById('fractionActivity');
     const {id,row,attempts,hints,error,correct,phase,supportTries} = selected;
-    const item = row.question;
+    const item = sets[id][row.level]?.[row.index] || row.question;
     const concept = concepts[id];
     const help = Math.max(attempts, hints);
     host.hidden = false;
@@ -337,16 +381,16 @@ window.FractionJourney = (() => {
       '<button onclick="FractionJourney.open(\'' + id + '\',2)">جرّب تحديًا إثرائيًا</button>' +
       '<button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button></div>' +
       '<details ' + (row.level === 0 || help >= 3 || foundation ? 'open' : '') + '><summary>مثال محلول وتمثيل بالأجزاء</summary>' +
-      '<p>' + math(concept.example) + '</p>' + narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية') + drawing({parts:[n,d]}) +
+      '<p>' + math(concept.example) + '</p>' + narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية') + drawing({parts:[n,d],shape:concept.shape}) +
       '<div class="fj-compose"><p>اضغط القطع لتفكّ النموذج وتعيد تركيبه.</p><div class="fj-piece-row">' +
       Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
-      '</div><p class="fj-caption" role="status">اجتمعت ' + ar(d) + ' قطع من أصل ' + ar(d) + '.</p></div></details>' +
+      '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div></details>' +
       ((concept.voice !== undefined || concept.recording) ? '<p id="fj-audio-caption" class="fj-caption" ' + (access.transcript ? '' : 'hidden') + '>' + math(transcript(id, related)) + '</p>' : '') +
       '<div role="status" class="fj-feedback">' + (correct ? (nowMastered ? 'أتقنت هذا المفهوم. يمكنك تجربة تحدٍ إثرائي.' : 'أحسنت! يمكنك تجربة سؤال مختلف.') :
         foundation ? (supportTries ? 'جرّب بالاستعانة بالمثال المحلول.' : 'لنعد إلى مثال قصير مع كسرون، ثم نجرّب سؤالًا مشابهًا.') :
         verification ? (supportTries ? 'انظر إلى الرسم قبل المحاولة مجددًا.' : 'الآن جرّب سؤالًا مشابهًا.') :
         help ? (attempts ? 'جرّب مرة أخرى. ' : '') + (errors[error] || errors[concept.error]) : '') + '</div>' +
-      (help >= 2 && !correct ? drawing(item.visual || {parts:[n,d]}) : '') +
+      (help >= 2 && !correct ? drawing(item.visual || {parts:[n,d],shape:concept.shape}) : '') +
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(shown.text) +
       '</h3>' + drawing(shown.visual) + (correct ? '<p>إجابتك: ' +
         (typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
@@ -359,8 +403,8 @@ window.FractionJourney = (() => {
     button.setAttribute('aria-pressed', String(joined));
     button.textContent = joined ? '✓' : '○';
     const parent = button.closest('.fj-compose');
-    parent.querySelector('[role=status]').textContent = 'اجتمعت ' + ar(parent.querySelectorAll('[aria-pressed=true]').length) +
-      ' قطع من أصل ' + ar(parent.querySelectorAll('button').length) + '.';
+    parent.querySelector('[role=status]').textContent = 'الأجزاء المركّبة: ' + ar(parent.querySelectorAll('[aria-pressed=true]').length) +
+      ' من ' + ar(parent.querySelectorAll('button').length) + '.';
   }
 
   function answer(index) {

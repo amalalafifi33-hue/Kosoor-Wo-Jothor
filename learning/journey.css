@@ -84,3 +84,44 @@
 .fj-compare-overlay span { display:block; position:absolute; inset-inline-start:0; border:2px solid currentColor; }
 .fj-compare-overlay span:first-child { height:1.6rem; background:#f3d9be; }
 .fj-compare-overlay span:last-child { height:1rem; background:repeating-linear-gradient(45deg,#8b3950 0 2px,#fffaf0 2px 5px); }
+
+/* Self-contained help and navigation on a narrow screen: no character floats over a question. */
+.mobile-journey-controls { display:none; }
+body:not(.fj-overlay-activity):has(.heritage-mascot, #kas-book .bk-kas-guide:not([hidden]), #kas-book .bk-finale, .graduation-mascot) :is(#kasroonDock,#mobileKasroonButton),
+body:has(#fractionActivity:not([hidden]) .fj-intro, #kasroonModal:not(.hidden), #passportModal:not(.hidden))
+  :is(#kasroonDock,#mobileKasroonButton) { display:none; }
+body:has(#kas-book .bk-kas-guide:not([hidden])) #kas-book .bk-finale .bk-kas { visibility:hidden; }
+.fj-disc { display:block; width:min(100%,8rem); aspect-ratio:1; margin:.35rem auto; }
+.fj-disc-rim { stroke:#824c30; stroke-width:2; }
+.fj-disc-slice,.fj-disc-selected { stroke:#754a31;stroke-width:1.45;stroke-linejoin:round; fill:#fff7df; }
+.fj-disc-bread .fj-disc-slice { fill:#efcf94; }
+.fj-disc-bread .fj-disc-selected { fill:#ac6540; }
+.fj-disc-orange .fj-disc-slice { fill:#ffda9a; }
+.fj-disc-orange .fj-disc-selected { fill:#bd4c19; }
+.fj-strip .fj-stitched { background:repeating-linear-gradient(45deg,#963d55 0 2px,#f6d8b7 2px 6px); }
+.high-contrast .fj-disc-slice { stroke:#000; fill:#fff; }
+.high-contrast .fj-disc-selected,.high-contrast .fj-strip .fj-stitched { stroke:#000;fill:#000;background:#000; }
+.high-contrast .fj-disc-rim { stroke:#000; }
+@media (max-width:42rem) {
+  #kasroonDock { display:none; }
+  body { padding-bottom:max(1rem,env(safe-area-inset-bottom)); }
+  .journey-header > .max-w-7xl { flex-wrap:nowrap; gap:.30rem; padding-block:.35rem; align-items:center; }
+  .journey-header .tatreez-brand { flex:1 1 auto; min-width:0; gap:.35rem; }
+  .journey-header .tatreez-brand > img { max-width:clamp(1.6rem,7vw,2.5rem)!important; }
+  header.journey-header h1.tatreez-title { font-size:clamp(1.05rem,4.3vw,1.4rem);line-height:1.25; }
+  .journey-header .tatreez-credits { font-size:.62rem;line-height:1.32; }
+  .mobile-journey-controls { display:flex; align-items:center; flex:none; gap:.15rem; }
+  #mobileJourneyMenu,#mobileKasroonButton { min-width:44px; min-height:44px; border-radius:.5rem; }
+  #mobileJourneyMenu { background:#fff8e8; color:#21483d; border:1px solid #996a6d; font-weight:800; padding-inline:.4rem; }
+  #mobileKasroonButton { padding:0; display:grid; place-items:center; border:1px solid transparent; }
+  #mobileKasroonButton img { width:36px; height:42px; object-fit:contain; }
+  .journey-header #journeyTools { display:none; width:min(23rem,calc(100vw - 1rem)); position:absolute; top:100%; inset-inline-end:.5rem; padding:.55rem; gap:.45rem; border:1px solid #996a6d; border-radius:.8rem; background:#fffaf0; box-shadow:0 .5rem 1rem #173a3230; z-index:2; max-height:min(68dvh,35rem); overflow:auto; }
+  .journey-header #journeyTools.is-mobile-open { display:grid; grid-template-columns:minmax(0,1fr); }
+  body:not(.calm-journey) #journeyTools #calmMapToggle { display:block; }
+  #journeyTools > button,#journeyTools > details > summary { min-height:44px; text-align:start; }
+  #journeyTools #journeyExtras .journey-extras-panel { position:static; width:auto; margin-block-start:.3rem; box-shadow:none; }
+  .high-contrast #journeyTools,.high-contrast #mobileJourneyMenu { background:#fff; color:#000; border-color:#000; }
+  .fj-choices.fj-visual-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .fj-visual-choices button{ padding:.22rem; }
+  .fj-visual-choices .fj-disc{ width:min(100%,6rem); margin-inline:auto; }
+}

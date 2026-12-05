@@ -2,7 +2,8 @@
 window.KasBook = (() => {
   const title = 'كتاب حكايات الكسور';
   const bookIntro = {"src": "book/kasroon-book-intro.mp3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "mouth": "00000004999788206244062896625427788468246279998000038972209569295522799997899745442000000"};
-  const entryFor = key => key==='intro'||key==='instructions'?bookIntro:BOOK_VOICES[key];
+  const kasroonBookHints = {"hint-0":{"src":"book/hints/hint-0.mp3","text":"البسط فوق الخط. في ثلاثة أرباع، أخذنا ثلاثة أجزاء.","mouth":"000000595193007227505621200000000000000009707687091444434654320000023198899822676334254331621000000"},"hint-1":{"src":"book/hints/hint-1.mp3","text":"المقام تحت الخط. عُدّ جميع الأجزاء المتساوية، حتى الجزء غير الملوّن.","mouth":"00000008872026851220152158000000000000696593999976734111652677323127644453000000145008936930682787655654322211000000"},"hint-2":{"src":"book/hints/hint-2.mp3","text":"الخط الأفقي بين العددين يعني أن البسط مقسوم على المقام.","mouth":"00000046206108735124068374456543333336799820000027659952676532510057601129998535555520242110000000"}};
+  const entryFor = key => key==='intro'||key==='instructions'?bookIntro:(kasroonBookHints[key]||BOOK_VOICES[key]);
   const digits = n => n.toLocaleString('ar-EG');
   const name = () => escapeStudentText(state.studentName.trim());
   const root = () => document.getElementById('kas-book');
@@ -142,7 +143,21 @@ window.KasBook = (() => {
     const box=root().querySelector('.bk-answer');stopAllLearningAudio();
     const concepts=['terms','terms','equal','representation','representation','representation','equivalent','equivalent','unit'];
     FractionJourney.originalAnswer(concepts[page],'book:'+page,correct,hint);
-    if(!correct){box.textContent=(hint||CONCEPTS[page].text)+' أعد المحاولة، لا تستسلم، فأنت تستطيع!';if(!calm&&!access.manualAudio)play('retry');return;}
+    if(!correct){
+      const hintKey='hint-'+page;
+      const hasRecording=kasroonBookHints[hintKey]?.text===hint && Boolean(hint);
+      box.textContent=(hint||CONCEPTS[page].text)+' أعد المحاولة، لا تستسلم، فأنت تستطيع!';
+      if(hasRecording){
+        const repeat=document.createElement('button');
+        repeat.type='button';
+        repeat.className='bk-primary';
+        repeat.textContent='استمع إلى تلميح كسرون';
+        repeat.addEventListener('click',()=>play(hintKey));
+        box.append(' ',repeat);
+      }
+      if(!calm&&!access.manualAudio)play(hasRecording?hintKey:'retry');
+      return;
+    }
     const first=!state.openedCards.has(page);state.openedCards.add(page);
     try{sessionStorage.setItem('kasroon-book:'+state.studentName,JSON.stringify([...state.openedCards]));}catch{}
     if(state.openedCards.size===9)markTaskComplete(3);
