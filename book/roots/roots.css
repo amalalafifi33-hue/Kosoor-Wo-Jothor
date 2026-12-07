@@ -32,8 +32,8 @@
 .rg-reveal{display:grid;place-items:center;perspective:490px;min-height:7.3rem}
 .rg-reveal--story .rg-model{animation:rg-reveal .96s cubic-bezier(.16,.67,.35,1) both}
 .rg-model{width:min(68%,146px);filter:drop-shadow(0 .66rem .48rem #77562b32);line-height:0}
-.rg-model--key{width:min(88%,224px)}
-.rg-key-story-art{display:block;width:100%;height:auto;max-height:15rem;object-fit:contain;border:1px solid #b68a55;border-radius:.6rem;background:#f4edda}
+.rg-model--photo{width:min(88%,224px)}
+.rg-gift-photo{display:block;width:100%;height:auto;max-height:15rem;object-fit:contain;border:1px solid #b68a55;border-radius:.6rem;background:#f4edda}
 
 .rg-model svg,.rg-shelf-item svg,.rg-print-inner>svg,.rg-scene-art svg{display:block;width:100%;height:auto}
 @keyframes rg-reveal{0%{transform:translateY(22px) rotateY(-40deg) scale(.8);opacity:0}100%{transform:translateY(0) rotateY(0) scale(1);opacity:1}}
@@ -69,6 +69,7 @@ body.reduce-motion .rg-scene--key :is(.rg-key-house-lock,.rg-key-house-leaf){ani
 .rg-shelf-item{min-height:3.2rem;border:1px solid #dac89b;border-radius:.52rem;background:#fffbef;display:grid;align-content:center;justify-items:center;text-align:center;padding:.2rem;font-size:.78rem;font-weight:800;color:#573c2f}
 button.rg-shelf-item:hover{border-color:#825647}
 .rg-shelf-item svg{max-width:62px}
+.rg-gift-thumb{width:min(100%,96px);aspect-ratio:3/2;object-fit:contain;margin-block-end:.2rem;border-radius:.32rem}
 .rg-locked{color:#a19371;background:#efe4ca}
 .rg-treecard{background:#f8f1df;border:1px dashed #baab83;align-self:start;text-align:center;border-radius:.6rem;padding:.3rem}
 .rg-tree{width:min(100%,130px);height:auto;display:block;margin:auto}

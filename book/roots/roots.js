@@ -21,9 +21,25 @@ window.RootsGift = (() => {
   const opening='يا فرحة قلبي! واليوم أهديك كنزًا من جذورنا. لكل هدية حكاية من حكايات وطننا. افتح هديتك، واحفظ حكايتها في قلبك، واحكها لمن تحب.';
   const praise='بارك الله فيك! أصبحت هذه الحكاية الآن جزءًا من ذاكرتك وجذورك.';
   const art=id=>window.RootsGiftArt.icon(id);
-  const giftModel=id=>id==='key'?
-    '<div class="rg-model rg-model--key"><img class="rg-key-story-art" src="'+esc(asset('book/roots/key-story-key.webp'))+'" alt="مفتاح قديم فوق قماش فلسطيني مطرّز" width="780" height="520" decoding="async" loading="lazy"></div>':
-    '<div class="rg-model" aria-hidden="true">'+art(id)+'</div>';
+  const giftPhotos={
+    key:['key-story-key.webp','مفتاح قديم فوق قماش فلسطيني مطرّز'],
+    olive:['gift-olive.webp','غصن زيتون بأوراق فضية وحبّات خضراء وبنفسجية'],
+    orange:['gift-orange.webp','برتقال يافا، ومنه نصف برتقالة يُظهر اللبّ'],
+    soap:['gift-soap.webp','قطع صابون نابلسي بجانب غصن زيتون'],
+    tatreez:['gift-tatreez.webp','غرز تطريز فلسطيني حمراء على قماش داخل طارة خشبية'],
+    dome:['gift-dome.webp','رسم واقعي لِقبّة الصخرة الذهبية وجدرانها الزرقاء في القدس'],
+    ceramic:['gift-ceramic.webp','طبق خزفي مزخرف بنقوش نباتية زرقاء'],
+    wheat:['gift-wheat.webp','حزمة سنابل قمح ذهبية'],
+    keffiyeh:['gift-keffiyeh.webp','كوفية فلسطينية بيضاء وسوداء مزخرفة وذات أهداب'],
+    boat:['gift-boat.webp','قارب صيد خشبي وشبكة قرب شاطئ البحر']
+  };
+  function giftPhoto(id, thumbnail=false){
+    const photo=giftPhotos[id];
+    if(!photo)return art(id);
+    const [file,description]=photo;
+    return '<img class="rg-gift-photo'+(thumbnail?' rg-gift-thumb':'')+'" src="'+esc(asset('book/roots/'+file))+'" alt="'+esc(thumbnail?'':description)+'" width="'+(id==='key'?780:480)+'" height="'+(id==='key'?520:320)+'" decoding="async" loading="lazy">';
+  }
+  const giftModel=id=>'<div class="rg-model rg-model--photo">'+giftPhoto(id)+'</div>';
   let data={gifts:[],learned:[]}, activeId=null, live={page:'box',step:0}, archive={page:'story',step:0}, viewing=null, timer=0, raf=0, audioKey=null, forceStop=false;
   let voice=new Audio(), music=new Audio(), resumeAfterPraise=false;
   voice.preload='none'; music.preload='none'; music.volume=.16; music.loop=true;
@@ -57,7 +73,7 @@ window.RootsGift = (() => {
   function collection(){
     const n=data.gifts.length, learned=data.learned.length;
     return '<section class="rg-collection" dir="rtl"><header><p class="rg-kicker">صندوق الذكريات</p><h3>كنوز جذوري</h3><p>'+toArabic(n)+' من '+toArabic(items.length)+' كنوز · '+toArabic(learned)+' حكاية مكتشفة</p></header><div class="rg-collection-layout"><div><div class="rg-items">'+items.map(x=>data.gifts.includes(x.id)?
-      '<button type="button" data-rg="archive:'+x.id+'" class="rg-shelf-item" aria-label="'+esc(x.title)+'، افتح الحكاية">'+art(x.id)+'<span>'+esc(x.title)+'</span></button>':
+      '<button type="button" data-rg="archive:'+x.id+'" class="rg-shelf-item" aria-label="'+esc(x.title)+'، افتح الحكاية">'+giftPhoto(x.id,true)+'<span>'+esc(x.title)+'</span></button>':
       '<div class="rg-shelf-item rg-locked" aria-hidden="true"><span>✦</span></div>').join('')+'</div>'+(n?'':'<p>أكمل التحدي النهائي لتفتح هديتك الأولى.</p>')+'</div>'+
       '<div class="rg-treecard">'+tree()+'<strong>شجرة حكايات التراث</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
   }
