@@ -1408,7 +1408,7 @@
 
     // Existing recorded feedback, shared by questions that previously had only text.
     function playQuestionRecording(correct) {
-      if (!soundEnabled || calm || access.manualAudio || !access.effects || (correct && !state.encouragementEnabled)) return;
+      if (!soundEnabled || access.manualAudio || (correct ? !state.encouragementEnabled : (calm || !access.effects))) return;
       stopAllLearningAudio();
       const source = correct ? feedbackRecordings.success[encouragementIndex++ % feedbackRecordings.success.length] : feedbackRecordings.error;
       playFeedbackRecording(source);
@@ -1416,9 +1416,8 @@
 
     function playSuccessSound() {
       stopFeedbackAudio();
-      if (!soundEnabled || calm) return;
-      playCelebrationEffect(successEffectIndex++ % 2 === 0 ? 'cheer' : 'applause');
-      encouragementTimer = setTimeout(() => speakEncouragement(), 1000);
+      if (!soundEnabled || access.manualAudio || !state.encouragementEnabled) return;
+      playQuestionRecording(true);
     }
 
     function playErrorSound() {
