@@ -1350,12 +1350,13 @@
     let feedbackNodes = [];
     function stopFeedbackAudio() {
       clearTimeout(encouragementTimer);
+      feedbackAudio.onended = null;
       feedbackAudio.pause();
       feedbackAudio.currentTime = 0;
       feedbackNodes.forEach(node => { try { node.stop(); } catch (_) {} });
       feedbackNodes = [];
     }
-    async function playFeedbackRecording(source) {
+    async function playFeedbackRecording(source, after = null) {
       stopIntroSequence();
       stopKasroonVoice();
       lastLearningAudio = {type: 'feedback', source};
@@ -1364,6 +1365,10 @@
       stopConceptAudio();
       stopDialogueAudio();
       feedbackAudio.pause();
+      feedbackAudio.onended = after ? () => {
+        feedbackAudio.onended = null;
+        after();
+      } : null;
       feedbackAudio.src = source;
       feedbackAudio.currentTime = 0;
       try { await feedbackAudio.play(); }
@@ -1407,23 +1412,35 @@
     }
 
     // Existing recorded feedback, shared by questions that previously had only text.
-    function playQuestionRecording(correct) {
-      if (!soundEnabled || access.manualAudio || (correct ? !state.encouragementEnabled : (calm || !access.effects))) return;
+    function playQuestionRecording(correct, celebrate = false) {
+      if (!soundEnabled || access.manualAudio) return;
+      const spoken = correct ? state.encouragementEnabled : !calm && access.effects;
+      const effect = correct && celebrate && !calm && access.effects && !access.quiet
+        ? () => {
+            if (!access.manualAudio && soundEnabled && !calm && access.effects && !access.quiet) {
+              playCelebrationEffect(successEffectIndex++ % 2 === 0 ? 'cheer' : 'applause');
+            }
+          }
+        : null;
+      if (!spoken && !effect) {
+        if (!correct) stopFeedbackAudio(); // A wrong retry must not keep an earlier correct answer's praise playing.
+        return;
+      }
       stopAllLearningAudio();
-      const source = correct ? feedbackRecordings.success[encouragementIndex++ % feedbackRecordings.success.length] : feedbackRecordings.error;
-      playFeedbackRecording(source);
+      if (spoken) {
+        const source = correct ? feedbackRecordings.success[encouragementIndex++ % feedbackRecordings.success.length] : feedbackRecordings.error;
+        playFeedbackRecording(source, effect);
+      } else effect();
     }
 
     function playSuccessSound() {
-      stopFeedbackAudio();
-      if (!soundEnabled || access.manualAudio || !state.encouragementEnabled) return;
-      playQuestionRecording(true);
+      playQuestionRecording(true, true);
     }
 
     function playErrorSound() {
       stopFeedbackAudio();
       pendingEncouragement = false;
-      if (soundEnabled && access.effects && !calm) playFeedbackRecording(feedbackRecordings.error);
+      if (soundEnabled && !access.manualAudio && access.effects && !calm) playFeedbackRecording(feedbackRecordings.error);
     }
 
     function playClickSound() {
@@ -1555,7 +1572,7 @@
     function celebrateGraduation() {
       document.body.classList.remove('celebrating');clearTimeout(graduationTimer);
       if(!calm && !access.motion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.classList.add('celebrating');graduationTimer=setTimeout(()=>document.body.classList.remove('celebrating'),2900);}
-      if(soundEnabled && state.encouragementEnabled)playKasroonVoice('praise-1');
+      if(soundEnabled && !access.manualAudio && state.encouragementEnabled)playKasroonVoice('praise-1');
     }
     function updateCertificateName(value) {state.certificateName=cleanStudentName(value);FractionJourney.save();const sheet=document.getElementById('journeyCertificate');if(sheet)sheet.innerHTML=certificateArtwork();}
     function printJourneyCertificate() {

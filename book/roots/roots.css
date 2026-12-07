@@ -32,6 +32,9 @@
 .rg-reveal{display:grid;place-items:center;perspective:490px;min-height:7.3rem}
 .rg-reveal--story .rg-model{animation:rg-reveal .96s cubic-bezier(.16,.67,.35,1) both}
 .rg-model{width:min(68%,146px);filter:drop-shadow(0 .66rem .48rem #77562b32);line-height:0}
+.rg-model--key{width:min(88%,224px)}
+.rg-key-story-art{display:block;width:100%;height:auto;max-height:15rem;object-fit:contain;border:1px solid #b68a55;border-radius:.6rem;background:#f4edda}
+
 .rg-model svg,.rg-shelf-item svg,.rg-print-inner>svg,.rg-scene-art svg{display:block;width:100%;height:auto}
 @keyframes rg-reveal{0%{transform:translateY(22px) rotateY(-40deg) scale(.8);opacity:0}100%{transform:translateY(0) rotateY(0) scale(1);opacity:1}}
 .rg-scene{display:grid;place-items:center;min-height:6rem;margin:.55rem 0 .25rem;border-radius:.6rem;background:linear-gradient(150deg,#f4edda,#fff9e6);border:1px solid #e6d1a7;position:relative;overflow:hidden}
@@ -39,10 +42,15 @@
 .rg-scene-art{width:85px;opacity:.4;transform:translateY(10%) scale(.75);transition:transform .27s,opacity .27s}
 .rg-step-1 .rg-scene-art{opacity:.7;transform:translateY(4%) scale(.9)}
 .rg-scene-done .rg-scene-art{opacity:1;transform:none}
-.rg-door{transform-origin:88px center;transition:transform .3s}
-.rg-step-1 .rg-lock{opacity:0}
-.rg-scene-done .rg-door{transform:scaleX(.22)}
-.rg-scene-done .rg-lock{opacity:0}
+.rg-scene--key>.rg-key-house-art{width:100%;max-width:33rem;aspect-ratio:3/2}
+.rg-key-house-lock{filter:drop-shadow(0 2px 3px #29140d)}
+.rg-scene--key.rg-step-1 .rg-key-house-lock{opacity:0;animation:rg-key-unlock .28s ease-out both}
+.rg-key-house-leaf{transform-box:view-box;transform:scaleX(.22);animation:rg-key-door-open .55s cubic-bezier(.22,.61,.36,1) both}
+.rg-key-house-left{transform-origin:53.7% 50%}
+.rg-key-house-right{transform-origin:75.1% 50%}
+@keyframes rg-key-unlock{from{opacity:1}to{opacity:0}}
+@keyframes rg-key-door-open{from{transform:scaleX(1)}to{transform:scaleX(.22)}}
+body.reduce-motion .rg-scene--key :is(.rg-key-house-lock,.rg-key-house-leaf){animation:none!important}
 .rg-sprout,.rg-jaffa,.rg-ingredient,.rg-mix,.rg-cubes,.rg-linea,.rg-lineb{opacity:0}
 .rg-step-1 .rg-sprout,.rg-step-1 .rg-ingredient,.rg-step-1 .rg-linea{opacity:1}
 .rg-step-1 .rg-sprout{transform-origin:130px 120px;transform:scale(.53)}

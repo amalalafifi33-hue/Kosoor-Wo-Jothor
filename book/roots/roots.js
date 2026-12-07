@@ -21,8 +21,11 @@ window.RootsGift = (() => {
   const opening='يا فرحة قلبي! واليوم أهديك كنزًا من جذورنا. لكل هدية حكاية من حكايات وطننا. افتح هديتك، واحفظ حكايتها في قلبك، واحكها لمن تحب.';
   const praise='بارك الله فيك! أصبحت هذه الحكاية الآن جزءًا من ذاكرتك وجذورك.';
   const art=id=>window.RootsGiftArt.icon(id);
+  const giftModel=id=>id==='key'?
+    '<div class="rg-model rg-model--key"><img class="rg-key-story-art" src="'+esc(asset('book/roots/key-story-key.webp'))+'" alt="مفتاح قديم فوق قماش فلسطيني مطرّز" width="780" height="520" decoding="async" loading="lazy"></div>':
+    '<div class="rg-model" aria-hidden="true">'+art(id)+'</div>';
   let data={gifts:[],learned:[]}, activeId=null, live={page:'box',step:0}, archive={page:'story',step:0}, viewing=null, timer=0, raf=0, audioKey=null, forceStop=false;
-  let voice=new Audio(), music=new Audio();
+  let voice=new Audio(), music=new Audio(), resumeAfterPraise=false;
   voice.preload='none'; music.preload='none'; music.volume=.16; music.loop=true;
   function load(){try { const saved=JSON.parse(localStorage.getItem(storageKey)); for (const k of ['gifts','learned']) if(Array.isArray(saved?.[k])) data[k]=[...new Set(saved[k].filter(byId))]; data.learned=data.learned.filter(id=>data.gifts.includes(id)); }catch(_){}}
   load();
@@ -65,10 +68,29 @@ window.RootsGift = (() => {
     const student=state.studentName.trim();
     return '<section id="rootsGiftFinale" class="rg-finale" aria-labelledby="rg-finale-title" dir="rtl">'+heading(student)+'<div data-rg-main>'+panel(byId(activeId),live,false)+'</div></section>';
   }
+  let keyHouseSerial=0;
+  function keyHouseScene(step,done){
+    const scope='rgKeyHouse'+(++keyHouseSerial);
+    const left='M580 630V324C580 255 625 207 694 203V630Z';
+    const right='M694 203C759 204 809 251 811 320V630H694Z';
+    const door='M580 630V324C580 254 627 203 694 203C759 203 809 251 811 320V630Z';
+    const picture='<image href="'+esc(asset('book/roots/key-house.webp'))+'" width="1080" height="720"/>';
+    const label=done?'باب البيت الفلسطيني مفتوح':step?'باب البيت الفلسطيني بعد فتح القفل':'باب خشبي مقفل في بيت فلسطيني قديم';
+    const openDoor=done?
+      '<path d="'+door+'" fill="url(#'+scope+'Light)"/>'+
+      '<g class="rg-key-house-leaf rg-key-house-left"><g clip-path="url(#'+scope+'Left)">'+picture+'</g></g>'+
+      '<g class="rg-key-house-leaf rg-key-house-right"><g clip-path="url(#'+scope+'Right)">'+picture+'</g></g>':
+      '<g class="rg-key-house-lock" transform="translate(695 448)"><path d="M-13 -1v-10a13 13 0 0 1 26 0v10" fill="none" stroke="#ffe5a2" stroke-width="5" stroke-linecap="round"/><rect x="-21" y="-1" width="42" height="32" rx="6" fill="#754125" stroke="#ffe5a2" stroke-width="4"/><path d="M0 10v10" stroke="#ffe5a2" stroke-width="5" stroke-linecap="round"/></g>';
+    return '<svg class="rg-key-house-art" viewBox="0 0 1080 720" role="img" aria-label="'+label+'"><defs>'+
+      '<clipPath id="'+scope+'Left"><path d="'+left+'"/></clipPath>'+
+      '<clipPath id="'+scope+'Right"><path d="'+right+'"/></clipPath>'+
+      '<radialGradient id="'+scope+'Light" cx=".55" cy=".68" r=".70"><stop stop-color="#ffe9af"/><stop offset=".52" stop-color="#ca8850"/><stop offset="1" stop-color="#4d261b"/></radialGradient>'+
+      '</defs>'+picture+openDoor+'</svg>';
+  }
   function visual(id,step,max){
     const done=step>=max, cls='rg-scene rg-scene--'+id+' rg-step-'+step+(done?' rg-scene-done':'');
     const pictures={
-      key:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M56 129V70q0-52 74-52t74 52v59z" fill="#dcaf77"/><path d="M85 129V73q0-36 45-36t45 36v56" fill="#dfbc74"/><path class="rg-door" d="M88 129V74q0-34 42-34t42 34v55Z" fill="#77452f"/><rect class="rg-lock" x="130" y="91" width="16" height="10" rx="3" fill="#e6b255"/><path d="M55 128h150" stroke="#563425" stroke-width="4"/></svg>',
+      key:id==='key'?keyHouseScene(step,done):'',
       olive:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="122" rx="61" ry="11" fill="#957450"/><g class="rg-sprout"><path d="M131 119q-8-31 0-61" stroke="#536333" stroke-width="5" fill="none"/><path d="M130 82q-30 6-37-19 31 0 37 19m0 14q28 0 34-20-29 1-34 20m1-31q6-27 28-27-4 21-28 27" fill="#78954c"/></g></svg>',
       orange:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M177 33 158 42 153 55 145 71 143 89 132 109 117 98 109 90 122 74 132 55 143 41 161 20Z" fill="#e7d4a2" stroke="#a78354"/><path d="M104 84q2-33 22-53" stroke="#78a6a6" fill="none" stroke-width="4"/><circle class="rg-jaffa" cx="134" cy="58" r="5" fill="#a23e38"/><path class="rg-fruit" d="M53 53q20-28 39-12" fill="none" stroke="#718048" stroke-width="7"/><circle class="rg-fruit" cx="71" cy="70" r="15" fill="#ef8c29"/></svg>',
       soap:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M69 84h122l-12 33H82Z" fill="#6f4b39"/><path class="rg-ingredient" d="M125 18q-17 24-17 31a17 17 0 0034 0q0-8-17-31Z" fill="#d9a03b"/><path class="rg-mix" d="M73 85h114l-6 10H79Z" fill="#e5bf7b"/><g class="rg-cubes" fill="#efdbab" stroke="#a58c53" stroke-width="2"><rect x="90" y="72" width="26" height="24" rx="2"/><rect x="117" y="72" width="26" height="24" rx="2"/><rect x="144" y="72" width="26" height="24" rx="2"/></g></svg>',
@@ -92,7 +114,7 @@ window.RootsGift = (() => {
     }else if(last){
       controls='<p class="rg-story">'+(data.learned.length===items.length?fullTree+' ':'')+farewell+'</p><div class="rg-meta">'+voiceButton('outro')+voiceButton('tree','🔊 حكاية الشجرة')+'</div><p class="rg-motto">تدرّبتُ على الكسور وحملتُ في قلبي الجذور</p><p class="rg-tag">نتعلّم الكسور… ونحفظ الجذور</p>'+button('card','طباعة أو حفظ بطاقة الهدية')+(fromArchive?'':button('passport','كنوز جذوري','rg-secondary'));
     }else{
-      controls='<div class="rg-reveal rg-reveal--'+s.page+'"><div class="rg-model" aria-hidden="true">'+art(x.id)+'</div></div><p class="rg-story">'+esc(x.story)+'</p><div class="rg-meta">'+voiceButton(latestKey)+(s.page==='quiz'?voiceButton(x.id,'↺ إعادة الحكاية'):'')+sourceLink(x)+'</div>'+review(x);
+      controls='<div class="rg-reveal rg-reveal--'+s.page+'">'+giftModel(x.id)+'</div><p class="rg-story">'+esc(x.story)+'</p><div class="rg-meta">'+voiceButton(latestKey)+(s.page==='quiz'?voiceButton(x.id,'↺ إعادة الحكاية'):'')+sourceLink(x)+'</div>'+review(x);
       if(s.page==='story'){
         controls+=visual(x.id,s.step,count)+(unlocked?'<p class="rg-step-hint">'+esc(shop[x.id][count])+'</p>'+button('quiz','جاهز لسؤال الجدة'):(button('step',shop[x.id][s.step])+'<button type="button" class="rg-text-button" data-rg="quiz">انتقل للسؤال</button>'));
       }else{
@@ -111,14 +133,15 @@ window.RootsGift = (() => {
   const getScene=()=>viewing?{id:viewing,s:archive,root:document.querySelector('#rg-story-dialog [data-rg-main]'),isArchive:true}:{id:activeId,s:live,root:document.querySelector('#rootsGiftFinale [data-rg-main]'),isArchive:false};
   function refresh(focus=true){FractionJourney.save();const {id,s,root,isArchive}=getScene();if(!id||!root)return;root.innerHTML=panel(byId(id),s,isArchive);if(focus)root.querySelector('[data-rg-focus]')?.focus({preventScroll:true});}
   function motion(){ cancelAnimationFrame(raf); const e=document.querySelector(viewing?'#rg-story-dialog .rg-portrait':'#rootsGiftFinale .rg-portrait'); if(e)IslandGuide.giftMouth(e,'',0); }
-  function stop(){voice.pause();music.pause();voice.currentTime=0;audioKey=null;motion();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
+  function stop(){resumeAfterPraise=false;voice.pause();music.pause();voice.currentTime=0;audioKey=null;motion();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
   function animate(){
     const {root}=getScene(); const e=root?.querySelector('.rg-portrait'); if(!e||!audioKey||voice.paused||voice.ended||reduce()){motion();return;}
     IslandGuide.giftMouth(e,voices()[audioKey]?.mouth||'',voice.currentTime+(voices()[audioKey]?.offset||0));
     raf=requestAnimationFrame(animate);
   }
-  voice.addEventListener('ended',()=>{audioKey=null;motion();if(music.paused)document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);});
-  function speak(key,manual=false){
+  voice.addEventListener('ended',()=>{const resume=resumeAfterPraise;resumeAfterPraise=false;audioKey=null;motion();if(resume&&getScene().root&&access.music&&soundEnabled)toggleMusic(true);if(music.paused)document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);});
+  function speak(key,manual=false,fromReward=false){
+    if(!fromReward)resumeAfterPraise=false;
     if(!voices()[key]||!soundEnabled||(!manual&&(access.manualAudio||forceStop)))return;
     stopKasroonVoice(); voice.pause(); motion(); voice.src=asset(voices()[key].path||'book/roots/'+voices()[key].file);audioKey=key;voice.playbackRate=access.rate;
     const root=getScene().root;
@@ -128,6 +151,7 @@ window.RootsGift = (() => {
     voice.play().then(()=>animate()).catch(()=>{audioKey=null;motion();if(control)control.hidden=true;});
   }
   function toggleMusic(force=false){
+    if(!force&&resumeAfterPraise){resumeAfterPraise=false;return;}
     if(!access.music){if(!force)showToast('يمكنك تشغيل الموسيقى من رحلتي بطريقتي.');return;}
     if(!soundEnabled){showToast('فعّل الصوت من أدوات الرحلة أولًا.');return;}
     if(!music.paused){if(force)return;music.pause();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));return;}
@@ -183,7 +207,10 @@ window.RootsGift = (() => {
     if(op==='step'){s.step=Math.min(s.step+1,shop[id].length-1);refresh(false);root.querySelector('[data-rg="step"],[data-rg="quiz"]')?.focus({preventScroll:true});}
     if(op==='quiz'){s.page='quiz';refresh();speak('q-'+id);}
     if(op==='answer'&&s.page==='quiz'){
-      if(+arg===x.correct){if(!data.learned.includes(id)){data.learned.push(id);save();}s.page='end';s.feedback='';refresh();document.querySelector((isArchive?'#rg-story-dialog':'#rootsGiftFinale')+' .rg-content h3')?.insertAdjacentHTML('afterend','<p class="rg-praise" role="status">'+praise+'</p>');speak(data.learned.length===items.length&&voices().tree?'tree':voices().praise?'praise':'outro');}
+      if(+arg===x.correct){if(!data.learned.includes(id)){data.learned.push(id);save();}s.page='end';s.feedback='';refresh();document.querySelector((isArchive?'#rg-story-dialog':'#rootsGiftFinale')+' .rg-content h3')?.insertAdjacentHTML('afterend','<p class="rg-praise" role="status">'+praise+'</p>');if(soundEnabled&&!access.manualAudio&&!forceStop&&state.encouragementEnabled){
+        const key=data.learned.length===items.length&&voices().tree?'tree':voices().praise?'praise':null;
+        if(key){const hadMusic=!music.paused;stopAllLearningAudio();resumeAfterPraise=hadMusic;speak(key,false,true);}
+      }}
       else {s.feedback='ولا يهمّك. '+(x.fact||'تذكّر الحكاية وجرب مرّة ثانية.');refresh(false);root.querySelector('[data-rg="answer:'+arg+'"]')?.focus({preventScroll:true});speak(id);}
     }
     if(op==='skip'){stop();if(isArchive){dialog().close();return;}if(s.page==='box'){s.page='box';document.getElementById('journeyCertificate')?.scrollIntoView({block:'start',behavior:reduce()?'instant':'smooth'});return;}s.page='end';refresh();}

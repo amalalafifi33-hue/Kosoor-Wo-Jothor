@@ -20,9 +20,16 @@ self.addEventListener('install', event => {
         while (pending.length && !failure) {
           const [url,name] = pending.shift();
           try {
-            const response = await fetch(url,{cache:'reload'});
+            const home = url === new URL('index.html',root).href;
+            const response = await fetch(home?root.href:url,{cache:'reload'});
             if (!response.ok || response.status !== 200 || response.redirected) throw Error(url);
-            await stores.get(name).put(url,response);
+            if (home) {
+              const html=await response.text();
+              if (!html.includes('id="journeyApp"') || !html.includes('id="stageContainer"')) throw Error(url);
+              const headers=new Headers(response.headers);
+              for(const key of ['content-length','content-encoding','set-cookie'])headers.delete(key);
+              await stores.get(name).put(url,new Response(html,{headers}));
+            } else await stores.get(name).put(url,response);
           } catch (error) {
             failure = error;
           }
