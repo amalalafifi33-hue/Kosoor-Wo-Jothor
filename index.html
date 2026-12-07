@@ -557,13 +557,14 @@
         <button onclick="showKasroon()" class="px-3 py-2 rounded-xl bg-[#E6F4EE] border border-[#148080] text-sm font-bold text-[#0F3D3E]" aria-haspopup="dialog">كسرون · مساعدي</button>
         <button onclick="openPassport()" class="px-3 py-2 rounded-xl bg-[#FFF9E5] border border-[#D9C88D] text-xs font-bold text-[#0F3D3E]" aria-haspopup="dialog"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button>
         <p class="fj-caption" id="offlineStatus" role="status" hidden></p>
-        <details id="appInstall" hidden class="text-sm rounded-xl border border-[#D9C88D] bg-[#FFF9E5] p-2">
-          <summary class="font-bold">تثبيت التطبيق على الهاتف</summary>
-          <button id="appInstallPrompt" type="button" class="btn-primary rounded-xl px-3 py-2 mt-2" hidden>ثبّت «كسور وجذور»</button>
-          <p class="mt-2"><strong>آيفون:</strong> افتح الرابط في Safari، ثم المشاركة ← إضافة إلى الشاشة الرئيسية ← فتح كتطبيق ويب، إن ظهر الخيار.</p>
-          <p class="mt-2"><strong>أندرويد:</strong> من Chrome، افتح القائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».</p>
-          <p class="mt-2">بعد التثبيت، افتح التطبيق من الأيقونة مرة والإنترنت شغّال. لا تفصل الشبكة حتى تظهر «الرحلة جاهزة للعمل دون اتصال» في أدوات الرحلة.</p>
-        </details>
+        <section id="appInstall" hidden aria-label="تثبيت تطبيق كسور وجذور" class="text-sm">
+          <button id="appInstallPrompt" aria-controls="appInstallHelp" aria-expanded="false" type="button" class="btn-primary rounded-xl px-4 py-2 font-bold" style="min-height:44px">تثبيت التطبيق</button>
+          <div id="appInstallHelp" hidden class="mt-2 rounded-xl border border-[#D9C88D] bg-[#FFF9E5] p-3 leading-relaxed text-[#0F3D3E]">
+            <p id="appInstallIos"><strong>آيفون وآيباد:</strong> افتح الرابط في Safari. اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية». إذا ظهر «فتح كتطبيق ويب» فعّله، ثم اضغط «إضافة».</p>
+            <p id="appInstallAndroid"><strong>أندرويد:</strong> افتح الرابط في Chrome. من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم أكّد التثبيت.</p>
+            <p class="mt-2">بعد التثبيت، افتح التطبيق من الأيقونة والإنترنت شغّال. انتظر ظهور «الرحلة جاهزة للعمل دون اتصال» في أدوات الرحلة.</p>
+          </div>
+        </section>
         <button id="btnDownload" title="تنزيل نسخة HTML" class="px-2.5 py-1.5 rounded-xl bg-white border border-[#E6E1D6] text-xs font-bold text-[#0F3D3E] hover:bg-[#F4EFE4] transition flex items-center gap-1">
           <span>HTML</span><span>↓</span>
         </button>

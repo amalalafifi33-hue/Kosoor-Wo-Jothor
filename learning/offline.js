@@ -71,33 +71,60 @@ window.JourneyOffline = (() => {
   }
 
   let installPrompt = null;
-  const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let installedHere = false;
+  const displayMode = window.matchMedia('(display-mode: standalone)');
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
+  const onPhone = appleMobile || android || window.matchMedia('(max-width: 48rem) and (pointer: coarse)').matches;
+  const installPanel = () => document.getElementById('appInstall');
+
   function updateInstall() {
-    const panel = document.getElementById('appInstall');
-    const button = document.getElementById('appInstallPrompt');
-    if (!panel || !button) return;
-    panel.hidden = Boolean(window.BOOK_FILES) || !window.isSecureContext || location.protocol === 'file:' || isInstalled();
-    button.hidden = panel.hidden || !installPrompt;
+    const panel = installPanel();
+    if (!panel) return;
+    panel.hidden = Boolean(window.BOOK_FILES) || !window.isSecureContext ||
+      location.protocol === 'file:' || installedHere || displayMode.matches || navigator.standalone === true;
+  }
+  function showInstallHelp(open) {
+    document.getElementById('appInstallHelp').hidden = !open;
+    document.getElementById('appInstallPrompt').setAttribute('aria-expanded', String(open));
   }
   window.addEventListener('beforeinstallprompt', event => {
+    if (appleMobile || window.BOOK_FILES) return;
     event.preventDefault();
     installPrompt = event;
     updateInstall();
   });
   window.addEventListener('appinstalled', () => {
     installPrompt = null;
-    const panel = document.getElementById('appInstall');
-    if (panel) panel.hidden = true;
-  });
-  document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('appInstallPrompt')?.addEventListener('click', async () => {
-      const current = installPrompt;
-      if (!current) return;
-      installPrompt = null;
-      updateInstall();
-      try { await current.prompt(); } catch { /* The browser's manual instructions remain available. */ }
-    });
+    installedHere = true;
     updateInstall();
+  });
+  displayMode.addEventListener?.('change', updateInstall);
+  document.addEventListener('DOMContentLoaded', () => {
+    const panel = installPanel();
+    if (panel) {
+      if (onPhone) document.getElementById('mainLearning')?.prepend(panel);
+      document.getElementById('appInstallIos').hidden = android;
+      document.getElementById('appInstallAndroid').hidden = appleMobile;
+      document.getElementById('appInstallPrompt').addEventListener('click', async () => {
+        const current = installPrompt;
+        if (!current) {
+          showInstallHelp(document.getElementById('appInstallHelp').hidden);
+          return;
+        }
+        installPrompt = null;
+        showInstallHelp(false);
+        try {
+          const choice = await current.prompt();
+          if (choice?.outcome === 'accepted') {
+            installedHere = true;
+            updateInstall();
+          }
+        } catch { showInstallHelp(true); }
+      });
+      updateInstall();
+    }
     prepare();
   }, {once:true});
   return {exportPage};
