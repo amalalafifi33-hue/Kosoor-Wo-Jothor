@@ -96,3 +96,24 @@ button.rg-shelf-item:hover{border-color:#825647}
 @media print{body.rg-printing>*:not(#rg-print-card){display:none!important}body.rg-printing #rg-print-card{display:grid;place-items:center;color:#523021;font:18px/1.65 Tahoma,sans-serif;text-align:center;margin:1cm;background:white}.rg-print-inner{padding:1.15cm;width:min(100%,14cm);border:7px double #943d4a;outline:2px dashed #943d4a;outline-offset:-13px}.rg-print-inner h1{font-size:28px;margin:.4em 0}.rg-print-inner>svg{width:4.4cm;margin:auto}.rg-print-inner footer{margin-top:.9cm;font-weight:bold}}
 
 .rg-scene-done :is(.rg-scene-art,.rg-ingredient,.rg-cubes){opacity:1}.rg-scene--boat.rg-scene-done .rg-ingredient{transform-origin:130px 99px;animation:rg-afloat .8s ease-in-out 2}@keyframes rg-afloat{50%{transform:translateY(-3px) rotate(-2deg)}}
+
+/* Jaffa: the fruit is an actual control; the paragraph controls remain available. */
+.rg-jaffa-orchard,.rg-jaffa-map{position:relative;margin:.65rem 0 .35rem;border:1px solid #a87951;border-radius:.72rem;overflow:hidden;background:#f5e7c8;color:#463522;box-shadow:0 .24rem .57rem #6e4a3124}
+.rg-jaffa-orchard{--jaffa-branch-x:60%;--jaffa-branch-y:42%;--jaffa-basket-x:72%;--jaffa-basket-y:74%}
+.rg-jaffa-orchard-stage{position:relative}
+.rg-jaffa-orchard-photo{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.rg-jaffa-orchard figcaption,.rg-jaffa-map figcaption{position:relative;padding:.34rem .55rem;text-align:center;background:#fff2d7;color:#4d3c25;font-weight:800;line-height:1.4}
+.rg-jaffa-orchard figcaption{border-block-start:1px dashed #ab845b}
+.rg-jaffa-fruit{position:absolute;display:grid;place-items:center;width:clamp(44px,13%,64px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:transparent;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.rg-jaffa-fruit>img{display:block;width:60%;height:auto;filter:drop-shadow(0 .13rem .14rem #241c17a8)}
+.rg-jaffa-fruit--button{top:var(--jaffa-branch-y);left:var(--jaffa-branch-x);outline:2px dashed #fff6c0;outline-offset:-2px;cursor:pointer}
+.rg-jaffa-fruit--button:hover,.rg-jaffa-fruit--button:focus-visible{outline:3px solid #fff4c3;outline-offset:2px;background:#513a2866}
+.rg-jaffa-fruit--picked{top:var(--jaffa-basket-y);left:var(--jaffa-basket-x);transform:translate(-50%,-50%) scale(.72);pointer-events:none;animation:rg-jaffa-harvest .52s cubic-bezier(.37,.05,.73,1) both}
+@keyframes rg-jaffa-harvest{0%{top:var(--jaffa-branch-y);left:var(--jaffa-branch-x);transform:translate(-50%,-50%) rotate(0)}65%{transform:translate(-50%,-50%) rotate(14deg) scale(.85)}100%{top:var(--jaffa-basket-y);left:var(--jaffa-basket-x);transform:translate(-50%,-50%) rotate(22deg) scale(.72)}}
+.rg-jaffa-map figcaption{border-block-end:1px dashed #ab845b}
+.rg-jaffa-map-art{width:100%;height:auto;display:block;overflow:hidden}
+.rg-jaffa-map-source{display:block;width:max-content;margin:.18rem auto .42rem}
+.rg-jaffa-marker{animation:rg-jaffa-pin .34s ease-out both}
+@keyframes rg-jaffa-pin{from{opacity:0}to{opacity:1}}
+body.reduce-motion .rg-jaffa-fruit--picked,body.reduce-motion .rg-jaffa-marker{animation:none}
+@media(prefers-reduced-motion:reduce){.rg-jaffa-fruit--picked,.rg-jaffa-marker{animation:none}}
