@@ -1406,6 +1406,14 @@
       } catch (_) {}
     }
 
+    // Existing recorded feedback, shared by questions that previously had only text.
+    function playQuestionRecording(correct) {
+      if (!soundEnabled || calm || access.manualAudio || !access.effects || (correct && !state.encouragementEnabled)) return;
+      stopAllLearningAudio();
+      const source = correct ? feedbackRecordings.success[encouragementIndex++ % feedbackRecordings.success.length] : feedbackRecordings.error;
+      playFeedbackRecording(source);
+    }
+
     function playSuccessSound() {
       stopFeedbackAudio();
       if (!soundEnabled || calm) return;
@@ -2220,7 +2228,7 @@
       }else{
         const details=document.createElement('details');details.open=entry.extra!==null;const summary=document.createElement('summary');summary.textContent='تحدٍ إضافي اختياري';details.append(summary);
         const q=document.createElement('p');q.textContent=data.q;details.append(q);
-        data.opts.forEach((opt,i)=>details.append(button(opt,()=>{entry.extra=i;refresh();root.querySelector('.adaptive-support summary')?.focus();})));
+        data.opts.forEach((opt,i)=>details.append(button(opt,()=>{entry.extra=i;refresh();root.querySelector('.adaptive-support summary')?.focus();playQuestionRecording(i===data.ok);})));
         if(entry.extra!==null){const p=document.createElement('p');p.setAttribute('role','status');p.textContent=entry.extra===data.ok?'أحسنت! استدلال رائع.':'فكّر في حجم الأجزاء وعددها، ثم حاول مرة أخرى.';details.append(p);}
         box.append(details);
       }
@@ -3277,7 +3285,7 @@
       `;
     }
 
-    function selectQuizOption(idx) { playClickSound(); state.quizAnswers[state.quizIndex] = idx; renderStage(); }
+    function selectQuizOption(idx) { state.quizAnswers[state.quizIndex] = idx; renderStage(); playQuestionRecording(idx === QUIZ_QUESTIONS[state.quizIndex].correct); }
     function prevQuizQ() { if (state.quizIndex > 0) { state.quizIndex--; renderStage(); } }
     function nextQuizQ() {
       if (state.quizAnswers[state.quizIndex] === null) {

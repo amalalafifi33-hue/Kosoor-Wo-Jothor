@@ -240,10 +240,15 @@ window.FractionJourney = (() => {
     FractionEngine.track(profile.concepts[id], { kind:'diagnostic', correct:index === item.answer, error:item.mistakes[index] });
     profile.diagnosticIndex++;
     save();
-    if (profile.diagnosticIndex < diagnosticIds.length) return drawDiagnostic();
+    if (profile.diagnosticIndex < diagnosticIds.length) {
+      drawDiagnostic();
+      playQuestionRecording(index === item.answer);
+      return;
+    }
     close();
     goToStage(profile.destination || 2);
     open(recommendation());
+    playQuestionRecording(index === item.answer);
   }
 
   function close() {
@@ -439,7 +444,10 @@ window.FractionJourney = (() => {
     document.getElementById('fj-question')?.focus();
     const feedback = document.querySelector('#fractionActivity .fj-feedback')?.textContent;
     if (feedback) announceLearning(feedback);
-    if (!access.manualAudio && !correct && lesson.attempts === 3 && !support) readConcept(id);
+    if (!access.manualAudio && !correct && lesson.attempts === 3 && !support) {
+      // Keep the existing automatic remedial explanation on the third attempt.
+      readConcept(id);
+    } else playQuestionRecording(correct);
   }
 
   function hint() {
