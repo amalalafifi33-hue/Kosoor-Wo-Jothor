@@ -39,6 +39,13 @@
 @keyframes rg-reveal{0%{transform:translateY(22px) rotateY(-40deg) scale(.8);opacity:0}100%{transform:translateY(0) rotateY(0) scale(1);opacity:1}}
 .rg-scene{display:grid;place-items:center;min-height:6rem;margin:.55rem 0 .25rem;border-radius:.6rem;background:linear-gradient(150deg,#f4edda,#fff9e6);border:1px solid #e6d1a7;position:relative;overflow:hidden}
 .rg-scene>svg{display:block;width:min(95%,205px);height:auto}
+.rg-scene--illustrated{min-height:8.1rem;aspect-ratio:2.55;isolation:isolate;background:#e9d2ad;border-color:#ad8056;box-shadow:0 .24rem .55rem #694a2b24}
+.rg-scene--illustrated::before{content:"";position:absolute;inset:.26rem;z-index:-1;border:1px dashed #fff4d4d9;border-radius:.34rem;background:radial-gradient(ellipse 45% 74% at 50% 52%,#fffae6e8 5%,#fff5d3ad 46%,#f9e6bd24 78%,transparent 100%);pointer-events:none}
+.rg-scene-backdrop{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.rg-scene--illustrated>svg{position:relative;z-index:0;width:min(98%,242px);overflow:visible;filter:drop-shadow(0 .16rem .12rem #55371e54)}
+.rg-scene.rg-scene--illustrated[data-label]:not([data-label=""])::after{z-index:1;inset:29% auto auto 56%;background:#fff2d4;color:#672f38;border:1px solid #a47c55;border-radius:1rem;padding:.03rem .4rem}
+.rg-scene--orange.rg-scene-done>svg{filter:drop-shadow(0 .16rem .12rem #55371e69) drop-shadow(0 0 .33rem #fff3d1)}
+
 .rg-scene-art{width:85px;opacity:.4;transform:translateY(10%) scale(.75);transition:transform .27s,opacity .27s}
 .rg-step-1 .rg-scene-art{opacity:.7;transform:translateY(4%) scale(.9)}
 .rg-scene-done .rg-scene-art{opacity:1;transform:none}

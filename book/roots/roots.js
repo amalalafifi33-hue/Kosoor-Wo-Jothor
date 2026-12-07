@@ -105,6 +105,31 @@ window.RootsGift = (() => {
       '<radialGradient id="'+scope+'Light" cx=".55" cy=".68" r=".70"><stop stop-color="#ffe9af"/><stop offset=".52" stop-color="#ca8850"/><stop offset="1" stop-color="#4d261b"/></radialGradient>'+
       '</defs>'+picture+openDoor+'</svg>';
   }
+  let scenePaintSerial=0;
+  const scenePaint={
+    '#957450':['#c8a077','#694931'],'#78954c':['#adbd72','#456334'],
+    '#ef8c29':['#ffc154','#bc4d17'],'#e7d4a2':['#fae8b8','#b38353'],
+    '#6f4b39':['#b48260','#4c2e25'],'#d9a03b':['#ffdb74','#a76320'],
+    '#e5bf7b':['#f6dca4','#b77840'],'#efdbab':['#fff4d2','#c2a273'],
+    '#d2a43d':['#ffda72','#9b6818'],'#476c82':['#6b9eac','#2e475f'],
+    '#ecd6ac':['#fff3cf','#b9966c'],'#d6a952':['#f7d67a','#ad743a'],
+    '#f9f3e1':['#fffdf0','#d4c1a5'],'#88b8ba':['#afd3cc','#548f96'],
+    '#98653f':['#bf9160','#6a412d'],'#382625':['#68443b','#22191b']
+  };
+  function texturedScene(svg){
+    const ns='rgScenePaint'+(++scenePaintSerial);
+    const fills=new Map();
+    const drawing=svg.replace(/fill="(#[a-f0-9]{6})"/g,(match,color)=>{
+      if(!Object.hasOwn(scenePaint,color))return match;
+      if(!fills.has(color))fills.set(color,ns+'-'+fills.size);
+      return 'fill="url(#'+fills.get(color)+')"';
+    });
+    const gradients=[...fills].map(([color,id])=>{
+      const [highlight,shadow]=scenePaint[color];
+      return '<linearGradient id="'+id+'" x1="0%" y1="0%" x2="85%" y2="100%"><stop stop-color="'+highlight+'"/><stop offset=".5" stop-color="'+color+'"/><stop offset="1" stop-color="'+shadow+'"/></linearGradient>';
+    }).join('');
+    return drawing.replace('aria-hidden="true">','aria-hidden="true"><defs>'+gradients+'</defs>');
+  }
   function visual(id,step,max){
     const done=step>=max, cls='rg-scene rg-scene--'+id+' rg-step-'+step+(done?' rg-scene-done':'');
     const pictures={
@@ -119,7 +144,9 @@ window.RootsGift = (() => {
       boat:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M22 99q17-11 36 0t36 0t36 0t36 0t36 0t36 0v33H22Z" fill="#88b8ba"/><g class="rg-ingredient"><path d="M81 91h98l-24 21H105Z" fill="#98653f" stroke="#553b2c" stroke-width="2"/><path d="M129 91V52l37 26h-37" fill="#faf0d8" stroke="#644c3c" stroke-width="2"/></g><path class="rg-cubes" d="M160 89q36 10 43 28m-24-9 20-4m-14 9 15-3m-10 7 16-3" fill="none" stroke="#665c4d" stroke-width="2"/></svg>',
       tatreez:'<svg viewBox="0 0 260 140" aria-hidden="true"><rect x="77" y="25" width="106" height="92" rx="12" fill="#382625" stroke="#977155" stroke-width="4"/><path d="M104 54h52m-52 18h52m-52 18h52m-44-44v54m18-54v54m18-54v54" stroke="#bfa284" opacity=".45"/><path class="rg-linea" d="M110 50l40 43" stroke="#f26761" stroke-width="5"/><path class="rg-lineb" d="M150 50l-40 43" stroke="#f26761" stroke-width="5"/></svg>'
     };
-    return '<div class="'+cls+'" data-rg-scene data-label="'+esc(id==='orange'&&done?'يافا':'')+'">'+(pictures[id]||'<div class="rg-scene-art">'+art(id)+'</div>')+'</div>';
+    const illustrated=id!=='key'&&Object.hasOwn(pictures,id);
+    const backdrop=illustrated?'<img class="rg-scene-backdrop" src="'+esc(asset('book/roots/scene-'+id+'.webp'))+'" alt="" aria-hidden="true" width="480" height="320" decoding="async">':'';
+    return '<div class="'+cls+(illustrated?' rg-scene--illustrated':'')+'" data-rg-scene data-label="'+esc(id==='orange'&&done?'يافا':'')+'">'+backdrop+(illustrated?texturedScene(pictures[id]):pictures[id]||'<div class="rg-scene-art">'+art(id)+'</div>')+'</div>';
   }
   function sourceLink(x){ return [x.source,x.extra].filter(pair=>pair?.[1]).map(pair=>'<a class="rg-source" rel="noopener noreferrer" target="_blank" href="'+esc(pair[1])+'">'+esc(pair[0])+' ↗</a>').join('');}
   function panel(x,s,fromArchive){
