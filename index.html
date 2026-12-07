@@ -1173,6 +1173,7 @@
     let introSequenceStep = -1;
     let introSequenceRequest = 0;
     let introSequenceStatus = 'الترحيب ← التعليمات ← كسرون';
+    let clearFirstWelcomeRetry = () => {};
     function isFirstSiteVisit() {
       const key = 'fractions-welcome-first-open-v1';
       try {
@@ -2133,6 +2134,7 @@
       if(stageChanged && state.currentStage===2) IslandGuide.leave();
       if(state.currentStage===3 && stageChanged) KasBook.leave();
       if(stageChanged){calmRead=false;calmListen=false;}
+      if(stageChanged)clearFirstWelcomeRetry();
       if(stageChanged && id===1)welcomeAudio.currentTime=0;
       calmMap = false; syncCalm();
       document.getElementById('journeyExtras').open=false;
@@ -2159,7 +2161,7 @@
       window.scrollTo({ top: 0, behavior: calm || access.motion ? 'instant' : 'smooth' });
       if(stageChanged){
         if(id===3) { if(!openReadQuestions) KasBook.arrive(); }
-        else if(id!==1) playStageCheer(id);
+        else playStageCheer(id);
       }
       if(openReadQuestions) KasBook.openReading(true);
       FractionJourney.entered(id);
@@ -2369,7 +2371,7 @@
               <h2>مع كسرون… كل جزء له حكاية</h2>
               <p class="mt-2 text-base font-bold leading-loose">«أنا كسرون، من بيّارات يافا جيت، وبأسرار الكسور إلكم حكيت!»</p>
               <div class="welcome-choices">
-                <button onclick="showWelcomeStep('welcomePuzzleStep')" class="btn-primary px-6 py-3 rounded-2xl font-extrabold">جرّب فكّ الكسور وتركيبها</button>
+                <button data-first-welcome-tap onclick="showWelcomeStep('welcomePuzzleStep')" class="btn-primary px-6 py-3 rounded-2xl font-extrabold">جرّب فكّ الكسور وتركيبها</button>
                 <button id="welcomePlayBtn" type="button" onclick="introSequenceActive ? stopIntroSequence() : startIntroSequence()" aria-pressed="false" class="calm-link tatreez-secondary">تشغيل الترحيب</button>
               </div>
               <p id="welcomeAudioStatus" role="status" class="welcome-status"></p>

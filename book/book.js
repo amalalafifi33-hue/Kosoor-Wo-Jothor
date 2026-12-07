@@ -197,6 +197,23 @@ window.bookAnswer = KasBook.answer;
   const sectionLabels = ['١ / ٣ · رسالة الترحيب', '٢ / ٣ · تعليمات البداية', '٣ / ٣ · كسرون يعرّف بنفسه'];
   const enabledStores = () => [() => window.localStorage, () => window.sessionStorage];
   let heardThisPage = false;
+  let retryArmed = false;
+  function retryOnWelcomeTap(event) {
+    if (!event.isTrusted ||
+        !event.target.closest?.('#stageContainer [data-first-welcome-tap], #studentWelcomeName, .journey-welcome-title h2')) return;
+    clearFirstWelcomeRetry();
+    if (isFirstSiteVisit()) void startIntroSequence(true);
+  }
+  clearFirstWelcomeRetry = () => {
+    if (!retryArmed) return;
+    document.removeEventListener('click', retryOnWelcomeTap, true);
+    retryArmed = false;
+  };
+  function armFirstWelcomeRetry() {
+    if (retryArmed || !isFirstSiteVisit()) return;
+    retryArmed = true;
+    document.addEventListener('click', retryOnWelcomeTap, true);
+  }
   function markHeard() {
     heardThisPage = true;
     for (const open of enabledStores()) {
@@ -222,6 +239,7 @@ window.bookAnswer = KasBook.answer;
     return true;
   };
   startIntroSequence = async function (automatic = false) {
+    clearFirstWelcomeRetry();
     if (automatic && (access.manualAudio || !soundEnabled || state.currentStage !== 1)) return;
     if (!soundEnabled) { showToast('فعّل الصوت أولًا'); return; }
     stopAllLearningAudio();
@@ -256,7 +274,11 @@ window.bookAnswer = KasBook.answer;
       await introSequenceAudio.play();
       if (request === introSequenceRequest && introSequenceActive) markHeard();
     } catch (error) {
-      fail(error.name === 'NotAllowedError');
+      const blocked = error.name === 'NotAllowedError' &&
+        request === introSequenceRequest && introSequenceActive;
+      fail(blocked);
+      if (blocked && automatic && state.currentStage === 1 && soundEnabled && !access.manualAudio)
+        armFirstWelcomeRetry();
     }
   };
 })();
