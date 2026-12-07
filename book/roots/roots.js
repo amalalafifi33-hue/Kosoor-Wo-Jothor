@@ -74,7 +74,9 @@ window.RootsGift = (() => {
     const n=data.gifts.length, learned=data.learned.length;
     return '<section class="rg-collection" dir="rtl"><header><p class="rg-kicker">صندوق الذكريات</p><h3>كنوز جذوري</h3><p>'+toArabic(n)+' من '+toArabic(items.length)+' كنوز · '+toArabic(learned)+' حكاية مكتشفة</p></header><div class="rg-collection-layout"><div><div class="rg-items">'+items.map(x=>data.gifts.includes(x.id)?
       '<button type="button" data-rg="archive:'+x.id+'" class="rg-shelf-item" aria-label="'+esc(x.title)+'، افتح الحكاية">'+giftPhoto(x.id,true)+'<span>'+esc(x.title)+'</span></button>':
-      '<div class="rg-shelf-item rg-locked" aria-hidden="true"><span>✦</span></div>').join('')+'</div>'+(n?'':'<p>أكمل التحدي النهائي لتفتح هديتك الأولى.</p>')+'</div>'+
+      '<div class="rg-shelf-item rg-locked" data-rg-locked="'+esc(x.id)+'"><span class="rg-locked-art" aria-hidden="true">'+art(x.id)+
+        '<svg class="rg-lock-mark" viewBox="0 0 20 20" focusable="false" aria-hidden="true"><path d="M7 9V6a3 3 0 0 1 6 0v3M10 12v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="9" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>'+
+        '<span>'+esc(x.title)+'<span class="rg-lock-status">، لم تُفتح بعد</span></span></div>').join('')+'</div>'+(n?'':'<p>أكمل التحدي النهائي لتفتح هديتك الأولى.</p>')+'</div>'+
       '<div class="rg-treecard">'+tree()+'<strong>شجرة حكايات التراث</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
   }
   const toArabic=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[+x]);

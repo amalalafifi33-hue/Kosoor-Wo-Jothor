@@ -70,7 +70,11 @@ body.reduce-motion .rg-scene--key :is(.rg-key-house-lock,.rg-key-house-leaf){ani
 button.rg-shelf-item:hover{border-color:#825647}
 .rg-shelf-item svg{max-width:62px}
 .rg-gift-thumb{width:min(100%,96px);aspect-ratio:3/2;object-fit:contain;margin-block-end:.2rem;border-radius:.32rem}
-.rg-locked{color:#a19371;background:#efe4ca}
+.rg-locked{color:#64543b;background:#efe4ca;border-style:dashed;align-content:start;line-height:1.35}
+.rg-locked-art{position:relative;display:block;width:min(100%,62px);margin-block-end:.12rem}
+.rg-locked-art>svg:first-child{filter:saturate(.6)}
+.rg-locked-art>.rg-lock-mark{position:absolute;inset-inline-end:0;inset-block-end:0;width:1rem;height:1rem;border-radius:50%;color:#fff9e9;background:#64543b}
+.rg-lock-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rg-treecard{background:#f8f1df;border:1px dashed #baab83;align-self:start;text-align:center;border-radius:.6rem;padding:.3rem}
 .rg-tree{width:min(100%,130px);height:auto;display:block;margin:auto}
 .rg-dialog{width:min(93vw,700px);max-height:90dvh;border:1px solid #ad885f;border-radius:.85rem;background:#fff9e9;padding:.8rem;box-shadow:0 1rem 4rem #26191352;overflow:auto}
