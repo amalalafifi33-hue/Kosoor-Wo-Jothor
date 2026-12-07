@@ -164,7 +164,7 @@ window.KasBook = (() => {
     FractionJourney.save();
     root().querySelector('.bk-nav').outerHTML=nav();
     box.innerHTML=mascot('bk-cheer')+'<strong>أحسنت'+(name()?' يا '+name():'')+'! '+(first?'أضفت غرزة إلى لوحة معرفتك.':'أتقنت هذه الحكاية.')+'</strong> '+(state.openedCards.size===9?'<button class="bk-primary" onclick="KasBook.turn(9)">شاهد لوحتك المكتملة</button>':'');
-    if(!calm&&!access.manualAudio)play('success');if(effects&&soundEnabled)playCelebrationEffect('applause');
+    playQuestionRecording(true);
   }
   function exportPage(){ return JourneyOffline.exportPage(); }
   function switchStep(next){stopAllLearningAudio();practice=next;redraw();if(next){BookScenes.beginChallenge();root()?.querySelector('.bk-challenge h3')?.focus();}else root()?.querySelector('#bk-heading')?.focus();}
