@@ -129,3 +129,64 @@ body.reduce-motion .rg-scene--boat :is(.rg-fishing-boat,.rg-fishing-net){animati
 @keyframes rg-jaffa-pin{from{opacity:0}to{opacity:1}}
 body.reduce-motion .rg-jaffa-fruit--picked,body.reduce-motion .rg-jaffa-marker{animation:none}
 @media(prefers-reduced-motion:reduce){.rg-jaffa-fruit--picked,.rg-jaffa-marker{animation:none}}
+
+/* The craft scenes reuse the same story controls and progress, with photo layers. */
+.rg-craft-scene{aspect-ratio:1.95;min-height:9rem}
+.rg-craft-scene::before{background:none}
+.rg-craft-scene>img:not(.rg-scene-backdrop){position:absolute;display:block;height:auto;pointer-events:none}
+.rg-craft--keffiyeh .rg-scene-backdrop{object-fit:fill}
+.rg-loom-work{position:absolute;inset:11% 12% 6%;overflow:hidden;border-bottom:2px solid #65462f94}
+.rg-loom-warp{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#84684462 0 1px,#fff0 1px 3px);opacity:.45}
+.rg-loom-cloth{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.92) sepia(.09);clip-path:inset(49% 0 0)}
+.rg-craft--keffiyeh.rg-step-1 .rg-loom-cloth{animation:rg-loom-first .95s steps(12,end) both}
+.rg-craft--keffiyeh.rg-scene-done .rg-loom-cloth{clip-path:inset(0);animation:rg-loom-second .95s steps(12,end) both}
+.rg-loom-shuttle{display:none;position:absolute;left:7%;top:49%;width:22%;height:9%;min-height:8px;border-radius:65% 45%;border:1px solid #835336;background:linear-gradient(8deg,#6d422b 6%,#c3884e 47%,#e1ad76 68%,#8b502f);box-shadow:0 .13rem .17rem #38251ba3;transform:rotate(-4deg);z-index:1}
+.rg-loom-shuttle i{position:absolute;inset:22% 28%;border-radius:40%;background:repeating-linear-gradient(90deg,#231e1b 0 2px,#5b4d43 2px 3px);box-shadow:inset 0 0 2px #000}
+.rg-craft--keffiyeh.rg-step-1 .rg-loom-shuttle{display:block;animation:rg-shuttle-weave .95s linear both}
+.rg-craft--keffiyeh.rg-scene-done .rg-loom-shuttle{display:block;animation:rg-shuttle-complete .95s linear both}
+@keyframes rg-loom-first{from{clip-path:inset(100% 0 0)}to{clip-path:inset(49% 0 0)}}
+@keyframes rg-loom-second{from{clip-path:inset(49% 0 0)}to{clip-path:inset(0)}}
+@keyframes rg-shuttle-weave{0%{left:3%;top:90%}24%{left:76%;top:80%}49%{left:4%;top:69%}75%{left:75%;top:58%}100%{left:5%;top:45%}}
+@keyframes rg-shuttle-complete{0%{left:5%;top:45%}26%{left:76%;top:36%}52%{left:5%;top:25%}76%{left:76%;top:14%}100%{left:5%;top:1%}}
+
+.rg-craft--wheat .rg-scene-backdrop{object-position:50% 62%}
+.rg-wheat-seed{position:absolute;bottom:17%;left:48%;width:clamp(10px,5%,23px);aspect-ratio:1.65;border-radius:58% 42% 55% 43%;transform:rotate(-17deg);background:linear-gradient(7deg,transparent 42%,#9f642b 48%,#ba7f35 54%,transparent 62%),linear-gradient(25deg,#a2682b,#efd18a 77%,#945221);box-shadow:0 .08rem .12rem #4e2b18aa}
+.rg-wheat-standing,.rg-wheat-cut-stems{left:50%;bottom:8%;width:36%;max-height:90%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 1px 1px #69442175)}
+.rg-wheat-standing{animation:rg-wheat-grow .83s .22s ease-out both}
+.rg-wheat-seed--planting{opacity:0;animation:rg-wheat-plant .39s ease-in both}
+@keyframes rg-wheat-plant{0%{opacity:1;transform:translateY(-13px) rotate(-17deg)}65%{opacity:1}100%{opacity:0;transform:translateY(7px) rotate(10deg) scale(.7)}}
+.rg-wheat-cut-stems{clip-path:inset(72% 0 0);opacity:.72;animation:rg-wheat-cut .35s ease-out both}
+.rg-wheat-harvest{left:50%;bottom:5%;width:min(62%,280px);max-height:88%;object-fit:contain;object-position:center bottom;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 .21rem .19rem #503110a8);animation:rg-wheat-collect .72s ease-out both}
+@keyframes rg-wheat-grow{0%{opacity:0;transform:translateX(-50%) scale(.14,.05)}40%{opacity:1;transform:translateX(-50%) scale(.55,.30)}}
+@keyframes rg-wheat-cut{from{clip-path:inset(0)}}
+@keyframes rg-wheat-collect{0%{opacity:0;transform:translate(-56%,-9%) rotate(4deg) scale(.66)}35%{opacity:.88}}
+
+.rg-gift-olive{left:50%;bottom:5%;width:46%;max-height:91%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 .15rem .22rem #39271266)}
+.rg-gift-olive-seed{width:30%;max-height:43%}
+.rg-gift-olive-sprout{width:27%;max-height:65%;opacity:0;animation:rg-gift-sprout .56s ease-out both}
+.rg-gift-olive-sapling,.rg-gift-olive-grown{animation:rg-gift-olive-rise .7s ease-out both}
+.rg-gift-olive-sapling{animation-delay:.25s}
+@keyframes rg-gift-sprout{0%{opacity:0;transform:translateX(-50%) scale(.42)}45%,65%{opacity:1}100%{opacity:0}}
+@keyframes rg-gift-olive-rise{from{opacity:0;transform:translateX(-50%) scale(.55,.48)}}
+
+.rg-clay-lump,.rg-clay-plate,.rg-clay-pigment{left:50%;top:50%;width:56%;height:85%!important;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 .16rem .18rem #3c261d8c)}
+.rg-clay-lump{width:39%;height:63%!important}
+.rg-craft--ceramic.rg-step-1 .rg-clay-lump{opacity:0;animation:rg-clay-press .6s ease-in both}
+.rg-craft--ceramic.rg-step-1 .rg-clay-plate{animation:rg-clay-shape .8s .19s ease-out both}
+.rg-clay-pigment{animation:rg-clay-paint 1.25s ease-in-out both}
+.rg-clay-brush{width:26%;left:64%;top:10%;z-index:2;opacity:0;animation:rg-clay-brushpaint 1.42s ease-in-out both;filter:drop-shadow(0 .12rem .16rem #33251186)}
+@keyframes rg-clay-press{0%,25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(58deg) scale(1.23,.62)}}
+@keyframes rg-clay-shape{from{opacity:0;transform:translate(-50%,-50%) rotate(-80deg) scale(.53,.66)}}
+@keyframes rg-clay-paint{0%{clip-path:inset(0 0 0 100%)}35%{clip-path:inset(0 0 0 72%)}65%{clip-path:inset(0 0 0 30%)}100%{clip-path:inset(0)}}
+@keyframes rg-clay-brushpaint{0%{opacity:0;left:70%;top:0}10%{opacity:1;left:64%;top:17%}32%{opacity:1;left:52%;top:35%}56%{opacity:1;left:43%;top:10%}78%{opacity:1;left:31%;top:31%}91%{opacity:1;left:22%;top:17%}100%{opacity:0;left:19%;top:5%}}
+
+.rg-dome-base,.rg-dome-gold{left:50%;bottom:7%;width:64%;height:77%!important;object-fit:contain;object-position:center bottom;transform:translateX(-50%);filter:drop-shadow(0 .18rem .18rem #51463870)}
+.rg-dome-base{clip-path:inset(var(--rg-dome-seam,44%) 0 0)}
+.rg-dome-gold{clip-path:inset(0 0 calc(100% - var(--rg-dome-seam,44%) - .8px) 0)}
+.rg-craft--dome.rg-step-1 .rg-dome-gold{animation:rg-dome-place .66s cubic-bezier(.22,.76,.36,1) both}
+.rg-craft--dome.rg-scene-done .rg-dome-base{animation:rg-dome-details .84s ease-out both;filter:drop-shadow(0 .13rem .2rem #deb156a0) saturate(1.1)}
+.rg-dome-light{position:absolute;inset:48% 18% 4%;pointer-events:none;background:radial-gradient(ellipse,#ffdc8c83,transparent 68%);mix-blend-mode:screen;opacity:0;animation:rg-dome-glow .92s ease-out both}
+@keyframes rg-dome-place{from{transform:translate(-50%,-34%);opacity:0}}
+@keyframes rg-dome-details{50%{filter:drop-shadow(0 .11rem .32rem #ffe2a0da) saturate(1.3) brightness(1.17)}}
+@keyframes rg-dome-glow{45%{opacity:.9}}
+body.reduce-motion .rg-craft-scene *{animation:none!important;transition:none!important}

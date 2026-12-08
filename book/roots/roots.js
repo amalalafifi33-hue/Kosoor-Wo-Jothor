@@ -6,13 +6,13 @@ window.RootsGift = (() => {
   const asset=file=>window.BOOK_FILES?.[file]||file;
   const shop={
     key:['افتح القفل','ادفع الباب','فُتح باب الذكريات.'],
-    olive:['ازرع الشتلة','اسقِ الشتلة','ظهرت أوراق زيتون جديدة.'],
+    olive:['ازرع شجرة الزيتون','اسقِ الغرسة','كبرت شجرة الزيتون وأثمرت.'],
     orange:['اقطف البرتقالة','اعثر على يافا','يافا مدينة ساحلية على البحر المتوسّط.'],
     soap:['أضف زيت الزيتون','صُبّ المزيج','قطّع القالب','هكذا يظهر الصابون بعد تقطيعه.'],
     tatreez:['ابدأ الغرزة','أكمل خطّها الثاني','تقاطعت الخيطان، فاكتملت الغرزة.'],
     dome:['ضع القبة الذهبية','أضئ ألوان الزخرفة','ظهر مجسّم قبّة الصخرة.'],
     ceramic:['شكّل الطين','زيّن الخزف','أصبح الطبق جاهزًا للعرض.'],
-    wheat:['ازرع حبّة','احصد السنبلة','كبر القمح وصار جاهزًا للحصاد.'],
+    wheat:['ازرع حبّة','احصد السنبلة','حصدت السنابل بعد أن نضج القمح.'],
     keffiyeh:['ابدأ خطّ النسيج','أكمل الزخرفة','اكتمل نمط الكوفية.'],
     boat:['ادفع القارب إلى الماء','ألقِ الشبكة','طفا القارب وبقيت الشبكة في الماء.']
   };
@@ -148,18 +148,45 @@ window.RootsGift = (() => {
       picture('scene-boat','rg-scene-backdrop')+picture('fishing-boat-photo','rg-fishing-boat')+
       (done?picture('fishing-net-photo','rg-fishing-net'):'')+'</div>';
   }
+  function heritageCraftScene(id,step,done){
+    const picture=(path,cls)=>'<img class="'+cls+'" src="'+esc(asset(path))+'" alt="" aria-hidden="true" decoding="async">';
+    const part=(name,cls)=>picture('book/roots/'+name+'.webp',cls);
+    const frame='rg-scene rg-scene--illustrated rg-craft-scene rg-craft--'+id+' rg-step-'+step+(done?' rg-scene-done':'');
+    let body=part('scene-'+id,'rg-scene-backdrop');
+    if(id==='keffiyeh'){
+      body+='<div class="rg-loom-work"><div class="rg-loom-warp"></div>';
+      if(step)body+=part('keffiyeh-woven-cloth','rg-loom-cloth')+
+        '<span class="rg-loom-shuttle" aria-hidden="true"><i></i></span>';
+      body+='</div>';
+    }else if(id==='wheat'){
+      if(step<=1)body+='<div class="rg-wheat-seed'+(step?' rg-wheat-seed--planting':'')+'" aria-hidden="true"></div>';
+      if(step===1)body+=part('wheat-standing-photo','rg-wheat-standing');
+      if(done)body+=part('wheat-standing-photo','rg-wheat-cut-stems')+part('wheat-harvest-photo','rg-wheat-harvest');
+    }else if(id==='olive'){
+      const tree=(name,classes)=>picture('book/passport/olive-'+name+'.webp','rg-gift-olive '+classes);
+      body+=!step?tree('seed','rg-gift-olive-seed'):
+        done?tree('tree','rg-gift-olive-grown'):
+        tree('sprout','rg-gift-olive-sprout')+tree('sapling','rg-gift-olive-sapling');
+    }else if(id==='ceramic'){
+      if(!done)body+=part('ceramic-clay-photo','rg-clay-lump');
+      if(step)body+=part('ceramic-plain-photo','rg-clay-plate');
+      if(done)body+=part('ceramic-decorated-photo','rg-clay-pigment')+
+        part('ceramic-brush-photo','rg-clay-brush');
+    }else if(id==='dome'){
+      body+=part('dome-cutout-photo','rg-dome-base');
+      if(step)body+=part('dome-cutout-photo','rg-dome-gold');
+      if(done)body+='<div class="rg-dome-light" aria-hidden="true"></div>';
+    }
+    return '<div class="'+frame+'" data-rg-scene>'+body+'</div>';
+  }
   function visual(id,step,max){
     if(id==='orange')return orangeStoryScene(step,step>=max);
     if(id==='boat')return boatStoryScene(step,step>=max);
+    if(['olive','wheat','keffiyeh','ceramic','dome'].includes(id))return heritageCraftScene(id,step,step>=max);
     const done=step>=max, cls='rg-scene rg-scene--'+id+' rg-step-'+step+(done?' rg-scene-done':'');
     const pictures={
       key:id==='key'?keyHouseScene(step,done):'',
-      olive:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="122" rx="61" ry="11" fill="#957450"/><g class="rg-sprout"><path d="M131 119q-8-31 0-61" stroke="#536333" stroke-width="5" fill="none"/><path d="M130 82q-30 6-37-19 31 0 37 19m0 14q28 0 34-20-29 1-34 20m1-31q6-27 28-27-4 21-28 27" fill="#78954c"/></g></svg>',
       soap:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M69 84h122l-12 33H82Z" fill="#6f4b39"/><path class="rg-ingredient" d="M125 18q-17 24-17 31a17 17 0 0034 0q0-8-17-31Z" fill="#d9a03b"/><path class="rg-mix" d="M73 85h114l-6 10H79Z" fill="#e5bf7b"/><g class="rg-cubes" fill="#efdbab" stroke="#a58c53" stroke-width="2"><rect x="90" y="72" width="26" height="24" rx="2"/><rect x="117" y="72" width="26" height="24" rx="2"/><rect x="144" y="72" width="26" height="24" rx="2"/></g></svg>',
-      dome:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M87 78h86l16 11-10 32H82l-12-32Z" fill="#476c82"/><path d="M88 96h84M91 109h78" stroke="#d8be82" stroke-width="3"/><path class="rg-ingredient" d="M94 79q5-23 36-46 31 23 36 46Z" fill="#d2a43d" stroke="#8c6633" stroke-width="2"/><g class="rg-cubes" fill="#f8df99"><path d="m104 104 8-5 8 5-8 5zm18 0 8-5 8 5-8 5zm18 0 8-5 8 5-8 5Z"/></g></svg>',
-      ceramic:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="96" rx="71" ry="18" fill="#dfc398"/><ellipse class="rg-ingredient" cx="130" cy="77" rx="55" ry="36" fill="#ecd6ac" stroke="#80624a" stroke-width="3"/><g class="rg-cubes" fill="none" stroke="#3a7091" stroke-width="4"><ellipse cx="130" cy="77" rx="46" ry="29"/><path d="M104 79Q129 49 156 79Q129 108 104 79M129 59Q151 77 130 96Q110 79 129 59"/></g></svg>',
-      wheat:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="122" rx="73" ry="10" fill="#ac8953"/><path class="rg-ingredient" d="M132 121Q119 85 130 60" fill="none" stroke="#a88340" stroke-width="4"/><g class="rg-cubes" fill="#d6a952"><path d="M130 71Q111 69 110 54Q123 53 130 71Zm0-12Q139 43 153 43Q150 55 130 59Zm-1-6Q116 45 124 33Q136 42 129 53Z"/><ellipse cx="154" cy="116" rx="6" ry="3"/><ellipse cx="168" cy="118" rx="6" ry="3"/></g></svg>',
-      keffiyeh:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M72 37h117l-16 80H85Z" fill="#f9f3e1" stroke="#6c6257" stroke-width="2"/><path class="rg-linea" d="M79 56l98 48M78 70l88 44m-66-75 79 39m-54-40 57 28" stroke="#453e37" stroke-width="3"/><path class="rg-lineb" d="m84 102 86-62m-69 73 81-55M79 82l55-43m-31 1L77 61" stroke="#453e37" stroke-width="3"/></svg>',
       tatreez:'<svg viewBox="0 0 260 140" aria-hidden="true"><rect x="77" y="25" width="106" height="92" rx="12" fill="#382625" stroke="#977155" stroke-width="4"/><path d="M104 54h52m-52 18h52m-52 18h52m-44-44v54m18-54v54m18-54v54" stroke="#bfa284" opacity=".45"/><path class="rg-linea" d="M110 50l40 43" stroke="#f26761" stroke-width="5"/><path class="rg-lineb" d="M150 50l-40 43" stroke="#f26761" stroke-width="5"/></svg>'
     };
     const illustrated=id!=='key'&&Object.hasOwn(pictures,id);
