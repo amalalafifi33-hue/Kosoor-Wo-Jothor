@@ -95,7 +95,19 @@ button.rg-shelf-item:hover{border-color:#825647}
 @media(prefers-reduced-motion:reduce){:is(.rg-finale,.rg-dialog,.rg-collection) *{animation:none!important;transition:none!important}}
 @media print{body.rg-printing>*:not(#rg-print-card){display:none!important}body.rg-printing #rg-print-card{display:grid;place-items:center;color:#523021;font:18px/1.65 Tahoma,sans-serif;text-align:center;margin:1cm;background:white}.rg-print-inner{padding:1.15cm;width:min(100%,14cm);border:7px double #943d4a;outline:2px dashed #943d4a;outline-offset:-13px}.rg-print-inner h1{font-size:28px;margin:.4em 0}.rg-print-inner>svg{width:4.4cm;margin:auto}.rg-print-inner footer{margin-top:.9cm;font-weight:bold}}
 
-.rg-scene-done :is(.rg-scene-art,.rg-ingredient,.rg-cubes){opacity:1}.rg-scene--boat.rg-scene-done .rg-ingredient{transform-origin:130px 99px;animation:rg-afloat .8s ease-in-out 2}@keyframes rg-afloat{50%{transform:translateY(-3px) rotate(-2deg)}}
+.rg-scene-done :is(.rg-scene-art,.rg-ingredient,.rg-cubes){opacity:1}
+.rg-scene--boat::before{background:none}
+.rg-scene--boat .rg-scene-backdrop{object-position:center 58%}
+.rg-fishing-boat,.rg-fishing-net{position:absolute;display:block;height:auto;pointer-events:none}
+.rg-fishing-boat{z-index:1;left:35%;bottom:13%;width:clamp(86px,42%,210px);filter:drop-shadow(0 .15rem .12rem #2d1c146a);transform:translateX(-38%) rotate(-1deg)}
+.rg-scene--boat:is(.rg-step-1,.rg-scene-done) .rg-fishing-boat{left:48%;bottom:42%;width:clamp(76px,37%,185px);transform:translateX(-50%) rotate(-2deg)}
+.rg-scene--boat.rg-step-1 .rg-fishing-boat{animation:rg-boat-launch .75s cubic-bezier(.18,.7,.3,1) both}
+.rg-scene--boat.rg-scene-done .rg-fishing-boat{animation:rg-boat-rock 1.15s ease-in-out 2}
+.rg-fishing-net{z-index:0;left:52%;bottom:42%;width:clamp(60px,30%,146px);opacity:.9;transform:rotate(14deg) scaleY(.52);transform-origin:center 64%;animation:rg-net-cast .70s ease-out both;filter:drop-shadow(0 .10rem .09rem #232e2e7a)}
+@keyframes rg-boat-launch{from{left:35%;bottom:13%;transform:translateX(-38%) rotate(-1deg) scale(1.12)}}
+@keyframes rg-boat-rock{50%{transform:translate(-50%,-2px) rotate(1deg)}}
+@keyframes rg-net-cast{0%{opacity:0;transform:translateX(-45%) translateY(-18%) rotate(-12deg) scale(.24)}65%{opacity:1;transform:translateY(-20%) rotate(7deg) scale(.9,.65)}}
+body.reduce-motion .rg-scene--boat :is(.rg-fishing-boat,.rg-fishing-net){animation:none}
 
 /* Jaffa: the fruit is an actual control; the paragraph controls remain available. */
 .rg-jaffa-orchard,.rg-jaffa-map{position:relative;margin:.65rem 0 .35rem;border:1px solid #a87951;border-radius:.72rem;overflow:hidden;background:#f5e7c8;color:#463522;box-shadow:0 .24rem .57rem #6e4a3124}

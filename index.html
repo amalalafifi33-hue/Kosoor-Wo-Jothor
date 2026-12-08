@@ -463,10 +463,20 @@
     .harvest-slot svg {width:100%;height:auto;max-height:4.3rem;display:block;margin:auto;}
     .harvest-slot .produce {transform-box:fill-box;transform-origin:center bottom;}
     .harvest-slot.just-filled .produce {animation:place-olives .38s ease-out;}
-    .harvest-slot.just-filled .oil {animation:fill-bottle .5s ease-out;}
+    .harvest-slot :is(.oil-frame,.oil-pitcher-flow,.oil-pitcher-liquid) {opacity:0;}
+    .harvest-slot .oil-bottle-result {opacity:1;}
+    .harvest-slot.just-filled .oil-frame {animation:oil-empty-fade .60s linear both;}
+    .harvest-slot.just-filled .oil-pitcher-liquid {transform-origin:32px 50px;animation:fill-bottle .60s ease-out both;}
+    .harvest-slot.just-filled .oil-pitcher-flow {animation:oil-pour-flow .46s linear both;}
+    .harvest-slot.just-filled .oil-bottle-result {animation:oil-full-appear .60s linear both;}
+    @keyframes oil-empty-fade {0%,76%{opacity:1}100%{opacity:0}}
+    @keyframes oil-pour-flow {0%,100%{opacity:0}12%,81%{opacity:.9}}
+    @keyframes oil-full-appear {0%,76%{opacity:0}100%{opacity:1}}
+    body.reduce-motion .harvest-slot.just-filled :is(.oil-frame,.oil-pitcher-liquid,.oil-pitcher-flow,.oil-bottle-result){animation:none;}
+    @media(prefers-reduced-motion:reduce){.harvest-slot.just-filled :is(.oil-frame,.oil-pitcher-liquid,.oil-pitcher-flow,.oil-bottle-result){animation:none;}}
     .harvest-slot.just-filled .soap {animation:shelve-soap .4s ease-out;}
     @keyframes place-olives {from {opacity:0;transform:translateY(-9px);} }
-    @keyframes fill-bottle {from {transform:scaleY(.05);} }
+    @keyframes fill-bottle {0%{transform:scaleY(0);opacity:.9}76%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1);opacity:0}}
     @keyframes shelve-soap {from {opacity:0;transform:translate(7px,-5px);} }
     .gallery-fraction-card {background:#fffefa;border:1px solid #ddd4c6;border-top:4px solid var(--thread);border-radius:1rem;padding:1rem;text-align:center;color:#302d29;}
     .gallery-fraction-card h4 {font-weight:800;color:var(--thread);}
@@ -2533,16 +2543,22 @@
       IslandGuide.choose(idx);
     }
 
-    function harvestDrawing(station, filled) {
+    function harvestDrawing(station, filled, index) {
       let drawing;
       if (station === 0) {
         const fruit = filled ? [[20,27],[33,24],[47,28],[27,34],[40,34]].map(([x,y]) =>
           `<g transform="translate(${x} ${y}) rotate(-25)"><ellipse rx="6.3" ry="8" fill="#72813a" stroke="#384a24"/><ellipse cx="-2" cy="-2" rx="1.6" ry="3" fill="#d6d99b"/></g>`).join('') : '';
         drawing = `<g class="produce">${fruit}</g><path d="M8 36q24 6 48 0l-5 13H13Z" fill="#d3a16d" stroke="#795637" stroke-width="2"/><path d="M14 41q18 4 36 0m-32 4q14 3 28 0" fill="none" stroke="#976d44"/>`;
       } else if (station === 1) {
-        drawing = `<path d="M26 8h12v10l7 8v21q0 4-4 4H23q-4 0-4-4V26l7-8Z" fill="#f3faf2" stroke="#526854" stroke-width="2"/>
-          ${filled ? '<path class="produce oil" d="M21 28q5-2 11 0t11 0v18q0 3-3 3H24q-3 0-3-3Z" fill="#cda524"/>' : ''}
-          <path d="M24 28v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><rect x="25" y="4" width="14" height="6" rx="2" fill="#587045"/>`;
+        const emptyImage = FractionJourney.asset('book/island/oil-pitcher-empty.webp');
+        const fullImage = FractionJourney.asset('book/island/oil-bottle-full.webp');
+        const liquid = 'oil-pitcher-body-' + index;
+        drawing = '<image class="' + (filled ? 'oil-frame' : 'oil-pitcher-empty') + '" href="' + emptyImage +
+          '" x="7" y="5" width="50" height="46" preserveAspectRatio="xMidYMax meet"/>' +
+          (filled ? '<defs><clipPath id="' + liquid + '"><path d="M28 11h9l-1 11c0 4 3 6 6 10 3 4 4 8 2 12-2 5-8 5-12 5s-11 0-13-5c-2-4-1-8 2-12 3-4 6-7 6-10z"/></clipPath></defs>' +
+          '<path class="oil-pitcher-flow" d="M32 1q-1 4 0 8" fill="none" stroke="#dba821" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<g clip-path="url(#' + liquid + ')"><path class="oil-pitcher-liquid" d="M16 18q8-2 16 0t16 0v35H16z" fill="#dfb636"/></g>' +
+          '<image class="oil-bottle-result" href="' + fullImage + '" x="7" y="5" width="50" height="46" preserveAspectRatio="xMidYMax meet"/>' : '');
       } else {
         drawing = `<path d="M4 46h56" stroke="#98734d" stroke-width="4" stroke-linecap="round"/>
           ${filled ? '<g class="produce soap" stroke="#a4875b" stroke-width="1.5" stroke-linejoin="round"><path d="m8 25 11-8h36l-9 8Z" fill="#ffefc8"/><path d="M8 25h38v19H8Z" fill="#eedbad"/><path d="m46 25 9-8v20l-9 7Z" fill="#d9c08f"/><path d="M22 37q2-9 11-8-1 8-11 8Z" fill="#83965c" stroke="#677749"/></g>' : '<rect x="9" y="23" width="46" height="20" rx="3" fill="none" stroke="#b5a790" stroke-dasharray="3 3"/>'}`;
@@ -2556,7 +2572,7 @@
       const unit = ['صف الزيتون','زجاجة الزيت','موضع الصابونة'][station];
       return `<button type="button" class="harvest-slot" data-piece-index="${index}" onclick="toggleMapPiece(${index})"
         aria-label="${unit} ${number}" aria-pressed="${filled}" ${state.mapSolved.has(station) ? 'disabled' : ''}>
-        ${harvestDrawing(station, filled)}<span aria-hidden="true">${number}</span>
+        ${harvestDrawing(station, filled, index)}<span aria-hidden="true">${number}</span>
       </button>`;
     }
 

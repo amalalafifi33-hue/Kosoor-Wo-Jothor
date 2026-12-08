@@ -142,8 +142,15 @@ window.RootsGift = (() => {
     return '<figure class="rg-jaffa-orchard" data-rg-scene><div class="rg-jaffa-orchard-stage"><img class="rg-jaffa-orchard-photo" src="'+esc(asset('book/roots/jaffa-orchard.webp'))+'" alt="شجرة برتقال في بيّارة يافا وسلّة للقطاف" width="780" height="520">'+object+
       '</div><figcaption role="status">'+(step?'قطفت البرتقالة ووضعتها في السلّة.':'اضغط على البرتقالة أو زرّ القطاف.')+'</figcaption></figure>';
   }
+  function boatStoryScene(step,done){
+    const picture=(name,cls)=>'<img class="'+cls+'" src="'+esc(asset('book/roots/'+name+'.webp'))+'" alt="" aria-hidden="true" decoding="async">';
+    return '<div class="rg-scene rg-scene--illustrated rg-scene--boat rg-step-'+step+(done?' rg-scene-done':'')+'" data-rg-scene>'+
+      picture('scene-boat','rg-scene-backdrop')+picture('fishing-boat-photo','rg-fishing-boat')+
+      (done?picture('fishing-net-photo','rg-fishing-net'):'')+'</div>';
+  }
   function visual(id,step,max){
     if(id==='orange')return orangeStoryScene(step,step>=max);
+    if(id==='boat')return boatStoryScene(step,step>=max);
     const done=step>=max, cls='rg-scene rg-scene--'+id+' rg-step-'+step+(done?' rg-scene-done':'');
     const pictures={
       key:id==='key'?keyHouseScene(step,done):'',
@@ -153,7 +160,6 @@ window.RootsGift = (() => {
       ceramic:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="96" rx="71" ry="18" fill="#dfc398"/><ellipse class="rg-ingredient" cx="130" cy="77" rx="55" ry="36" fill="#ecd6ac" stroke="#80624a" stroke-width="3"/><g class="rg-cubes" fill="none" stroke="#3a7091" stroke-width="4"><ellipse cx="130" cy="77" rx="46" ry="29"/><path d="M104 79Q129 49 156 79Q129 108 104 79M129 59Q151 77 130 96Q110 79 129 59"/></g></svg>',
       wheat:'<svg viewBox="0 0 260 140" aria-hidden="true"><ellipse cx="130" cy="122" rx="73" ry="10" fill="#ac8953"/><path class="rg-ingredient" d="M132 121Q119 85 130 60" fill="none" stroke="#a88340" stroke-width="4"/><g class="rg-cubes" fill="#d6a952"><path d="M130 71Q111 69 110 54Q123 53 130 71Zm0-12Q139 43 153 43Q150 55 130 59Zm-1-6Q116 45 124 33Q136 42 129 53Z"/><ellipse cx="154" cy="116" rx="6" ry="3"/><ellipse cx="168" cy="118" rx="6" ry="3"/></g></svg>',
       keffiyeh:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M72 37h117l-16 80H85Z" fill="#f9f3e1" stroke="#6c6257" stroke-width="2"/><path class="rg-linea" d="M79 56l98 48M78 70l88 44m-66-75 79 39m-54-40 57 28" stroke="#453e37" stroke-width="3"/><path class="rg-lineb" d="m84 102 86-62m-69 73 81-55M79 82l55-43m-31 1L77 61" stroke="#453e37" stroke-width="3"/></svg>',
-      boat:'<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M22 99q17-11 36 0t36 0t36 0t36 0t36 0t36 0v33H22Z" fill="#88b8ba"/><g class="rg-ingredient"><path d="M81 91h98l-24 21H105Z" fill="#98653f" stroke="#553b2c" stroke-width="2"/><path d="M129 91V52l37 26h-37" fill="#faf0d8" stroke="#644c3c" stroke-width="2"/></g><path class="rg-cubes" d="M160 89q36 10 43 28m-24-9 20-4m-14 9 15-3m-10 7 16-3" fill="none" stroke="#665c4d" stroke-width="2"/></svg>',
       tatreez:'<svg viewBox="0 0 260 140" aria-hidden="true"><rect x="77" y="25" width="106" height="92" rx="12" fill="#382625" stroke="#977155" stroke-width="4"/><path d="M104 54h52m-52 18h52m-52 18h52m-44-44v54m18-54v54m18-54v54" stroke="#bfa284" opacity=".45"/><path class="rg-linea" d="M110 50l40 43" stroke="#f26761" stroke-width="5"/><path class="rg-lineb" d="M150 50l-40 43" stroke="#f26761" stroke-width="5"/></svg>'
     };
     const illustrated=id!=='key'&&Object.hasOwn(pictures,id);
