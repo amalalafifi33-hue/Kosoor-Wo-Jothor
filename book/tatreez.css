@@ -1,6 +1,7 @@
 /* The stitching lives at edges and seams, not behind learning text. */
 :root{
   --t-linen:#fbf3e2;
+  --t-corner:url(./../media/08d7bca128f5102e66ee.png);
   --t-paper:#fffaf0;
   --t-ink:#3f231f;
   --t-red:#802839;
@@ -24,7 +25,7 @@ body:not(.high-contrast) .journey-header{
 }
 body:not(.high-contrast) .journey-header::before{
   content:"";position:absolute;inset:4px auto auto 4px;width:clamp(24px,4vw,48px);aspect-ratio:1.3;
-  background:var(--map-embroidery) left top / contain no-repeat;pointer-events:none;
+  background:var(--t-corner) left top / contain no-repeat;pointer-events:none;
 }
 body:not(.high-contrast) .tatreez-brand>img{
   max-width:4.05rem;border-radius:50%;box-shadow:0 0 0 2px #f9ead4,0 0 0 3px #bb8b62,0 3px 7px #3d241d24;
@@ -41,7 +42,7 @@ body:not(.high-contrast) #stageContainer[data-stage="1"] .journey-welcome-title{
 body:not(.high-contrast) #stageContainer[data-stage="1"] .journey-welcome-title::before,
 body:not(.high-contrast) #stageContainer[data-stage="1"] .journey-welcome-title::after{
   content:"";position:absolute;inset:7px auto auto 8px;width:clamp(38px,7vw,80px);height:auto;
-  aspect-ratio:1.3;transform:none;background:var(--map-embroidery) no-repeat left top / contain;pointer-events:none;
+  aspect-ratio:1.3;transform:none;background:var(--t-corner) no-repeat left top / contain;pointer-events:none;
 }
 body:not(.high-contrast) #stageContainer[data-stage="1"] .journey-welcome-title::after{
   inset:auto 8px 7px auto;transform:rotate(180deg);
@@ -71,7 +72,7 @@ body:not(.high-contrast) :is(button.btn-primary,#kas-book button.bk-primary,#kas
 body:not(.high-contrast) :is(.tatreez-secondary,#calmToggle,#calmMapToggle,#journeyExtras summary,#prevStageBtn,#learningAudioTools summary)::before{
   content:"";position:absolute;inset:3px 4px;border-radius:.56rem;pointer-events:none;
   inset:5px auto auto 5px;width:17px;height:14px;border:0;border-radius:3px;
-  background:var(--map-embroidery) left top / contain no-repeat,#fff7e9;
+  background:var(--t-corner) left top / contain no-repeat,#fff7e9;
 }
 body:not(.high-contrast) :is(button.btn-primary,#kas-book button.bk-primary,#kas-book button.bks-check,.tatreez-primary):hover:not(:disabled){
   box-shadow:inset 0 0 0 2px #ffe4bc61,0 2px 0 var(--edge),0 5px 9px #3f261d36;
@@ -83,7 +84,7 @@ body:not(.high-contrast) :is(.tatreez-secondary,#calmToggle,#calmMapToggle,#jour
 }
 body:not(.high-contrast) :is(.tatreez-secondary,#calmToggle,#calmMapToggle,#journeyExtras summary,#prevStageBtn,#learningAudioTools summary)::before{
   inset:5px auto auto 5px;width:17px;height:14px;border:0;border-radius:3px;
-  background:var(--map-embroidery) left top / contain no-repeat,#fff7e9;
+  background:var(--t-corner) left top / contain no-repeat,#fff7e9;
 }
 body:not(.high-contrast) #calmToggle[aria-pressed="true"]{
   color:#fff9ef;background:var(--t-cloth),linear-gradient(155deg,#345e48,#244638);border-color:#294c3b;
@@ -91,7 +92,7 @@ body:not(.high-contrast) #calmToggle[aria-pressed="true"]{
 }
 body:not(.high-contrast) #calmToggle[aria-pressed="true"]::before{
   inset:5px auto auto 5px;width:17px;height:14px;border:0;border-radius:3px;
-  background:var(--map-embroidery) left top / contain no-repeat,#fff7e9;
+  background:var(--t-corner) left top / contain no-repeat,#fff7e9;
 }
 body:not(.high-contrast) :is(button.btn-primary,#kas-book button.bk-primary,#kas-book button.bks-check,.tatreez-secondary,#calmToggle,#calmMapToggle,#journeyExtras summary,#prevStageBtn,#learningAudioTools summary):focus-visible{
   outline:3px solid #1a6574!important;outline-offset:3px;
@@ -117,7 +118,7 @@ body:not(.high-contrast) :is(.bk-leaf,.bk-finale,.welcome-options,#journeyNav bu
 }
 body:not(.high-contrast) :is(.bk-leaf,.bk-finale,.welcome-options,#journeyNav button,[id$="Modal"] > div:first-child)::before{
   content:"";position:absolute;inset:5px auto auto 6px;width:clamp(21px,3.3vw,42px);
-  aspect-ratio:1.3;background:var(--map-embroidery) top left / contain no-repeat;pointer-events:none;
+  aspect-ratio:1.3;background:var(--t-corner) top left / contain no-repeat;pointer-events:none;
 }
 body:not(.high-contrast) #journeyNav button{padding-left:25px}
 body:not(.high-contrast) #journeyNav button::before{width:16px;background-color:#fff7e9;border-radius:2px}
@@ -180,7 +181,7 @@ body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure
   left: .5rem;
   width: clamp(2rem, 7vw, 5rem);
   aspect-ratio: 102 / 79;
-  background: var(--map-embroidery) no-repeat top left / contain;
+  background: var(--t-corner) no-repeat top left / contain;
   pointer-events: none;
 }
 body:not(.high-contrast) #stageContainer[data-stage="8"] .listening-story figure::after {
@@ -215,3 +216,28 @@ body:not(.high-contrast) #stageContainer[data-stage="8"] #calmQuestion {
   #stageContainer[data-stage="8"] .listening-story figure::before,
   #stageContainer[data-stage="8"] .listening-story figure::after { display: none; }
 }
+
+/* External stylesheet resolves its own image path; the transparent stitch has no white box. */
+body:not(.high-contrast) :is(button.btn-primary,#kas-book button.bk-primary,#kas-book button.bks-check,.tatreez-primary,.tatreez-secondary,#calmToggle,#calmMapToggle,#journeyExtras summary,#prevStageBtn,#learningAudioTools summary,#journeyNav button)::before {
+  background: #c5a67d;
+  -webkit-mask: var(--t-corner) top left / contain no-repeat;
+  mask: var(--t-corner) top left / contain no-repeat;
+}
+body:not(.high-contrast) :is(button.btn-primary,#kas-book button.bk-primary,#kas-book button.bks-check,.tatreez-primary,#calmToggle[aria-pressed="true"])::before {
+  background: #fae5c3;
+}
+.final-review {
+  display: grid; gap: .9rem; padding: clamp(.8rem,3vw,1.4rem);
+  border: 1px solid #cdb396; border-inline-start: 3px solid #802839;
+  border-radius: 1rem; background: #fffaf0; color: #273d32; line-height: 1.8;
+}
+#finalReviewHeading { font-size: clamp(1.15rem,4vw,1.55rem); font-weight: 800; }
+:is(#finalReviewHeading,#finalQuestionPrompt,#rg-finale-title) { scroll-margin-block-start: 7.5rem; }
+.final-review :is(summary,button) { min-height: 44px; }
+.final-review > button { justify-self: start; margin-block: .25rem; }
+.final-answers > summary { padding: .45rem 0; font-weight: 750; cursor: pointer; }
+.final-answers ol { margin: .4rem 0; padding: 0; list-style: none; }
+.final-answers li { padding: .55rem .2rem; border-block-start: 1px solid #dfcfb7; }
+.final-training { display: grid; gap: .5rem; }
+.bk-enrichment { margin-block: .5rem; padding: .4rem .6rem; border-inline-start: 3px solid #ab8465; font-size: .9rem; }
+body.calm-journey .celebration-sprinkles { display:none; }

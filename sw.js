@@ -2,15 +2,75 @@ importScripts('./learning/precache.js');
 const root = new URL('./', self.location.href);
 const prefix = 'kosoor-wo-jothor:' + root.pathname + ':';
 const cacheName = prefix + JOURNEY_CACHE.release;
+const settingsName = prefix + 'offline-preferences';
+const consentKey = new URL('.journey-offline/consent',root).href;
+const readyPrefix = new URL('.journey-offline/ready/',root).href;
+const readyKey = readyPrefix + JOURNEY_CACHE.release;
 const assets = ['learning/precache.js', ...Object.keys(JOURNEY_CACHE.files)];
 // Keep cache indexes small for browsers with a per-cache storage limit.
 const filesPerCache = 55;
 const folders = new Map(assets.map((path,i) => [new URL(path,root).href,
   cacheName + ':part' + Math.floor(i/filesPerCache)]));
 const currentCaches = new Set(folders.values());
+const partName = /^([a-f0-9]{16}):part\d+$/;
+let readiness;
+let fillPending;
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
+async function getFlag(key) {
+  if (!(await caches.has(settingsName))) return null;
+  return (await (await caches.open(settingsName)).match(key))?.text() || null;
+}
+
+async function setFlag(key,value) {
+  await (await caches.open(settingsName)).put(key,new Response(value));
+}
+
+async function packageHas(keys,expected) {
+  const found = new Set((await Promise.all([...keys].map(async name => {
+    if (!(await caches.has(name))) return [];
+    return (await (await caches.open(name)).keys()).map(request=>request.url);
+  }))).flat());
+  return [...expected].every(url => found.has(url));
+}
+
+function isPackageReady() {
+  if (!readiness) readiness = (async () => {
+    if (await getFlag(readyKey) !== JOURNEY_CACHE.release) return false;
+    return packageHas(currentCaches,folders.keys());
+  })().catch(()=>false);
+  return readiness;
+}
+
+// Older installed copies predate the preference marker. A verified complete
+// package is evidence to keep that device's offline capability on upgrade.
+async function hasLegacyPackage() {
+  const groups = new Map();
+  for (const key of await caches.keys()) {
+    if (!key.startsWith(prefix) || currentCaches.has(key)) continue;
+    const match = key.slice(prefix.length).match(partName);
+    if (!match) continue;
+    if (!groups.has(match[1])) groups.set(match[1],[]);
+    groups.get(match[1]).push(key);
+  }
+  const manifestURL = new URL('learning/precache.js',root).href;
+  for (const [release,keys] of groups) {
+    try {
+      const response = await (await caches.open(prefix+release+':part0')).match(manifestURL);
+      if (!response) continue;
+      const code = await response.text();
+      const old = JSON.parse(code.slice(code.indexOf('{'),code.lastIndexOf('}')+1));
+      if (old.release !== release || !old.files || !Object.prototype.hasOwnProperty.call(old.files,'index.html')) continue;
+      const expected = [manifestURL,...Object.keys(old.files).map(path=>new URL(path,root).href)];
+      if (await packageHas(keys,expected)) return true;
+    } catch { /* Ignore a partial or unreadable old package. */ }
+  }
+  return false;
+}
+
+function fillRelease() {
+  if (fillPending) return fillPending;
+  fillPending = (async () => {
+    if (await isPackageReady()) return;
     try {
       const stores = new Map(await Promise.all([...currentCaches].map(async name =>
         [name,await caches.open(name)])));
@@ -36,24 +96,61 @@ self.addEventListener('install', event => {
         }
       }));
       if (failure) throw failure;
+      await setFlag(readyKey,JOURNEY_CACHE.release);
+      readiness = Promise.resolve(true);
     } catch (error) {
       // Leave the last installed release untouched if any entry fails.
       await Promise.all([...currentCaches].map(name => caches.delete(name)));
+      readiness = Promise.resolve(false);
       throw error;
+    }
+  })().finally(()=>{fillPending=null;});
+  return fillPending;
+}
+
+async function clearPriorPackages() {
+  for (const key of await caches.keys()) {
+    if (key.startsWith(prefix) && partName.test(key.slice(prefix.length)) && !currentCaches.has(key)) await caches.delete(key);
+  }
+  const settings = await caches.open(settingsName);
+  for (const request of await settings.keys()) {
+    if (request.url.startsWith(readyPrefix) && request.url !== readyKey) await settings.delete(request);
+  }
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    // A first visit installs just this worker, not the optional media bundle.
+    if (await getFlag(consentKey) === 'yes' || await hasLegacyPackage()) {
+      await setFlag(consentKey,'yes');
+      await fillRelease();
     }
   })());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) {
-      if (key.startsWith(prefix) && !currentCaches.has(key)) await caches.delete(key);
-    }
+    if (await isPackageReady()) await clearPriorPackages();
     await self.clients.claim();
   })());
 });
 
-const cached = url => caches.match(url,{cacheName:folders.get(String(url))});
+self.addEventListener('message', event => {
+  const reply = event.ports[0];
+  const type = event.data?.type;
+  if (!reply || !['journey-offline-status','journey-offline-prepare'].includes(type)) return;
+  event.waitUntil((async () => {
+    try {
+      if (type === 'journey-offline-prepare') {
+        await setFlag(consentKey,'yes');
+        await fillRelease();
+      }
+      reply.postMessage({ok:true,ready:await isPackageReady()});
+    } catch { reply.postMessage({ok:false,ready:false}); }
+  })());
+});
+
+const cached = async url => await isPackageReady() ? caches.match(url,{cacheName:folders.get(String(url))}) : undefined;
 
 async function withRange(request, response) {
   const range = request.headers.get('range');

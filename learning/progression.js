@@ -22,7 +22,7 @@ globalThis.JourneyProgress = (() => {
       {id:8, task:'أجب عن المسألتين إجابة صحيحة.', star:'listen'}
     ]},
     {id:9, title:'التحدّي النهائي', icon:'🏆', seals:[
-      {id:9, task:'أجب عن كل الأسئلة وأرسل التحدّي لفتح الشهادة.', star:'challenge'}
+      {id:9, task:'حقق ٥ من ٦ على الأقل لكسب ختم التحدّي وفتح الشهادة والهدية.', star:'challenge'}
     ]}
   ];
   const seals = stations.flatMap(({id, title, icon, seals}) => seals.map(seal => ({

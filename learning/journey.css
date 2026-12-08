@@ -26,6 +26,14 @@
 .fj-strip .fj-stitched { background:repeating-linear-gradient(45deg,#f3d9be 0 4px,#fff0d4 4px 8px); font-weight:800; }
 .fj-compose { margin-block:.8rem; }
 .fj-piece-row button[aria-pressed=true] { background:#deebd8; }
+.fj-build { margin-block:.7rem; }
+.fj-build-row { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:.55rem; }
+.fj-build-row button { min-inline-size:44px; padding-inline:.6rem; }
+.fj-build-row button[aria-pressed=true] {
+  background:repeating-linear-gradient(45deg,#f5e1cd 0 4px,#fff0d4 4px 8px);
+  border:2px solid #803952;
+}
+.high-contrast .fj-build-row button[aria-pressed=true] { background:#000; color:#fff; border-color:#000; }
 .fj-feedback:not(:empty) { background:#f3f0db; padding:.65rem; border-inline-start:.25rem solid #627448; margin-block:.7rem; }
 .fj-passport { margin-top:1rem; }
 .fj-passport li { display:flex; flex-wrap:wrap; gap:.25rem .75rem; border-bottom:1px solid #c8b8a0; padding-block:.35rem; }

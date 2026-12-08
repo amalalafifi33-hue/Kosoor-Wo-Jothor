@@ -35,8 +35,10 @@ window.JourneyOffline = (() => {
       }
       const replacement = doc.createElement(js?'script':'style');
       const code = await (await read(path)).text();
-      replacement.textContent = js ? code : code.replace(/url\(\.\/([^)]*)\)/g, (match, name) =>
-        'url(' + (files[path.split('/').slice(0,-1).join('/') + '/' + name] || './'+name) + ')');
+      replacement.textContent = js ? code : code.replace(/url\(\s*(['"]?)(\.{1,2}\/[^)'"]+)\1\s*\)/g, (match, quote, name) => {
+        const absolute = new URL(name, 'https://export.invalid/' + path).pathname.slice(1);
+        return files[absolute] ? 'url(' + files[absolute] + ')' : match;
+      });
       node.replaceWith(replacement);
     }));
     for (const node of doc.querySelectorAll('script:not([src])')) {
@@ -52,21 +54,95 @@ window.JourneyOffline = (() => {
     return doc.documentElement.outerHTML;
   }
 
-  async function prepare() {
-    const status = document.getElementById('offlineStatus');
-    if (!status || !('serviceWorker' in navigator) || window.BOOK_FILES) return;
+  const offlineButton = () => document.getElementById('offlinePrepare');
+  const offlineStatus = () => document.getElementById('offlineStatus');
+  const canPrepare = () => window.isSecureContext && 'serviceWorker' in navigator && !window.BOOK_FILES;
+  const arabicDigits = text => String(text).replace(/[0-9]/g,digit=>'٠١٢٣٤٥٦٧٨٩'[digit]);
+  let registrationPromise = null;
+  let requesting = false;
+
+  function setOfflineText(text) {
+    const status = offlineStatus();
+    if (!status) return;
     status.hidden = false;
-    status.textContent = 'جارٍ تجهيز الرحلة للعمل دون اتصال…';
+    status.textContent = text;
+  }
+
+  function waitForRegistration() {
+    if (registrationPromise) return registrationPromise;
+    const serviceWorker = navigator.serviceWorker;
+    // Registering makes installation available, but does not download the offline pack.
+    registrationPromise = new Promise((resolve,reject) => {
+      const timer = setTimeout(()=>reject(Error('Worker not ready')),20000);
+      serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>serviceWorker.ready)
+        .then(resolve,reject).finally(()=>clearTimeout(timer));
+    }).catch(error=>{registrationPromise=null;throw error;});
+    return registrationPromise;
+  }
+
+  async function requestWorker(type, maxWait) {
+    const registration = await waitForRegistration();
+    if (!registration.active) throw Error('No active worker');
+    return new Promise((resolve,reject) => {
+      const channel = new MessageChannel();
+      const close = () => {clearTimeout(timer);channel.port1.close();};
+      const timer = setTimeout(()=>{close();reject(Error('No reply from worker'));},maxWait);
+      channel.port1.onmessage = ({data}) => {
+        close();
+        if (data?.ok) resolve(data); else reject(Error('Offline pack not ready'));
+      };
+      try { registration.active.postMessage({type},[channel.port2]); }
+      catch (error) {close();reject(error);}
+    });
+  }
+
+  function showReady() {
+    const button = offlineButton();
+    if (button) button.hidden = true;
+    setOfflineText('الرحلة جاهزة للعمل دون اتصال على هذا الجهاز.');
+  }
+
+  async function prepare() {
+    if (!canPrepare() || requesting) return false;
+    requesting = true;
+    const button = offlineButton();
+    if (button) button.disabled = true;
+    setOfflineText('جارٍ تجهيز الرحلة للعمل دون اتصال… أبقِ الصفحة مفتوحة حتى تظهر رسالة الجاهزية.');
     try {
-      const registration = await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-      const worker = registration.installing;
-      if (worker) worker.addEventListener('statechange', () => {
-        if(worker.state === 'redundant' && !registration.active) status.textContent = 'تعذّر تجهيز النسخة دون اتصال. أعد تحميل الصفحة عند توفر الشبكة.';
-      });
-      await navigator.serviceWorker.ready;
-      status.textContent = 'الرحلة جاهزة للعمل دون اتصال على هذا الجهاز.';
+      const {ready} = await requestWorker('journey-offline-prepare',300000);
+      if (!ready) throw Error('Offline pack not ready');
+      showReady();
+      return true;
     } catch {
-      status.textContent = 'تعذّر تجهيز النسخة دون اتصال. يمكنك تنزيل ملف الرحلة من أدوات الرحلة.';
+      setOfflineText('لم يكتمل تجهيز الرحلة للعمل دون اتصال. جرّب مرة أخرى عند توفر اتصال جيد.');
+      return false;
+    } finally {
+      requesting = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function offerOffline() {
+    if (!canPrepare()) return;
+    const button = offlineButton();
+    if (button) {
+      const bytes = Object.values(window.JOURNEY_CACHE?.files || {}).reduce((sum,size)=>sum+size,0);
+      if (bytes > 0) button.textContent += ' (نحو ' + arabicDigits(Math.round(bytes/1000000)) + ' م.ب.)';
+      button.addEventListener('click', prepare);
+    }
+    try {
+      const {ready} = await requestWorker('journey-offline-status',10000);
+      if (requesting) return;
+      if (ready) showReady();
+      else if (button) {
+        button.hidden = false;
+        setOfflineText('التنزيل اختياري. جهّز الموارد أولًا لتستخدم الرحلة دون إنترنت.');
+      }
+    } catch {
+      if (button && !requesting) {
+        button.hidden = false;
+        setOfflineText('يمكنك تجهيز الرحلة عند توفر اتصال جيد بالإنترنت.');
+      }
     }
   }
 
@@ -125,7 +201,7 @@ window.JourneyOffline = (() => {
       });
       updateInstall();
     }
-    prepare();
+    offerOffline();
   }, {once:true});
-  return {exportPage};
+  return {exportPage,prepare};
 })();

@@ -1,6 +1,6 @@
 /* Integration with the original journey, audio recordings and embroidered passport. */
 window.FractionJourney = (() => {
-  const { concepts, sets, errors, diagnostic } = FractionContent;
+  const { concepts, sets, errors, diagnostic, variation, variantCount } = FractionContent;
   const ids = Object.keys(concepts);
   const diagnosticIds = Object.keys(diagnostic);
   const paths = ['البذرة', 'الغصن', 'الزيتونة'];
@@ -10,7 +10,7 @@ window.FractionJourney = (() => {
   const setFields = ['completedTasks', 'stars', 'visitedHotspots', 'mapSolved', 'openedCards', 'matchedIds', 'orderDone'];
   const fields = ['activeHotspot', 'mapFeedback', 'matchFeedback', 'readTab', 'readAnswers', 'labNum', 'labDen',
     'labTab', 'labAnswers', 'orderChallenge', 'orderPlaced', 'orderFeedback', 'listenTab', 'listenTranscriptOpen',
-    'listeningFrame', 'listenAnswers', 'quizIndex', 'quizAnswers', 'quizSubmitted', 'encouragementEnabled', 'certificateName'];
+    'listeningFrame', 'listenAnswers', 'quizIndex', 'quizAnswers', 'quizSubmitted', 'finalAssessment', 'encouragementEnabled', 'certificateName'];
   const initial = () => ({
     concepts: Object.fromEntries(ids.map(id => [id, FractionEngine.empty()])),
     stage:1, visited:[1], diagnosticIndex:0, diagnosticStarted:false, growth:0, activity:null, gift:null, book:null
@@ -80,7 +80,7 @@ window.FractionJourney = (() => {
     activeName = name;
     profile = read('profile:' + name) || initial();
     const original = profile.original || defaults;
-    for (const field of fields) state[field] = structuredClone(original[field]);
+    for (const field of fields) state[field] = structuredClone(Object.hasOwn(original, field) ? original[field] : defaults[field]);
     for (const field of setFields) state[field] = new Set(original[field]);
     state.mapPieces = original.mapPieces.map(piece => new Set(piece));
     state.selectedLeft = state.selectedRight = null;
@@ -206,9 +206,10 @@ window.FractionJourney = (() => {
     if (transcript) return playRecording('audio/narrator/' + key + '.mp3', transcript, 'fj-narration-' + key);
   }
 
-  function choices(question, action) {
+  function choices(question, action, order = question.options.map((_,index) => index)) {
     return '<div class="fj-choices' + (question.options.some(o=>o && typeof o === 'object' && o.shape) ? ' fj-visual-choices' : '') + '">' +
-      question.options.map((option, i) => {
+      order.map(i => {
+        const option = question.options[i];
         const isDrawing = typeof option !== 'string';
         const label = isDrawing ? modelLabel(option).replace('بدءًا من الأعلى، بالترتيب',
           option.shape ? 'بدءًا من الأعلى وباتجاه عقارب الساعة' : 'من اليسار إلى اليمين') : '';
@@ -236,7 +237,7 @@ window.FractionJourney = (() => {
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
       '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step], item.options.some(option => typeof option !== 'string')
         ? 'استمع إلى السؤال بصوت الراوية' : undefined) +
-      drawing(item.visual) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
+      drawing(item.visual, false) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
     if (intro) focusTitle();
     else document.getElementById('fj-question')?.focus();
   }
@@ -276,14 +277,64 @@ window.FractionJourney = (() => {
       ids.find(id => FractionEngine.status(profile.concepts[id]) < 2) || 'compare';
   }
 
+  function hasOriginalNarration(id, row) {
+    // These two printed prompts were corrected; their older clips are preserved but not served here.
+    const key = id + '-' + row.level + '-' + row.index;
+    return !row.generated && !['unit-2-1','representation-2-0'].includes(key) &&
+      Object.hasOwn(window.FractionNarration || {}, key) &&
+      JSON.stringify(sets[id][row.level]?.[row.index]) === JSON.stringify(row.question);
+  }
+
+  function shuffledOrder(question, previousPosition) {
+    if (!question.options) return null;
+    const order = question.options.map((_,i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const nextPosition = order.indexOf(question.answer);
+    if (order.length > 1 && nextPosition === previousPosition) {
+      const j = (nextPosition + 1 + Math.floor(Math.random() * (order.length - 1))) % order.length;
+      [order[nextPosition], order[j]] = [order[j], order[nextPosition]];
+    }
+    return order;
+  }
+
+  function choicePosition(row) {
+    if (!row?.question?.options) return -1;
+    return row.order ? row.order.indexOf(row.question.answer) : row.question.answer;
+  }
+
   function selectItem(id, desired, previous, strict) {
     const order = [desired, ...[0,1,2].filter(level => level !== desired)];
-    const rows = order.flatMap(level => sets[id][level].map((question, index) => ({ level, index, question, key:'practice:' + id + ':' + level + ':' + index })));
     const evidence = profile.concepts[id].items;
-    const eligible = strict ? rows.filter(row => row.level === desired) : rows;
+    const prior = profile.activity?.row;
+    const recentQuestions = new Set();
+    const rows = (strict ? [desired] : order).flatMap(level => {
+      const fixed = sets[id][level].map((question, index) => ({
+        level, index, question, key:'practice:' + id + ':' + level + ':' + index
+      }));
+      const generated = Array.from({length:variantCount}, (_,i) => ({
+        level, index:i, question:variation(id,level,i), generated:true,
+        key:'practice:' + id + ':' + level + ':variation:' + i
+      }));
+      if (level === 1 && id === 'representation') fixed.splice(1,0,generated.shift());
+      return [...fixed,...generated].filter(row => {
+        // Count precisely identical prompts only once, even when a generator reaches the same numbers twice.
+        const signature = JSON.stringify(row.question);
+        if (recentQuestions.has(signature)) return false;
+        recentQuestions.add(signature);
+        return true;
+      });
+    });
+    const eligible = rows.filter(row => row.key !== previous && JSON.stringify(row.question) !== JSON.stringify(prior?.question));
     const position = row => evidence.findIndex(item => item.id === row.key);
-    return eligible.find(row => position(row) < 0) ||
-      eligible.filter(row => row.key !== previous).sort((a,b) => position(a) - position(b))[0] || eligible[0];
+    const row = eligible.find(row => position(row) < 0) ||
+      eligible.sort((a,b) => position(a) - position(b))[0] || rows[0];
+    // Recorded questions name the options in order. Preserve that order for those clips only.
+    // New numerical variants have no stale audio and can freely rotate their options.
+    row.order = hasOriginalNarration(id,row) ? null : shuffledOrder(row.question,choicePosition(prior));
+    return row;
   }
 
   function open(id = recommendation(), level = null, previous = '') {
@@ -292,12 +343,14 @@ window.FractionJourney = (() => {
     }
     if (!ids.includes(id)) id = recommendation();
     const model = profile.concepts[id];
-    const desired = level ?? FractionEngine.status(model);
+    const desired = level ?? FractionEngine.recommendedLevel(model);
     const saved = profile.activity;
     const row = level === null && !previous && saved?.id === id
       ? saved.row : selectItem(id, desired, previous, level !== null && !previous);
+    if (!row.generated && sets[id][row.level]?.[row.index]) row.question = sets[id][row.level][row.index];
     const resume = saved?.row?.key === row.key && level === null && !previous;
     selected = resume ? saved : { id, row, attempts:0, hints:0, error:'', correct:false, phase:'question', supportTries:0 };
+    if (['foundation','verification'].includes(selected.phase)) supportItem(selected, selected.phase);
     profile.activity = selected;
     activityOpen = true;
     save();
@@ -308,7 +361,33 @@ window.FractionJourney = (() => {
 
   function next() {
     const {id,row} = selected;
-    open(id, FractionEngine.status(profile.concepts[id]), row.key);
+    const model = profile.concepts[id];
+    const destination = recommendation();
+    if (FractionEngine.status(model) === 2 && destination !== id && profile.concepts[destination].mastered === false) {
+      open(destination, FractionEngine.recommendedLevel(profile.concepts[destination]), row.key);
+      return;
+    }
+    open(id, FractionEngine.recommendedLevel(model), row.key);
+  }
+
+  function retrain(id) {
+    open(id, 0, profile.activity?.row?.key || 'review');
+  }
+
+  function supportItem(lesson, phase) {
+    if (!lesson.supportItems) lesson.supportItems = {};
+    if (lesson.supportItems[phase]) return lesson.supportItems[phase];
+    const hash = [...lesson.row.key].reduce((n,ch) => (n * 31 + ch.charCodeAt(0)) >>> 0,0);
+    const seed = (hash + (phase === 'verification' ? 11 : 0)) % variantCount;
+    const used = phase === 'verification' ? lesson.supportItems.foundation?.question : null;
+    let question;
+    for (let i = 0; i < variantCount; i++) {
+      question = variation(lesson.id, 0, seed + i, phase);
+      if (question.text.replace('لننظر إلى مثال آخر. ','') !== lesson.row.question.text &&
+          question.text !== used?.text.replace('لننظر إلى مثال آخر. ','')) break;
+    }
+    return lesson.supportItems[phase] = { question, order:shuffledOrder(question,
+      choicePosition(phase === 'verification' ? lesson.supportItems.foundation || lesson.row : lesson.row)) };
   }
 
   function comparisonDenominators(lesson) {
@@ -368,7 +447,7 @@ window.FractionJourney = (() => {
   function drawPractice() {
     const host = document.getElementById('fractionActivity');
     const {id,row,attempts,hints,error,correct,phase,supportTries} = selected;
-    const item = sets[id][row.level]?.[row.index] || row.question;
+    const item = row.question;
     const concept = concepts[id];
     const help = Math.max(attempts, hints);
     host.hidden = false;
@@ -376,12 +455,11 @@ window.FractionJourney = (() => {
     if (phase === 'compareModel' || phase === 'compareCheck') return drawComparisonSupport(host, selected);
     const foundation = phase === 'foundation';
     const verification = phase === 'verification';
-    const shown = foundation ? sets[id][0][0] : verification ? sets[id][0][1] : item;
+    const choiceSet = foundation || verification ? supportItem(selected, phase) : row;
+    const shown = choiceSet.question;
     const level = foundation || verification ? 0 : row.level;
-    const questionIndex = foundation ? 0 : verification ? 1 : row.index;
-    // Older profiles may still hold a question that was changed in a later release.
-    const questionAudio = JSON.stringify(sets[id][level][questionIndex]) === JSON.stringify(shown)
-      ? narrationButton(id + '-' + level + '-' + questionIndex) : '';
+    const questionAudio = !foundation && !verification && hasOriginalNarration(id,row)
+      ? narrationButton(id + '-' + level + '-' + row.index) : '';
     const [n,d] = concept.model;
     const nowMastered = FractionEngine.status(profile.concepts[id]) === 2;
     const related = voiceFor(id);
@@ -393,6 +471,8 @@ window.FractionJourney = (() => {
       '<p class="fj-caption">مسار ' + paths[row.level] + '</p>' +
       '<div class="fj-actions"><button onclick="FractionJourney.open(\'' + id + '\',0)">شرح أبسط</button>' +
       '<button onclick="FractionJourney.open(\'' + id + '\',2)">جرّب تحديًا إثرائيًا</button>' +
+      (id === 'representation' && !shown.build && !foundation && !verification
+        ? '<button onclick="FractionJourney.buildPractice()">ابنِ كسرًا</button>' : '') +
       '<button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button></div>' +
       '<details ' + (row.level === 0 || help >= 3 || foundation ? 'open' : '') + '><summary>مثال محلول وتمثيل بالأجزاء</summary>' +
       '<p>' + math(concept.example) + '</p>' + narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية') + drawing({parts:[n,d],shape:concept.shape}) +
@@ -400,16 +480,72 @@ window.FractionJourney = (() => {
       Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
       '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div></details>' +
       ((concept.voice !== undefined || concept.recording) ? '<p id="fj-audio-caption" class="fj-caption" ' + (access.transcript ? '' : 'hidden') + '>' + math(transcript(id, related)) + '</p>' : '') +
-      '<div role="status" class="fj-feedback">' + (correct ? (nowMastered ? 'أتقنت هذا المفهوم. يمكنك تجربة تحدٍ إثرائي.' : 'أحسنت! يمكنك تجربة سؤال مختلف.') :
+      '<div role="status" class="fj-feedback">' + (correct ? (nowMastered ? 'أتقنت هذا المفهوم. يمكنك متابعة الخطوة التالية أو تجربة تحدٍ إثرائي.' : 'أحسنت! يمكنك تجربة سؤال مختلف.') :
         foundation ? (supportTries ? 'جرّب بالاستعانة بالمثال المحلول.' : 'لنعد إلى مثال قصير مع كسرون، ثم نجرّب سؤالًا مشابهًا.') :
         verification ? (supportTries ? 'انظر إلى الرسم قبل المحاولة مجددًا.' : 'الآن جرّب سؤالًا مشابهًا.') :
         help ? (attempts ? 'جرّب مرة أخرى. ' : '') + (errors[error] || errors[concept.error]) : '') + '</div>' +
-      (help >= 2 && !correct ? drawing(item.visual || {parts:[n,d],shape:concept.shape}) : '') +
+      (help >= 2 && !foundation && !verification && !item.visual && !item.build && !correct
+        ? drawing({parts:[n,d],shape:concept.shape},false) : '') +
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(shown.text) +
-      '</h3>' + drawing(shown.visual) + (correct ? '<p>إجابتك: ' +
-        (typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
-        '</p><button onclick="FractionJourney.next()">تدريب آخر</button><button onclick="FractionJourney.open()">اقتراح كسرون</button>' :
-        questionAudio + choices(shown,'FractionJourney.answer') + (!foundation && !verification ? '<button onclick="FractionJourney.hint()">ساعدني يا كسرون</button>' : '')) + '</div></section>';
+      '</h3>' + drawing(shown.visual, level === 0) + (correct ? '<div>إجابتك: ' +
+        (shown.build ? drawing({parts:[shown.build.numerator,shown.build.denominator]}) :
+         typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
+        '</div><div class="fj-actions"><button onclick="FractionJourney.next()">' + (nowMastered && recommendation() !== id &&
+        !profile.concepts[recommendation()].mastered ? 'انتقل إلى مفهوم جديد' : 'تدريب آخر') +
+        '</button><button onclick="FractionJourney.open()">اقتراح كسرون</button></div>' :
+        questionAudio + (shown.build ? buildControl(shown, selected) :
+        choices(shown,'FractionJourney.answer',choiceSet.order || undefined)) + (!foundation && !verification ?
+        '<button onclick="FractionJourney.hint()">ساعدني يا كسرون</button>' : '')) + '</div></section>';
+    improveSemantics(host);
+  }
+
+  function buildPractice() {
+    if (selected?.id !== 'representation') return;
+    const prior = selected.row;
+    const evidence = profile.concepts.representation.items;
+    const level = Math.max(1,prior.level);
+    const rows = Array.from({length:variantCount}, (_,index) => ({
+      level,index,question:variation('representation',level,index),generated:true,order:null,
+      key:'practice:representation:' + level + ':variation:' + index
+    })).filter(row => row.key !== prior.key && JSON.stringify(row.question) !== JSON.stringify(prior.question));
+    const row = rows.find(row => !evidence.some(item => item.id === row.key)) ||
+      rows.sort((a,b) => evidence.findIndex(item => item.id === a.key) - evidence.findIndex(item => item.id === b.key))[0];
+    selected = { id:'representation', row, attempts:0, hints:0, error:'', correct:false, phase:'question', supportTries:0 };
+    profile.activity = selected;
+    save();
+    stopAllLearningAudio();
+    drawPractice();
+    document.getElementById('fj-question')?.focus();
+  }
+
+  function buildControl(question, lesson) {
+    const total = question.build.denominator;
+    const filled = lesson.buildParts || [];
+    return '<div class="fj-build"><p>اضغط أيَّ جزء لتلوينه، واضغطه مرة أخرى لمسح لونه.</p>' +
+      '<div class="fj-build-row">' +
+      Array.from({length:total}, (_,i) => '<button type="button" aria-pressed="' + filled.includes(i) + '" aria-label="تلوين الجزء ' +
+        ar(i+1) + '" onclick="FractionJourney.paintPart(' + i + ',this)">' + ar(i+1) + '</button>').join('') +
+      '</div><p id="fj-build-count" class="fj-caption" role="status">' + buildStatus(filled,total) +
+      '</p><button type="button" onclick="FractionJourney.checkBuild()">تحقّق من الكسر</button></div>';
+  }
+
+  const buildStatus = (filled,total) => 'عدد الأجزاء الملوّنة: ' + ar(filled.length) + ' من ' + ar(total) + '.';
+
+  function paintPart(index, button) {
+    const total = selected?.row?.question?.build?.denominator;
+    if (!total || selected.phase !== 'question' || selected.correct || !Number.isInteger(index) || index < 0 || index >= total) return;
+    const parts = new Set(selected.buildParts || []);
+    if (parts.has(index)) parts.delete(index); else parts.add(index);
+    const filled = selected.buildParts = [...parts];
+    button.setAttribute('aria-pressed', String(parts.has(index)));
+    document.getElementById('fj-build-count').textContent = buildStatus(filled,total);
+    save();
+  }
+
+  function checkBuild() {
+    const item = selected?.row?.question;
+    if (!item?.build || selected.phase !== 'question' || selected.correct) return;
+    answer((selected.buildParts || []).length);
   }
 
   function togglePiece(button) {
@@ -428,9 +564,10 @@ window.FractionJourney = (() => {
     const {id,row,phase} = lesson;
     const support = phase !== 'question';
     const item = phase === 'compareCheck' ? FractionContent.comparisonChecks[comparisonCheck(lesson)] :
-      support ? sets[id][0][phase === 'foundation' ? 0 : 1] : row.question;
-    const correct = item.answer === index;
-    lesson.error = item.mistakes[index] || '';
+      support ? supportItem(lesson,phase).question : row.question;
+    if (!Number.isInteger(index) || index < 0 || index >= (item.build ? item.build.denominator + 1 : item.options.length)) return;
+    const correct = (item.build ? item.build.numerator : item.answer) === index;
+    lesson.error = correct ? '' : item.mistakes?.[index] || (item.build ? 'selected' : '');
     FractionEngine.track(profile.concepts[id], {
       id:support ? row.key + ':' + phase : row.key, correct, error:lesson.error,
       assisted:lesson.hints > 0 || lesson.attempts > 0 || support, level:support ? 'support' : row.level
@@ -444,17 +581,17 @@ window.FractionJourney = (() => {
       lesson.attempts++;
       if (id === 'compare' && lesson.error === 'largerDen' && comparisonDenominators(lesson).length === 2) {
         lesson.phase = 'compareModel';
-      } else if (lesson.attempts >= 4) {
+      } else if (lesson.attempts >= 2) {
         lesson.phase = 'foundation';
       }
     }
+    if (['foundation','verification'].includes(lesson.phase)) supportItem(lesson, lesson.phase);
     save();
     drawPractice();
     document.getElementById('fj-question')?.focus();
     const feedback = document.querySelector('#fractionActivity .fj-feedback')?.textContent;
     if (feedback) announceLearning(feedback);
-    if (!access.manualAudio && !correct && lesson.attempts === 3 && !support) {
-      // Keep the existing automatic remedial explanation on the third attempt.
+    if (!access.manualAudio && !correct && lesson.phase === 'foundation' && !support) {
       readConcept(id);
     } else playQuestionRecording(correct);
   }
@@ -470,6 +607,9 @@ window.FractionJourney = (() => {
 
   function transcript(id, voice = concepts[id].voice) {
     if (voice !== undefined) return BOOK_VOICES[voice].text;
+    if (concepts[id].recording?.startsWith('audio/narrator/example-')) {
+      return window.FractionNarration?.['example-' + id] || concepts[id].example;
+    }
     return generatedNarrationClips.find(clip => clip.source === concepts[id].recording)?.text ||
       (id === 'compare' ? ORDER_CHALLENGES[0].hint : LAB_EXERCISES[0].hint);
   }
@@ -487,7 +627,7 @@ window.FractionJourney = (() => {
   }
 
   function voiceFor(id) {
-    return selected?.id === id && selected.error === 'reversed' ? 1 : concepts[id].voice;
+    return id === 'terms' && selected?.id === id && selected.error === 'reversed' ? 1 : concepts[id].voice;
   }
 
   function readConcept(id) {
@@ -574,7 +714,8 @@ window.FractionJourney = (() => {
   }
 
   return { ar, math, asset, restore, nameChanged, save, start, entered, open, close, drawDiagnostic, answerDiagnostic,
-    answer, hint, next, compareStep, alignComparison, togglePiece, readConcept, narrate, playRecording, stop, rate, replay, originalAnswer, originalHint,
+    answer, hint, next, retrain, compareStep, alignComparison, togglePiece, buildPractice, paintPart, checkBuild,
+    readConcept, narrate, playRecording, stop, rate, replay, originalAnswer, originalHint,
     passport, tree, grandmother, resume, drawing, transcript,
     readCurrent() { if (selected) return readConcept(selected.id); },
     get isCurrentName() { return activeName === state.studentName.trim(); },

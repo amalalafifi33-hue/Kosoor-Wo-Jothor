@@ -566,13 +566,14 @@
         <details id="journeyExtras"><summary>أدوات الرحلة</summary><div class="journey-extras-panel">
         <button onclick="showKasroon()" class="px-3 py-2 rounded-xl bg-[#E6F4EE] border border-[#148080] text-sm font-bold text-[#0F3D3E]" aria-haspopup="dialog">كسرون · مساعدي</button>
         <button onclick="openPassport()" class="px-3 py-2 rounded-xl bg-[#FFF9E5] border border-[#D9C88D] text-xs font-bold text-[#0F3D3E]" aria-haspopup="dialog"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button>
+        <button id="offlinePrepare" type="button" class="px-3 py-2 rounded-xl bg-white border border-[#E6E1D6] text-sm font-bold text-[#0F3D3E]" aria-describedby="offlineStatus" hidden>جهّز الرحلة للعمل دون اتصال</button>
         <p class="fj-caption" id="offlineStatus" role="status" hidden></p>
         <section id="appInstall" hidden aria-label="تثبيت تطبيق كسور وجذور" class="text-sm">
           <button id="appInstallPrompt" aria-controls="appInstallHelp" aria-expanded="false" type="button" class="btn-primary rounded-xl px-4 py-2 font-bold" style="min-height:44px">تثبيت التطبيق</button>
           <div id="appInstallHelp" hidden class="mt-2 rounded-xl border border-[#D9C88D] bg-[#FFF9E5] p-3 leading-relaxed text-[#0F3D3E]">
             <p id="appInstallIos"><strong>آيفون وآيباد:</strong> افتح الرابط في Safari. اضغط «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية». إذا ظهر «فتح كتطبيق ويب» فعّله، ثم اضغط «إضافة».</p>
             <p id="appInstallAndroid"><strong>أندرويد:</strong> افتح الرابط في Chrome. من القائمة ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم أكّد التثبيت.</p>
-            <p class="mt-2">بعد التثبيت، افتح التطبيق من الأيقونة والإنترنت شغّال. انتظر ظهور «الرحلة جاهزة للعمل دون اتصال» في أدوات الرحلة.</p>
+            <p class="mt-2">بعد التثبيت، افتح التطبيق من الأيقونة والإنترنت شغّال. من أدوات الرحلة اضغط «جهّز الرحلة للعمل دون اتصال»، وانتظر رسالة الجاهزية.</p>
           </div>
         </section>
         <button id="btnDownload" title="تنزيل نسخة HTML" class="px-2.5 py-1.5 rounded-xl bg-white border border-[#E6E1D6] text-xs font-bold text-[#0F3D3E] hover:bg-[#F4EFE4] transition flex items-center gap-1">
@@ -819,14 +820,15 @@
       </div>
       <div class="bg-white rounded-2xl border border-[#E6E1D6] p-4 space-y-3 text-sm leading-relaxed">
         <p><strong class="text-[#0F3D3E]">إعداد وتصميم:</strong> أ. أمل عبدالله العفيفي</p>
-        <p><strong class="text-[#0F3D3E]">الهدف التعليمي:</strong> تمكين طلبة المرحلة الابتدائية من فهم الكسور العادية (البسط، المقام، التمثيل البصري، الكسور المتكافئة، المقارنة، والجمع والطرح) عبر بيئة تعلم تفاعلية محفزة.</p>
+        <p><strong class="text-[#0F3D3E]">الهدف التعليمي:</strong> مساندة طلبة المرحلة الأساسية الذين يحتاجون إلى استدراك مفاهيم الكسور العادية (البسط، المقام، التمثيل البصري، الكسور المتكافئة، المقارنة، والجمع والطرح) عبر بيئة تعلم تفاعلية محفزة.</p>
+        <p><strong>قبل الرحلة:</strong> تأكّد أن المتعلّم يعدّ الأجزاء ويميّز الكل. يبدأ الاستكشاف من الفهم السابق، دون حصر الرحلة بصف دراسي.</p>
         <div class="bg-[#F4EFE4] rounded-xl p-3 space-y-1.5">
           <p class="font-extrabold text-[#0F3D3E]">خطوات استخدام الرحلة</p>
           <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-[#374151]">
             <li>ابدأ بتحدّي كسرون الاستكشافي لتحديد الدعم لكل مفهوم.</li>
             <li>اختر نشاطًا من الجزيرة أو الحكايات أو التطبيقات حسب هدف الحصة.</li>
             <li>استخدم الجواز لمراجعة الأختام، وشجرة جذوري لمناقشة تقدّم فهم الكسور.</li>
-            <li>أرسل التحدّي النهائي لفتح الشهادة والهدية، وارجع للتدريب واستكمال الأختام حسب الحاجة.</li>
+            <li>يمنح التحدّي الشهادة والهدية والختم عند تحقيق ٥ من ٦. راجع النتيجة بعد التسليم، ثم اختر تدريبًا مرتبطًا بالخطأ قبل محاولة جديدة.</li>
           </ol>
           <p class="mt-3"><a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor#readme" target="_blank" rel="noopener">دليل المعلم الكامل</a></p>
         </div>
@@ -835,6 +837,7 @@
   </div>
 
   <script src="learning/progression.js"></script>
+  <script src="learning/final-assessment.js"></script>
   <script id="journeyApp">
     let calm = true, calmMap = false, calmRead = false, calmListen = false;
     try { calm = localStorage.getItem('fractions-calm-v1') !== 'off'; } catch (_) {}
@@ -964,7 +967,7 @@
         6:'غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.',
         7:'اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.',
         8:'اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.',
-        9:'اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.'
+        9:'اختر إجابة لكل سؤال ثم أرسل إجاباتك. تظهر المراجعة بعد التسليم، وتُفتح الشهادة والهدية عند تحقيق ٥ من ٦.'
       };
       return instructions[state.currentStage];
     }
@@ -1014,7 +1017,7 @@
       else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first?.focus(); }
     });
 
-    const kasroonVoiceClips = {"hello": {"text": "أهلًا! أنا كسرون، صديقك في رحلة الكسور! نتعلّم معًا خطوة بخطوة. اضغط على أي زر، وسأساعدك بكل سرور.", "source": "media/a04b83aa4c55a61a6012.mp3"}, "instruction-1": {"text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-kasroon.mp3"}, "instruction-2": {"text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/e6637d890ac81877fab5.mp3"}, "instruction-3": {"text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, "instruction-4": {"text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/e64c7afe9834ab368496.mp3"}, "instruction-5": {"text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/4931a8c398eb3b6ad55a.mp3"}, "instruction-6": {"text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/0d3af1e37fe8e7e6d1a7.mp3"}, "instruction-7": {"text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/6b097bd84d1549b85630.mp3"}, "instruction-8": {"text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/90426dd5ece2140700b6.mp3"}, "instruction-9": {"text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/1d81a035021e9c767d48.mp3"}, "hint": {"text": "إليك تلميحًا صغيرًا. اقرأه بهدوء، ثم جرّب بنفسك. أنا أثق بقدرتك!", "source": "media/00d641eec84a31bb4b7b.mp3"}, "praise-0": {"text": "أنت رائع! أحبّ محاولاتك الجميلة، واصل التعلّم!", "source": "media/5b5318bb537720dd5f53.mp3"}, "praise-1": {"text": "ما شاء الله، أنت بطل! خطوة جديدة، وإنجاز جميل!", "source": "media/9286b0ecf93a7ebface2.mp3"}};
+    const kasroonVoiceClips = {"hello": {"text": "أهلًا! أنا كسرون، صديقك في رحلة الكسور! نتعلّم معًا خطوة بخطوة. اضغط على أي زر، وسأساعدك بكل سرور.", "source": "media/a04b83aa4c55a61a6012.mp3"}, "instruction-1": {"text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-kasroon.mp3"}, "instruction-2": {"text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/e6637d890ac81877fab5.mp3"}, "instruction-3": {"text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, "instruction-4": {"text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/e64c7afe9834ab368496.mp3"}, "instruction-5": {"text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/4931a8c398eb3b6ad55a.mp3"}, "instruction-6": {"text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/0d3af1e37fe8e7e6d1a7.mp3"}, "instruction-7": {"text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/6b097bd84d1549b85630.mp3"}, "instruction-8": {"text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/90426dd5ece2140700b6.mp3"}, "instruction-9": {"text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي.", "source": "audio/journey/final-choose.mp3"}, "hint": {"text": "إليك تلميحًا صغيرًا. اقرأه بهدوء، ثم جرّب بنفسك. أنا أثق بقدرتك!", "source": "media/00d641eec84a31bb4b7b.mp3"}, "praise-0": {"text": "أنت رائع! أحبّ محاولاتك الجميلة، واصل التعلّم!", "source": "media/5b5318bb537720dd5f53.mp3"}, "praise-1": {"text": "ما شاء الله، أنت بطل! خطوة جديدة، وإنجاز جميل!", "source": "media/9286b0ecf93a7ebface2.mp3"}};
     const kasroonVoiceAudio = new Audio();
     kasroonVoiceAudio.preload = 'metadata';
     let kasroonVoiceRequest = 0;
@@ -1465,7 +1468,7 @@
     }
 
     // Generated Arabic recordings; no browser speech synthesis.
-    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-narrator.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.", "source": "media/9857a30ad90efd464189.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟", "source": "media/f508b7eca4ffcbdd6081.mp3"}];
+    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-narrator.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي.", "source": "audio/journey/final-choose-narrator.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟", "source": "media/f508b7eca4ffcbdd6081.mp3"}];
     const generatedNarrationAudio = new Audio();
     generatedNarrationAudio.preload = 'metadata';
     let generatedNarrationRequest = 0;
@@ -1527,8 +1530,8 @@
       return `<details class="denominator-key"><summary>ألوان عالم الكسور · الرقم واللون معًا</summary><div class="denominator-chips">${[2,3,4,6,8].map(den=>`<span class="denominator-chip"><span class="denominator-dot" style="--den-color:${denominatorColor(den)}" aria-hidden="true"></span>${names[den]} · المقام ${den}</span>`).join('')}</div></details>`;
     }
     kasroonVoiceClips['passport-guide'] = {
-      text:'أهلًا يا صديقي! هذا جواز رحلتك في عالم الكسور. اضغط على أي محطة في الجواز لتذهب إليها. هيا نجمع الأختام معًا خطوة بخطوة! اختر إجابة لكل سؤال، ثم اضغط السؤال التالي. عند الانتهاء تحصل على شهادة الإنجاز.',
-      source:'audio/journey/guide.mp3'
+      text:'أهلًا يا صديقي! هذا جواز رحلتك في عالم الكسور. اضغط على أي محطة في الجواز لتذهب إليها. هيا نجمع الأختام معًا خطوة بخطوة!',
+      source:'audio/journey/guide-stamps.mp3'
     };
     function countProgress(done,total) {
       return FractionJourney.ar(done)+' من '+FractionJourney.ar(total);
@@ -1547,7 +1550,7 @@
           <li><span aria-hidden="true">🛂</span><div><strong>أختام الجواز · ${seals.length}</strong><p>أنجز المهام لتجمع الأختام. للكتاب ختم للحكايات وختم لأسئلته.</p></div></li>
           <li><span aria-hidden="true">⭐</span><div><strong>نجوم التشجيع · ${bonuses.length}</strong><p>تأتي مع أختام ${bonuses.map(seal=>seal.title).join('، ')}.</p></div></li>
           <li><span aria-hidden="true">🌱</span><div><strong>شجرة جذوري</strong><p>تنمو مع فهم الكسور والتحسّن والمثابرة في التدريب.</p></div></li>
-          <li><span aria-hidden="true">📜</span><div><strong>شهادة مستكشف الكسور</strong><p>أرسل التحدّي النهائي لتحصل على الشهادة والهدية. يمكنك بعدها إكمال الأختام والتدريب.</p></div></li>
+          <li><span aria-hidden="true">📜</span><div><strong>شهادة مستكشف الكسور</strong><p>تُفتح الشهادة والهدية عند تحقيق ٥ إجابات صحيحة من ٦. يمكنك العودة إلى التدريب والمحطات في أي وقت.</p></div></li>
         </ul>
         ${renderPassportGuide()}
       </details>`;
@@ -1591,8 +1594,9 @@
       if(soundEnabled && !access.manualAudio && state.encouragementEnabled)playKasroonVoice('praise-1');
     }
     function updateCertificateName(value) {state.certificateName=cleanStudentName(value);FractionJourney.save();const sheet=document.getElementById('journeyCertificate');if(sheet)sheet.innerHTML=certificateArtwork();}
+    function hasJourneyCertificate() { return state.quizSubmitted || state.completedTasks.has(9); }
     function printJourneyCertificate() {
-      if(!state.quizSubmitted)return;
+      if(!hasJourneyCertificate())return;
       document.body.classList.add('printing-certificate');
       window.addEventListener('afterprint',()=>document.body.classList.remove('printing-certificate'),{once:true});
       requestAnimationFrame(()=>window.print());
@@ -1608,7 +1612,7 @@
 </g><g font-family="Arial,sans-serif" text-anchor="middle" fill="#0F3D3E"><text x="900" y="180" font-size="26" direction="rtl">رحلة الكسور العادية · مع كسرون</text><text x="900" y="280" font-size="80" font-weight="bold" fill="#72412a" direction="rtl">شهادة إنجاز</text><text x="900" y="370" font-size="30" direction="rtl">يقدّم كسرون هذه الشهادة إلى</text><text x="900" y="495" font-size="${fontSize}" font-weight="bold" fill="url(#nameThread)" stroke="#8b2340" stroke-width=".6" direction="rtl">${name}</text><text x="900" y="590" font-size="30" direction="rtl">لإتمام رحلة الكسور العادية</text><text x="900" y="670" font-size="28" direction="rtl">تقديرًا لتعلّمك ومثابرتك · ${renderPassportProgress()}</text><text x="900" y="790" font-size="25" direction="rtl">إعداد وإشراف: أ. أمل عبدالله العفيفي</text><text x="900" y="855" font-size="24" fill="#785C9A" direction="rtl">كل جزء له حكاية… وكل محاولة إنجاز!</text></g></svg>`;
     }
     function saveJourneyCertificate() {
-      if(!state.quizSubmitted)return;
+      if(!hasJourneyCertificate())return;
       const svg=certificateArtwork();
       const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
       const image=new Image();
@@ -1724,6 +1728,7 @@
       quizIndex: 0,
       quizAnswers: [],
       quizSubmitted: false,
+      finalAssessment: null,
       studentName: '',
       certificateName: null,
       encouragementEnabled: true,
@@ -1978,40 +1983,7 @@
       }
     ];
 
-    const QUIZ_QUESTIONS = [
-      {
-        q: 'في الكسر 3/5، ماذا يُسمى العدد 3؟',
-        options: ['المقام', 'البسط', 'العدد الكسري'],
-        correct: 1
-      },
-      {
-        q: 'طرّزنا ثلاثة أجزاء من شريط مقسّم إلى ثمانية أجزاء متساوية. أي كسر يمثّل النقش؟',
-        options: ['8/3', '5/8', '3/8'],
-        correct: 2
-      },
-      {
-        q: 'ما الكسر المكافئ للكسر 1/3؟',
-        options: ['2/6', '2/3', '3/6'],
-        correct: 0
-      },
-      {
-        q: 'ما ناتج جمع: 3/10 + 4/10 ؟',
-        options: ['7/20', '7/10', '1/10'],
-        correct: 1
-      },
-      {
-        q: 'ما ناتج طرح: 5/6 - 1/6 في أبسط صورة؟',
-        options: ['2/3', '6/6', '4/12'],
-        correct: 0
-      },
-      {
-        q: 'أيّ الكسور التالية أكبر قيمة؟',
-        options: ['2/9', '5/9', '7/9'],
-        correct: 2
-      }
-    ];
-
-    state.quizAnswers = QUIZ_QUESTIONS.map(()=>null);
+    state.quizAnswers = Array(FractionFinal.count).fill(null);
 
     const DIALOGUE_SCENES = [
       {
@@ -3259,19 +3231,43 @@
     }
 
     // Stage 9: Final Challenge + Certificate
+    function ensureFinalAssessment() {
+      if (!FractionFinal.valid(state.finalAssessment)) {
+        state.finalAssessment = FractionFinal.create();
+        state.quizIndex = 0;
+        state.quizAnswers = Array(FractionFinal.count).fill(null);
+      }
+      return state.finalAssessment;
+    }
+    function finishedFinalResult() {
+      return FractionFinal.valid(state.finalAssessment) && state.finalAssessment.finished
+        ? FractionFinal.evaluate(state.finalAssessment,state.quizAnswers) : null;
+    }
     function renderStage9() {
       if (state.quizSubmitted) {
-        return `<div class="space-y-5"><div class="graduation-header"><div class="graduation-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
+        const result = finishedFinalResult();
+        return `<div class="space-y-5">${result ? renderFinalReview(result) : ''}<div class="graduation-header"><div class="graduation-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
 </svg></div><div><p class="text-xs font-bold text-[#148080]">محاولاتك صنعت إنجازًا</p><h2 class="text-xl font-extrabold text-[#0F3D3E]">كسرون يقدّم لك شهادتك!</h2></div></div>
           <div class="celebration-sprinkles" aria-hidden="true">${Array.from({length:18},(_,i)=>`<span style="--i:${i+1};--color:${Object.values(denominatorPalette)[i%5]}"></span>`).join('')}</div>
           <article id="journeyCertificate" class="embroidered-certificate" aria-label="شهادة إنجاز">${certificateArtwork()}</article>
           <p class="journey-finish-note">أكملت التحدّي النهائي ونلت الشهادة. ${renderPassportProgress()}</p>
           <label class="block text-sm font-bold text-[#0F3D3E]">الاسم على الشهادة<input type="text" maxlength="40" value="${escapeStudentText(state.certificateName ?? state.studentName)}" oninput="updateCertificateName(this.value)" class="block w-full mt-2 p-3 border rounded-xl" placeholder="اكتب اسمك هنا..." /></label>
-          <div class="flex flex-wrap gap-2"><button onclick="printJourneyCertificate()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">🖨 طباعة أو حفظ PDF</button><button onclick="saveJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↓ حفظ الشهادة PNG</button><button onclick="openPassport()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button><button onclick="resetQuiz()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↺ إعادة التحدي</button></div>${RootsGift.finale()}</div>`;
+          <div class="flex flex-wrap gap-2"><button onclick="printJourneyCertificate()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">🖨 طباعة أو حفظ PDF</button><button onclick="saveJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↓ حفظ الشهادة PNG</button><button onclick="openPassport()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button><button onclick="resetQuiz()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↺ محاولة جديدة</button></div>${RootsGift.finale()}</div>`;
       }
 
-      const q = QUIZ_QUESTIONS[state.quizIndex];
+      const finalForm = ensureFinalAssessment();
+      if (finalForm.finished) {
+        const result = FractionFinal.evaluate(finalForm,state.quizAnswers);
+        if (result) return renderFinalReview(result);
+        finalForm.finished = false;
+      }
+      const questions = FractionFinal.questions(finalForm);
+      if (!Array.isArray(state.quizAnswers) || state.quizAnswers.length !== questions.length) {
+        state.quizAnswers = Array(questions.length).fill(null);
+      }
+      if (!Number.isInteger(state.quizIndex) || state.quizIndex < 0 || state.quizIndex >= questions.length) state.quizIndex = 0;
+      const q = questions[state.quizIndex];
       const chosen = state.quizAnswers[state.quizIndex];
       const letters = ['أ', 'ب', 'ج'];
 
@@ -3280,14 +3276,14 @@
           <div class="flex items-center justify-between">
             <div>
               <span class="text-xs font-extrabold text-[#D96B43]">التحدي النهائي · ${stagePosition()+1}</span>
-              <h2 class="text-xl font-extrabold text-[#0F3D3E]">اختبار مستكشف الكسور</h2>
+              <h2 id="finalQuestionHeading" tabindex="-1" class="text-xl font-extrabold text-[#0F3D3E]">اختبار مستكشف الكسور</h2>
             </div>
-            <span class="text-xs font-extrabold text-[#148080]">${state.quizIndex + 1} من ${QUIZ_QUESTIONS.length}</span>
+            <span class="text-xs font-extrabold text-[#148080]">${countProgress(state.quizIndex + 1,questions.length)}</span>
           </div>
 
           <!-- 6-Segment Progress Bar -->
-          <div class="grid gap-1.5" style="grid-template-columns:repeat(${QUIZ_QUESTIONS.length},minmax(0,1fr))">
-            ${QUIZ_QUESTIONS.map((_, i) => `
+          <div class="grid gap-1.5" style="grid-template-columns:repeat(${questions.length},minmax(0,1fr))">
+            ${questions.map((_, i) => `
               <div class="h-2 rounded-full ${
                 i < state.quizIndex ? 'bg-[#1E7E5C]' :
                 i === state.quizIndex ? 'bg-[#D96B43]' :
@@ -3297,16 +3293,16 @@
           </div>
 
           <div class="rounded-2xl bg-[#FAF8F3] border border-[#E6E1D6] p-5 space-y-4">
-            <h3 class="text-base sm:text-lg font-extrabold text-[#0F3D3E]">${q.q}</h3>
+            <h3 id="finalQuestionPrompt" tabindex="-1" class="text-base sm:text-lg font-extrabold text-[#0F3D3E]">${FractionJourney.math(q.prompt)}</h3>
             <div class="space-y-2.5">
               ${q.options.map((opt, idx) => `
-                <button onclick="selectQuizOption(${idx})" class="w-full p-3.5 rounded-xl border-2 text-right font-bold text-sm flex items-center gap-3 transition ${
+                <button type="button" onclick="selectQuizOption(${idx})" aria-pressed="${chosen === idx}" class="w-full p-3.5 rounded-xl border-2 text-right font-bold text-sm flex items-center gap-3 transition ${
                   chosen === idx ? 'bg-[#0F3D3E] text-white border-[#0F3D3E]' : 'bg-white border-[#E6E1D6] text-[#1F2937] hover:border-[#148080]'
                 }">
                   <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
                     chosen === idx ? 'bg-[#D96B43] text-white' : 'bg-[#F4EFE4] text-[#0F3D3E]'
                   }">${letters[idx]}</span>
-                  <span>${formatFractionOption(opt)}</span>
+                  <span>${FractionJourney.math(opt)}</span>
                 </button>
               `).join('')}
             </div>
@@ -3314,7 +3310,7 @@
 
           <div class="flex items-center justify-between">
             <button onclick="prevQuizQ()" ${state.quizIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-white border border-[#E6E1D6] text-xs font-bold text-[#0F3D3E] disabled:opacity-40">السؤال السابق</button>
-            ${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? `
+            ${state.quizIndex < questions.length - 1 ? `
               <button onclick="nextQuizQ()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">السؤال التالي</button>
             ` : `
               <button onclick="submitQuiz()" class="btn-coral px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">إرسال الإجابات</button>
@@ -3324,68 +3320,77 @@
       `;
     }
 
-    function selectQuizOption(idx) { state.quizAnswers[state.quizIndex] = idx; renderStage(); }
-    function prevQuizQ() { if (state.quizIndex > 0) { state.quizIndex--; renderStage(); } }
-    function nextQuizQ() {
-      if (state.quizAnswers[state.quizIndex] === null) {
-        showToast('اختر إجابة أولاً قبل الانتقال');
-        return;
-      }
-      state.quizIndex++;
+    function renderFinalReview({score,passed,rows}) {
+      const summary = 'نتيجتك: '+countProgress(score,FractionFinal.count);
+      const wrongConcepts = [...new Set(rows.filter(row=>!row.right).map(row=>row.concept))];
+      const labels = {terms:'البسط والمقام',representation:'تمثيل الكسور',equivalent:'الكسور المتكافئة',operations:'الجمع والطرح',compare:'مقارنة الكسور'};
+      return `<section class="final-review" aria-labelledby="finalReviewHeading">
+        <h2 id="finalReviewHeading" tabindex="-1">${summary}</h2>
+        <p>${passed ? 'حقّقت شرط النجاح، وأصبحت الشهادة والهدية جاهزتين.' : 'أحسنت المحاولة! راجع ما التبس عليك، ثم جرّب أسئلة من النمط نفسه بأرقام جديدة.'}</p>
+        <details class="final-answers"><summary>راجع إجاباتك وتفسيرها</summary><ol>
+          ${rows.map((row,i)=>`<li><strong>السؤال ${FractionJourney.ar(i+1)} · ${row.right?'إجابة صحيحة':'للمراجعة'}</strong>
+            <p>${FractionJourney.math(row.prompt)}</p>
+            <p>إجابتك: ${FractionJourney.math(row.selected)}<br>الإجابة الصحيحة: ${FractionJourney.math(row.key)}</p>
+            <p>${FractionJourney.math(row.why)}</p></li>`).join('')}
+        </ol></details>
+        ${wrongConcepts.length?`<div class="final-training"><p><strong>تدريب يقترحه كسرون</strong></p><div class="flex flex-wrap gap-2">
+          ${wrongConcepts.map(id=>`<button type="button" class="tatreez-secondary" onclick="FractionJourney.retrain('${id}')">تدرّب على ${labels[id]}</button>`).join('')}
+        </div></div>`:''}
+        ${passed?`<div class="flex flex-wrap gap-2"><button type="button" class="btn-primary" onclick="visitFinalGift()">شاهد هدية الجدة</button>
+          <button type="button" class="tatreez-secondary" onclick="openFinalSealTour()">شاهد ختمك وشجرة الإنجاز</button></div>`:
+          `<button type="button" class="btn-primary" onclick="resetQuiz()">محاولة جديدة بأرقام مختلفة</button>`}
+      </section>`;
+    }
+    function focusFinalQuestion() {
+      document.getElementById('finalQuestionPrompt')?.focus();
+    }
+    function selectQuizOption(idx) {
+      if (ensureFinalAssessment().finished || !Number.isInteger(idx) || idx<0 || idx>2) return;
+      state.quizAnswers[state.quizIndex] = idx;
       renderStage();
     }
+    function prevQuizQ() {
+      if (state.quizIndex > 0) { state.quizIndex--; renderStage(); focusFinalQuestion(); }
+    }
+    function nextQuizQ() {
+      if (!Number.isInteger(state.quizAnswers[state.quizIndex])) {
+        showToast('اختر إجابة أولًا قبل الانتقال.');
+        return;
+      }
+      if (state.quizIndex < FractionFinal.count - 1) { state.quizIndex++; renderStage(); focusFinalQuestion(); }
+    }
     function submitQuiz() {
-      if(state.quizSubmitted)return;
-      if (state.quizAnswers.includes(null)) {
-        showToast('أجب عن جميع أسئلة التحدّي قبل الإرسال.');
-        return;
+      const form = ensureFinalAssessment();
+      if (state.quizSubmitted || form.finished) return;
+      const result = FractionFinal.evaluate(form,state.quizAnswers);
+      if (!result) { showToast('أجب عن جميع أسئلة التحدّي قبل الإرسال.'); return; }
+      stopAllLearningAudio();
+      form.finished = true;
+      state.quizSubmitted = result.passed;
+      // Record the encounter without treating a summative retry as adaptive mastery.
+      result.rows.forEach((row,i)=>FractionJourney.originalAnswer(row.concept,'final:'+form.run+':'+i,row.right));
+      if (result.passed) {
+        markTaskComplete(9,{deferTour:true});
+        RootsGift.award();
       }
-      const concepts = ['terms','representation','equivalent','operations','operations','compare'];
-      for (const [i,q] of QUIZ_QUESTIONS.entries()) {
-        FractionJourney.originalAnswer(concepts[i],'final:'+i,state.quizAnswers[i]===q.correct);
-      }
-      const score = QUIZ_QUESTIONS.filter((q,i)=>state.quizAnswers[i]===q.correct).length;
-      const review = document.createElement('section');
-      review.setAttribute('role','region');
-      review.setAttribute('aria-label','نتيجة التحدي');
-      review.className='space-y-3 p-4 rounded-xl border bg-white';
-      const explanations=['البسط يعدّ الأجزاء المختارة.','نكتب عدد الأجزاء المطرزة في البسط وعدد أجزاء الكل في المقام.','نضرب البسط والمقام في اثنين.','نجمع البسطين ونبقي المقام.','نطرح البسطين ثم نبسّط الكسر.','عند تساوي المقامات نقارن البسوط.'];
-      const heading=document.createElement('h2');
-      heading.textContent='نتيجتك: '+FractionJourney.ar(score)+' من '+FractionJourney.ar(QUIZ_QUESTIONS.length);
-      review.append(heading);
-      QUIZ_QUESTIONS.forEach((q,i)=>{
-        const p=document.createElement('p');
-        p.textContent=FractionJourney.ar(q.q)+' — إجابتك: '+FractionJourney.ar(q.options[state.quizAnswers[i]])+' — الصحيح: '+FractionJourney.ar(q.options[q.correct])+' — '+explanations[i];
-        review.append(p);
-      });
-      if(score < Math.ceil(QUIZ_QUESTIONS.length*0.8)){
-        const note=document.createElement('p');
-        note.textContent='أحسنت المحاولة! راجع المفاهيم ثم أعد التحدي للحصول على الشهادة.';
-        review.prepend(note);
-        const retry=document.createElement('button');
-        retry.className='btn-primary px-4 py-2 rounded-xl';
-        retry.textContent='إعادة التحدي';
-        retry.onclick=resetQuiz;
-        review.append(retry);
-        document.querySelector('#stageContainer').replaceChildren(review);
-        return;
-      }
-      state.quizSubmitted = true;
-      markTaskComplete(9);
-      RootsGift.award();
       renderStage();
-      updateChrome();
-      document.querySelector('#stageContainer').append(review);
-      celebrateGraduation();
+      document.getElementById('finalReviewHeading')?.focus();
+      if (result.passed) celebrateGraduation();
+    }
+    function visitFinalGift() {
+      if (!state.quizSubmitted) return;
+      document.getElementById('rg-finale-title')?.focus();
       RootsGift.arrive();
     }
     function resetQuiz() {
       RootsGift.stop();
-      clearTimeout(graduationTimer);document.body.classList.remove('celebrating');
+      clearTimeout(graduationTimer); document.body.classList.remove('celebrating');
+      state.finalAssessment = FractionFinal.valid(state.finalAssessment) ? FractionFinal.next(state.finalAssessment) : FractionFinal.create();
       state.quizIndex = 0;
-      state.quizAnswers = QUIZ_QUESTIONS.map(()=>null);
+      state.quizAnswers = Array(FractionFinal.count).fill(null);
       state.quizSubmitted = false;
       renderStage();
+      focusFinalQuestion();
     }
 
     // ---------- Modals: Dialogue, Gallery, Guide ----------

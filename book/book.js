@@ -46,12 +46,14 @@ window.KasBook = (() => {
   function cover(){
     return '<div class="bk-front"><button class="bk-cover" onclick="KasBook.open()" aria-label="افتح '+title+'"><img src="'+file('cover.webp')+'" alt=""><span class="bk-cover-title">'+title+'</span></button><div class="bk-invite"><h2>'+title+'</h2><button class="bk-primary" onclick="KasBook.open()">افتح الكتاب</button></div></div>';
   }
+  const extensionStory = id => [3,4,5].includes(id);
   function nav(){
-    return '<nav class="bk-nav" aria-label="فهرس الحكايات"><label>فهرس الحكايات <select aria-label="انتقل إلى حكاية" onchange="KasBook.turn(Number(this.value))">'+CONCEPTS.map((c,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+digits(i+1)+' · '+c.title+(state.openedCards.has(i)?' ✓':found.has(i)?' · اكتُشفت':'')+'</option>').join('')+(state.openedCards.size===9?'<option value="9" '+(page===9?'selected':'')+'>لوحة الإنجاز</option>':'')+'</select></label>'+thread()+'</nav>';
+    return '<nav class="bk-nav" aria-label="فهرس الحكايات"><label>فهرس الحكايات <select aria-label="انتقل إلى حكاية" onchange="KasBook.turn(Number(this.value))">'+CONCEPTS.map((c,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+digits(i+1)+' · '+c.title+(extensionStory(c.id)?' · إثراء اختياري':'')+(state.openedCards.has(i)?' ✓':found.has(i)?' · اكتُشفت':'')+'</option>').join('')+(state.openedCards.size===9?'<option value="9" '+(page===9?'selected':'')+'>لوحة الإنجاز</option>':'')+'</select></label>'+thread()+'</nav>';
   }
   function spread(){
     const c=CONCEPTS[page];
-    return nav()+(calm?'<h2 id="bk-heading" class="calm-book-heading" tabindex="-1">'+c.title+'</h2><div class="calm-step"><span>الحكاية '+digits(page+1)+' من ٩ · '+(practice?'جرّب':'اكتشف')+'</span><button type="button" class="'+(practice?'calm-link':'bk-primary')+'" onclick="KasBook.switchStep('+(!practice)+')">'+(practice?'ارجع إلى الحكاية':'جرّب بنفسك')+'</button></div>':'')+'<div class="bk-spread '+(calm?(practice?'bk-focus-practice':'bk-focus-story'):'')+'"><article class="bk-leaf bk-text" '+(calm&&practice?'hidden':'')+'><small>الحكاية '+digits(page+1)+' من ٩</small>'+(!calm?'<h2 tabindex="-1" id="bk-heading">'+c.title+'</h2>':'')+'<p class="bk-story">'+escapeStudentText(BOOK_STORIES[page])+'</p>'+controls()+(calm&&page===0?'<details class="calm-mini-video"><summary>شاهد: كيف يظهر الربع؟</summary><video controls playsinline preload="none" poster="'+file('quarter-poster.webp')+'" aria-label="مشهد صامت: ربع برتقالة يافا"><source src="'+file('quarter.mp4')+'" type="video/mp4"></video><p>برتقالة كاملة مقسّمة إلى أربعة أجزاء متساوية. الجزء الملوّن واحد من أربعة، أي ربع البرتقالة.</p></details>':'')+(!calm?'<button class="bk-skip" onclick="KasBook.skip()">انتقل إلى التحدّي</button>':'')+' <div class="bk-page-no">'+digits(page*2+1)+'</div></article><section class="bk-leaf bk-picture" aria-label="مسرح الحكاية">'+(calm&&!practice?'<div class="calm-model-preview" inert>'+BookScenes.render(page)+'</div>':BookScenes.render(page))+'<div class="bk-page-no">'+digits(page*2+2)+'</div></section></div><section class="bk-challenge" '+((calm?practice:ready)?'':'hidden')+'><h3 tabindex="-1">هيا أرني ما تعلمته</h3>'+BookScenes.challenge(page)+'<div class="bk-answer" role="status"></div></section><div class="bk-turns"><button onclick="KasBook.turn('+ (page-1) +')">'+(page?'الحكاية السابقة':'الغلاف')+'</button>'+(page<8||state.openedCards.size===9?'<button onclick="KasBook.turn('+ (page+1) +')">'+(page===8?'لوحة الإنجاز':'الحكاية التالية')+'</button>':'')+'</div>';
+    const enrichment = extensionStory(c.id) ? '<p class="bk-enrichment">إثراء اختياري · هذه الحكاية ليست ضمن التحدّي النهائي.</p>' : '';
+    return nav()+enrichment+(calm?'<h2 id="bk-heading" class="calm-book-heading" tabindex="-1">'+c.title+'</h2><div class="calm-step"><span>الحكاية '+digits(page+1)+' من ٩ · '+(practice?'جرّب':'اكتشف')+'</span><button type="button" class="'+(practice?'calm-link':'bk-primary')+'" onclick="KasBook.switchStep('+(!practice)+')">'+(practice?'ارجع إلى الحكاية':'جرّب بنفسك')+'</button></div>':'')+'<div class="bk-spread '+(calm?(practice?'bk-focus-practice':'bk-focus-story'):'')+'"><article class="bk-leaf bk-text" '+(calm&&practice?'hidden':'')+'><small>الحكاية '+digits(page+1)+' من ٩</small>'+(!calm?'<h2 tabindex="-1" id="bk-heading">'+c.title+'</h2>':'')+'<p class="bk-story">'+escapeStudentText(BOOK_STORIES[page])+'</p>'+controls()+(calm&&page===0?'<details class="calm-mini-video"><summary>شاهد: كيف يظهر الربع؟</summary><video controls playsinline preload="none" poster="'+file('quarter-poster.webp')+'" aria-label="مشهد صامت: ربع برتقالة يافا"><source src="'+file('quarter.mp4')+'" type="video/mp4"></video><p>برتقالة كاملة مقسّمة إلى أربعة أجزاء متساوية. الجزء الملوّن واحد من أربعة، أي ربع البرتقالة.</p></details>':'')+(!calm?'<button class="bk-skip" onclick="KasBook.skip()">انتقل إلى التحدّي</button>':'')+' <div class="bk-page-no">'+digits(page*2+1)+'</div></article><section class="bk-leaf bk-picture" aria-label="مسرح الحكاية">'+(calm&&!practice?'<div class="calm-model-preview" inert>'+BookScenes.render(page)+'</div>':BookScenes.render(page))+'<div class="bk-page-no">'+digits(page*2+2)+'</div></section></div><section class="bk-challenge" '+((calm?practice:ready)?'':'hidden')+'><h3 tabindex="-1">هيا أرني ما تعلمته</h3>'+BookScenes.challenge(page)+'<div class="bk-answer" role="status"></div></section><div class="bk-turns"><button onclick="KasBook.turn('+ (page-1) +')">'+(page?'الحكاية السابقة':'الغلاف')+'</button>'+(page<8||state.openedCards.size===9?'<button onclick="KasBook.turn('+ (page+1) +')">'+(page===8?'لوحة الإنجاز':'الحكاية التالية')+'</button>':'')+'</div>';
   }
   function finale(){
     return nav()+'<section class="bk-finale"><div class="bk-family">'+CONCEPTS.map(c=>BookScenes.portrait(c.id)).join('')+'</div>'+mascot()+'<h2 tabindex="-1" id="bk-heading">اكتملت لوحة '+(name()||'المعرفة')+'</h2>'+thread(true)+'<p>من خيوط تراثنا نسجنا المعرفة، ومن أجزاء صغيرة صنعنا إنجازًا كبيرًا</p>'+controls()+'<button class="bk-primary" onclick="goToStage(4)">انتقل إلى محطة صِل الكسر بالرسم</button></section>';
@@ -488,13 +490,15 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
       return originalChallenge().replace('إنهاء وإصدار الشهادة 🏆','إنهاء التحدّي');
     }
     const gift = RootsGift.finale();
+    const result = finishedFinalResult();
     return `<div class="space-y-5">
+      ${result ? renderFinalReview(result) : ''}
       ${gift || '<div class="journey-finish-note"><h2>أكملت التحدّي النهائي!</h2><p>بتلاقي هدايا الجدة في «كنوز جذوري» داخل جواز رحلتك.</p><button type="button" onclick="openPassport()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">جواز رحلتي</button></div>'}
       <div id="journeyFinalChoices" class="journey-finish-note space-y-2" aria-label="خيارات بعد الختام">
         <p>شهادتك محفوظة في جواز رحلتك.</p>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="openPassportCertificate()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">فتح الشهادة في الجواز</button>
-          <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">إعادة التحدّي</button>
+          <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">محاولة جديدة</button>
         </div>
       </div>
     </div>`;
@@ -503,7 +507,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   const originalPassport = renderPassport;
   renderPassport = function() {
     const pages = originalPassport();
-    if (!state.quizSubmitted) return pages;
+    if (!hasJourneyCertificate()) return pages;
     return pages + `<details id="passportCertificate" class="welcome-options space-y-3">
       <summary>شهادة مستكشف الكسور</summary>
       <label class="block text-sm font-bold text-[#0F3D3E]">الاسم على الشهادة<input type="text" maxlength="40" value="${escapeStudentText(state.certificateName ?? state.studentName)}" oninput="updateCertificateName(this.value)" class="block w-full mt-2 p-3 border rounded-xl" placeholder="اكتب اسمك هنا..."></label>
@@ -516,7 +520,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   };
 
   window.openPassportCertificate = function() {
-    if (!state.quizSubmitted) return;
+    if (!hasJourneyCertificate()) return;
     stopAllLearningAudio();
     document.getElementById('passportContent').innerHTML = renderPassport();
     openModal('passportModal');
@@ -532,7 +536,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   // Keep the certificate outside the modal's scroll box while the browser prints it.
   const printCertificate = printJourneyCertificate;
   printJourneyCertificate = function() {
-    if (!state.quizSubmitted || document.body.classList.contains('printing-certificate')) return;
+    if (!hasJourneyCertificate() || document.body.classList.contains('printing-certificate')) return;
     const sheet = document.getElementById('journeyCertificate');
     if (!sheet) return;
     const marker = document.createComment('certificate position');
@@ -592,7 +596,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   const prefersStill = () => access.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sealCount = () => JourneyProgress.summary(state.completedTasks).earnedSeals;
   const modal = () => document.getElementById('passportModal');
-  let pending=[], active=null, timer=0, scheduled=false, finalGiftWaiting=false;
+  let pending=[], active=null, timer=0, scheduled=false, finalGiftWaiting=false, deferredFinalSeal=null;
 
   function treeImages(from,to) {
     const first=artFor(from), next=artFor(to), change=first!==next;
@@ -690,15 +694,23 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   }
 
   const originalComplete=markTaskComplete;
-  markTaskComplete=function(id) {
+  markTaskComplete=function(id, options={}) {
     const fresh=Boolean(JourneyProgress.seal(id) && !state.completedTasks.has(id));
     const from=fresh?sealCount():0;
     const result=originalComplete(id);
     if(fresh && state.completedTasks.has(id)){
-      pending.push({id,from,grown:false});
-      schedule();
+      const job={id,from,grown:false};
+      if(id===9 && options.deferTour) deferredFinalSeal={job,student:state.studentName.trim()};
+      else { pending.push(job); schedule(); }
     }
     return result;
+  };
+  window.openFinalSealTour=function() {
+    if(deferredFinalSeal?.student===state.studentName.trim() && state.completedTasks.has(9)) {
+      pending.push(deferredFinalSeal.job);
+      deferredFinalSeal=null;
+      schedule();
+    } else openPassport();
   };
 
   const originalGiftArrive=RootsGift.arrive;
