@@ -134,6 +134,37 @@ async function keyboardActivities(page) {
   await page.keyboard.press('Enter');
   assert.ok(await page.locator('#stageContainer button[onclick^="removeOrderTile"]').count() >= 1, 'sort accessible without drag');
 }
+async function pointerPuzzle(context, page, engine) {
+  await go(page, 1);
+  await page.locator('#welcomePuzzleCanvas').scrollIntoViewIfNeeded();
+  const point = await page.evaluate(() => {
+    resetWelcomePuzzle();
+    const piece = document.querySelector('#welcomePuzzleCanvas [data-piece]');
+    const {top,right,bottom,left} = piece.getBoundingClientRect();
+    for (let y = Math.ceil(top+2); y < bottom-2; y++) for (let x = Math.ceil(left+2); x < right-2; x++) {
+      if (document.elementFromPoint(x,y)?.closest('[data-piece]') === piece) return {x,y,id:piece.dataset.piece};
+    }
+    return null;
+  });
+  assert.ok(point, 'puzzle piece can be reached by a pointer');
+  const target = page.locator(`[data-piece="${point.id}"]`);
+  const touchSession = engine === 'chromium' ? await context.newCDPSession(page) : null;
+  const drag = async (x, y, dx, dy) => {
+    if (touchSession) {
+      await touchSession.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+      for (let i=1; i<=8; i++) await touchSession.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});
+      await touchSession.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    } else {
+      await page.mouse.move(x,y); await page.mouse.down(); await page.mouse.move(x+dx,y+dy,{steps:8}); await page.mouse.up();
+    }
+  };
+  assert.equal(await target.getAttribute('aria-pressed'), 'true');
+  await drag(point.x, point.y, -31, 37);
+  assert.equal(await target.getAttribute('aria-pressed'), 'false', 'pointer drag detaches the piece');
+  await drag(point.x-31,point.y+37,31,-37);
+  assert.equal(await target.getAttribute('aria-pressed'), 'true', 'piece snaps back when dragged to its starting point');
+  console.log(`PASS ${engine} ${touchSession ? 'emulated touch' : 'mouse pointer'} drag and snap`);
+}
 async function keyboardAssessment(page) {
   await page.evaluate(() => { state.completedTasks=new Set([2,3,5,4,6]); FractionJourney.save(); });
   await go(page, 9);
@@ -181,6 +212,7 @@ async function runCase(browser, engine, width) {
     }
     await keyboardAssessment(page);
     if (width === 360 || width === 1280) out.push(...await audit(page, `${label} available final question`));
+    if (width === 390) await pointerPuzzle(context,page,engine);
     if (phone) {
       const dialog = await settings(page);
       if (width === 360) out.push(...await audit(page, `${label} accessibility dialog at 24px and high contrast`));

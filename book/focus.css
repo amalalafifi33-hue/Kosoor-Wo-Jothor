@@ -65,6 +65,7 @@ body:has(#kas-book.bk-kas-talking) #kasroonDock{visibility:hidden}
   :is(#stagePagination button,#learningAudioTools button,#journeyExtras button,#accessibilityModal button){min-block-size:44px}
   :is(#btnGallery,#btnDialogue,#btnFont,#btnSound){min-inline-size:44px}
   #accessibilityModal label:has(input[type=checkbox]){min-block-size:44px}
+  body:not(.fj-click-only) #welcomePuzzleCanvas{touch-action:none}
 }
 
 /* Darken the existing green and terracotta ink where the pale cards lowered contrast. */
