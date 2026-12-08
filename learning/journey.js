@@ -192,7 +192,7 @@ window.FractionJourney = (() => {
   function narrationButton(key, label = 'استمع إلى السؤال والخيارات بصوت الراوية') {
     if (!Object.hasOwn(window.FractionNarration || {},key)) return '';
     return '<button type="button" onclick="FractionJourney.narrate(\'' + key + '\')">' + label + '</button>' +
-      '<p id="fj-narration-' + key + '" class="fj-caption" hidden></p>';
+      (key.startsWith('diagnostic-') ? '' : '<p id="fj-narration-' + key + '" class="fj-caption" hidden></p>');
   }
 
   function narrate(key) {
@@ -219,15 +219,18 @@ window.FractionJourney = (() => {
     const host = document.getElementById('fractionActivity');
     host.hidden = false;
     document.body.classList.add('fj-overlay-activity');
+    const caption = document.getElementById('kasroonVoiceCaption');
+    if (caption) { caption.hidden = true; caption.textContent = ''; }
     const step = profile.diagnosticIndex;
     const item = diagnostic[diagnosticIds[step]];
     host.innerHTML = '<section class="fj-card"><h2 tabindex="-1">تحدي كسرون الاستكشافي</h2>' +
       (intro ? '<div class="fj-intro"><img src="' + asset('book/kasroon.webp') + '" alt="" width="84" height="84"><div><p>نكتشف معًا كيف نقسّم الرغيف والبرتقالة والقماش. اختر ما تراه مناسبًا.</p>' +
-      '<button onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button><button onclick="FractionJourney.drawDiagnostic()">هيا نبدأ</button>' +
-      '<details><summary>نص الترحيب</summary><p>' + kasroonVoiceClips.hello.text + '</p></details></div></div>' :
+      '<button onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button><button onclick="FractionJourney.drawDiagnostic()">هيا نبدأ</button></div></div>' :
       '<p class="fj-caption">اكتشاف ' + ar(step + 1) + ' من ' + ar(diagnosticIds.length) + '</p>' +
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
-      '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step]) + drawing(item.visual) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
+      '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step], item.options.some(option => typeof option !== 'string')
+        ? 'استمع إلى السؤال بصوت الراوية' : undefined) +
+      drawing(item.visual) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
     if (intro) focusTitle();
     else document.getElementById('fj-question')?.focus();
   }

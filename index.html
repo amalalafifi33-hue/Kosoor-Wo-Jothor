@@ -1026,7 +1026,11 @@
       const request = ++kasroonVoiceRequest;
       lastLearningAudio = {type:'kasroon', id};
       const caption = document.getElementById('kasroonVoiceCaption');
-      if (caption) { caption.hidden = false; caption.textContent = clip.text; }
+      if (caption) {
+        const showCaption = !FractionJourney.isDiagnostic;
+        caption.hidden = !showCaption;
+        caption.textContent = showCaption ? clip.text : '';
+      }
       const status = document.getElementById('kasroonVoiceStatus');
       if (status) status.textContent = 'كسرون يتحدث…';
       kasroonVoiceAudio.src = FractionJourney.asset(clip.source);
