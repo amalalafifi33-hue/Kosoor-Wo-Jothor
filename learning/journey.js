@@ -10,7 +10,8 @@ window.FractionJourney = (() => {
   const setFields = ['completedTasks', 'stars', 'visitedHotspots', 'mapSolved', 'openedCards', 'matchedIds', 'orderDone'];
   const fields = ['activeHotspot', 'mapFeedback', 'matchFeedback', 'readTab', 'readAnswers', 'labNum', 'labDen',
     'labTab', 'labAnswers', 'orderChallenge', 'orderPlaced', 'orderFeedback', 'listenTab', 'listenTranscriptOpen',
-    'listeningFrame', 'listenAnswers', 'quizIndex', 'quizAnswers', 'quizSubmitted', 'finalAssessment', 'finalProof', 'encouragementEnabled', 'certificateName'];
+    'listeningFrame', 'listenAnswers', 'quizIndex', 'quizAnswers', 'quizSubmitted', 'finalAssessment', 'finalProof',
+    'stationOptionSeed', 'matchingAttempt', 'encouragementEnabled', 'certificateName'];
   const initial = () => ({
     concepts: Object.fromEntries(ids.map(id => [id, FractionEngine.empty()])),
     stage:1, visited:[1], diagnosticIndex:0, diagnosticStarted:false, growth:0, activity:null, gift:null, book:null
@@ -22,6 +23,9 @@ window.FractionJourney = (() => {
   let selected = null;
   let lastAudio = null;
   let activityOpen = false;
+  let authorization = null;
+  let pendingUnlock = null;
+  let accessRevision = 0;
   const defaults = {};
   const ar = value => String(value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[digit]);
   // Keep each complete equation in its own left-to-right span inside Arabic prose.
@@ -54,8 +58,110 @@ window.FractionJourney = (() => {
     catch { return null; }
   }
 
+  const requestedName = () => cleanStudentName(state.studentName).trim();
+  const pinStatus = name => window.FractionProfileLock?.status(name) || {kind:'unavailable'};
+  const unusable = () => ({ok:false,error:'تعذّر التحقق من حماية الملف المحلي. لم نغيّر التقدّم.'});
+  const notActive = () => ({ok:false,error:'افتح ملفك أولًا لتعديل الرقم السري.'});
+  function authorized(name) {
+    if (!name) return false;
+    const record = pinStatus(name);
+    return record.kind === 'none' || (record.kind === 'pin' &&
+      authorization?.name === name && authorization.raw === record.raw);
+  }
+  const ownsActive = () => Boolean(activeName && activeName === requestedName() && authorized(activeName));
+
+  function clearProfileView() {
+    stopAllLearningAudio();
+    selected = null;
+    lastAudio = null;
+    const activity = document.getElementById('fractionActivity');
+    if (activity) {
+      activity.hidden = true;
+      activity.replaceChildren();
+    }
+    document.body.classList.remove('fj-overlay-activity');
+    const passport = document.getElementById('passportModal');
+    if (passport && !passport.classList.contains('hidden')) closeModal('passportModal');
+    document.getElementById('passportContent')?.replaceChildren();
+    // The welcome screen has no award contents; remove old lesson controls if leaving any other screen.
+    if (state.currentStage !== 1) document.getElementById('stageContainer')?.replaceChildren();
+  }
+
+  function clearLoadedProfile({dropSession = false, signal = true} = {}) {
+    const name = activeName;
+    if (dropSession && name) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('fractions-student-profile') || 'null');
+        if (cleanStudentName(saved?.name).trim() === name) sessionStorage.removeItem('fractions-student-profile');
+      } catch {}
+    }
+    clearProfileView();
+    load('',true);
+    activityOpen = false;
+    for (const id of ['privacyDialog','profilePinDialog']) {
+      const dialog = document.getElementById(id);
+      if (dialog?.open) dialog.close();
+    }
+    const privacyName = document.getElementById('privacyActiveName');
+    if (privacyName) privacyName.textContent = '';
+    if (signal) document.dispatchEvent(new Event('fraction-profile-lock'));
+  }
+
+  function requestUnlock(name,destination = 2,reason = 'start') {
+    const record = pinStatus(name);
+    if (authorized(name)) return true;
+    pendingUnlock = {name,destination,reason};
+    const available = record.kind === 'pin' && Boolean(window.FractionProfileLock?.available());
+    const detail = {...pendingUnlock,available,error:available ? '' : unusable().error};
+    if (typeof window.requestFractionProfileUnlock === 'function') window.requestFractionProfileUnlock(detail);
+    else announceLearning(detail.error || 'هذا الملف محميّ برقم سرّي.');
+    return false;
+  }
+
+  async function unlockProfile(name,pin) {
+    if (typeof name !== 'string' || name !== cleanStudentName(name).trim() || !name || name !== requestedName()) return notActive();
+    const revision = accessRevision;
+    const lock = window.FractionProfileLock;
+    if (!lock) return unusable();
+    const result = await lock.verify(name,pin);
+    if (!result.ok) return result;
+    if (revision !== accessRevision || requestedName() !== name) {
+      return {ok:false,error:'تغيّر الاسم أثناء التحقق. أعد فتح الملف الذي تريد استخدامه.'};
+    }
+    const target = pendingUnlock?.name === name ? pendingUnlock : null;
+    authorization = {name,raw:result.raw};
+    pendingUnlock = null;
+    return {ok:true,destination:target?.destination ?? 2,reason:target?.reason ?? 'start'};
+  }
+
+  async function changeProfilePin(pin,currentPin,expectedName) {
+    const name = activeName;
+    if (!ownsActive() || (expectedName !== undefined && expectedName !== name)) return notActive();
+    if (!window.FractionProfileLock) return unusable();
+    const revision = accessRevision;
+    const stillCurrent = () => activeName === name && ownsActive() && revision === accessRevision;
+    const result = await window.FractionProfileLock.change(name,pin,currentPin,stillCurrent);
+    if (!result.ok) return result;
+    authorization = result.raw ? {name,raw:result.raw} : null;
+    accessRevision++;
+    return {ok:true};
+  }
+
+  const setProfilePin = (pin,currentPin = '',expectedName) => changeProfilePin(pin,currentPin,expectedName);
+  const removeProfilePin = (currentPin,expectedName) => changeProfilePin(null,currentPin,expectedName);
+
+  function lockProfile() {
+    if (!activeName || pinStatus(activeName).kind !== 'pin' || !authorized(activeName)) return false;
+    save();
+    accessRevision++;
+    authorization = null;
+    pendingUnlock = null;
+    clearLoadedProfile({dropSession:true,signal:false});
+    return true;
+  }
+
   function save() {
-    if (!activeName || newNameDraft) return;
+    if (!ownsActive() || newNameDraft) return;
     profile.original = Object.fromEntries([
       ...fields.map(name => [name, state[name]]),
       ...setFields.map(name => [name, [...state[name]]]),
@@ -97,7 +203,7 @@ window.FractionJourney = (() => {
 
   function eraseCurrentProfile(expectedName = activeName) {
     const name = activeName;
-    if (!name || expectedName !== name) return false;
+    if (!name || expectedName !== name || !authorized(name)) return false;
     try {
       let currentSession;
       try { currentSession = JSON.parse(sessionStorage.getItem('fractions-student-profile') || 'null'); } catch {}
@@ -109,14 +215,12 @@ window.FractionJourney = (() => {
       sessionStorage.removeItem('kasroon-book:' + name);
       localStorage.removeItem(baseKey + 'profile:' + name);
       if (read('@active') === name) localStorage.removeItem(baseKey + '@active');
+      if (pinStatus(name).kind === 'pin') localStorage.removeItem(window.FractionProfileLock.key(name));
     } catch { return false; }
-    stopAllLearningAudio();
-    load('',true);
-    selected = null;
-    activityOpen = false;
-    const activity = document.getElementById('fractionActivity');
-    if (activity) activity.hidden = true;
-    document.body.classList.remove('fj-overlay-activity');
+    accessRevision++;
+    authorization = null;
+    pendingUnlock = null;
+    clearLoadedProfile();
     return true;
   }
 
@@ -125,23 +229,43 @@ window.FractionJourney = (() => {
     for (const field of setFields) defaults[field] = [...state[field]];
     defaults.mapPieces = state.mapPieces.map(piece => [...piece]);
     const saved = read('@active');
-    if (!saved) return;
-    const name = cleanStudentName(saved).trim();
-    if (!name) return;
+    const name = cleanStudentName(saved || legacyName).trim();
+    if (!name) return false;
+    if (!authorized(name)) {
+      // A reload must never load a protected profile or expose its rewards before verification.
+      state.studentName = '';
+      return false;
+    }
+    if (!saved) return false;
     load(name);
     if (!read('profile:' + name) && name === legacyName) KasBook.restore();
+    return true;
   }
 
   function nameChanged(name) {
-    newNameDraft = Boolean(activeName && activeName !== name.trim());
+    const next = cleanStudentName(name).trim();
+    if (next !== requestedName()) {
+      accessRevision++;
+      pendingUnlock = null;
+    }
+    if (activeName && activeName !== next && pinStatus(activeName).kind !== 'none') {
+      authorization = null;
+      clearLoadedProfile({dropSession:true});
+    } else if (authorization && authorization.name !== next) {
+      authorization = null;
+    }
+    newNameDraft = Boolean(activeName && activeName !== next);
   }
 
-  function start(destination = 2) {
-    const name = cleanStudentName(state.studentName).trim();
+  function start(destination = 2, reason = 'start') {
+    const name = requestedName();
     if (!name) return false;
+    if (!requestUnlock(name,destination,reason)) return false;
     if (name !== activeName) {
       const encouragement = state.encouragementEnabled;
       const first = !activeName;
+      if (activeName) clearProfileView();
+      if (authorization && authorization.name !== name) authorization = null;
       load(name);
       state.encouragementEnabled = encouragement;
       if (first && !read('profile:' + name)) KasBook.restore();
@@ -257,6 +381,20 @@ window.FractionJourney = (() => {
     document.querySelector('#fractionActivity h2')?.focus();
   }
 
+  const diagnosticQuestionOnly = new Set(['equal','representation','compare']);
+  function diagnosticOrder(index) {
+    const id = diagnosticIds[index];
+    const question = diagnostic[id];
+    if (!diagnosticQuestionOnly.has(id)) return undefined; // Numbered narration must match the printed order.
+    const orders = profile.diagnosticOrders ||= {};
+    if (orders[id]) return orders[id];
+    const previous = diagnosticIds[index - 1];
+    const previousPosition = previous ? (orders[previous]?.indexOf(diagnostic[previous].answer) ?? diagnostic[previous].answer) : -1;
+    orders[id] = shuffledOrder(question,previousPosition);
+    save();
+    return orders[id];
+  }
+
   function drawDiagnostic(intro = false) {
     const host = document.getElementById('fractionActivity');
     host.hidden = false;
@@ -272,7 +410,7 @@ window.FractionJourney = (() => {
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
       '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step], item.options.some(option => typeof option !== 'string')
         ? 'استمع إلى السؤال بصوت الراوية' : undefined) +
-      drawing(item.visual, false) + choices(item, 'FractionJourney.answerDiagnostic') + '</div>') + '</section>';
+      drawing(item.visual, false) + choices(item, 'FractionJourney.answerDiagnostic',diagnosticOrder(step)) + '</div>') + '</section>';
     if (intro) focusTitle();
     else document.getElementById('fj-question')?.focus();
   }
@@ -389,8 +527,9 @@ window.FractionJourney = (() => {
   }
 
   function open(id = recommendation(), level = null, previous = '') {
+    if (!ownsActive() && !start(state.currentStage === 1 ? 2 : state.currentStage,'open')) return;
     if (profile.diagnosticIndex < diagnosticIds.length) {
-      if (!start(state.currentStage === 1 ? 2 : state.currentStage)) return;
+      if (!start(state.currentStage === 1 ? 2 : state.currentStage,'open')) return;
     }
     if (!ids.includes(id)) id = recommendation();
     const model = profile.concepts[id];
@@ -475,9 +614,15 @@ window.FractionJourney = (() => {
     if (!selected || !['compareModel','compareCheck'].includes(selected.phase)) return;
     stop();
     selected.phase = phase;
+    if (phase === 'compareCheck') comparisonCheckOrder(selected);
     save();
     drawPractice();
     document.getElementById('fj-question')?.focus();
+  }
+
+  function comparisonCheckOrder(lesson) {
+    const check = FractionContent.comparisonChecks[comparisonCheck(lesson)];
+    return lesson.compareCheckOrder ||= shuffledOrder(check,choicePosition(lesson.row));
   }
 
   function drawComparisonSupport(host, lesson) {
@@ -485,6 +630,13 @@ window.FractionJourney = (() => {
     const model = lesson.phase === 'compareModel';
     const checkIndex = comparisonCheck(lesson);
     const check = FractionContent.comparisonChecks[checkIndex];
+    let checkOrder;
+    if (!model) {
+      const wasNew = !lesson.compareCheckOrder;
+      checkOrder = comparisonCheckOrder(lesson);
+      if (wasNew) save();
+    }
+    const recordedOrder = checkOrder?.every((index,position)=>index===position);
     const fraction = n => fracHTML(1,n);
     host.innerHTML = '<section class="fj-card"><button onclick="FractionJourney.close()">العودة إلى المحطة</button>' +
       '<h2 id="fj-activity-title" tabindex="-1">مقارنة الكسور</h2>' +
@@ -504,7 +656,7 @@ window.FractionJourney = (() => {
           lesson.supportTries ? 'تخيّل الكلّين بالحجم نفسه قبل أن تختار.' : '') + '</p>' +
         '<h3 id="fj-question" tabindex="-1">جرّب مقارنة جديدة</h3><p>' + math(check.text) + '</p>' +
         (lesson.correct ? '<button onclick="FractionJourney.next()">تدريب آخر</button>' :
-          narrationButton('transfer-' + checkIndex) + choices(check,'FractionJourney.answer') +
+          (recordedOrder ? narrationButton('transfer-' + checkIndex) : '') + choices(check,'FractionJourney.answer',checkOrder) +
           '<button onclick="FractionJourney.compareStep(\'compareModel\')">ارجع إلى الرسم</button>')) + '</section>';
     improveSemantics(host);
   }
@@ -862,18 +1014,19 @@ window.FractionJourney = (() => {
   function rate() { audio.playbackRate = access.rate; }
   function replay() { if (lastAudio) return playRecording(lastAudio.path,lastAudio.text,lastAudio.captionId); }
   function entered(id) {
+    if (!ownsActive()) return;
     if (!profile.visited.includes(id)) profile.visited.push(id);
     save();
   }
 
   function originalAnswer(id, key, correct, message, assisted = false) {
-    if (!activeName) return;
+    if (!ownsActive() || !concepts[id]) return;
     FractionEngine.track(profile.concepts[id], { id:'journey:'+key, correct, level:'journey', error:correct ? '' : message || concepts[id].error, assisted });
     save();
   }
 
   function originalHint(id,key) {
-    if (!activeName || !id) return;
+    if (!ownsActive() || !concepts[id]) return;
     FractionEngine.track(profile.concepts[id], {kind:'hint',id:'journey:'+key,recordOnly:true});
     save();
   }
@@ -926,6 +1079,7 @@ window.FractionJourney = (() => {
   }
 
   function resume() {
+    if (!ownsActive() && !start(2,'resume')) return;
     if (profile.diagnosticStarted && profile.diagnosticIndex < diagnosticIds.length) {
       drawDiagnostic(profile.diagnosticIndex === 0);
       return;
@@ -937,18 +1091,45 @@ window.FractionJourney = (() => {
     if (activity?.id) open(activity.id);
   }
 
-  return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close, drawDiagnostic, answerDiagnostic,
-    answer, hint, useQuestionHelp, next, retrain, compareStep, alignComparison, togglePiece, buildPractice, paintPart, checkBuild,
-    performancePractice, markWork, setWorkField, checkWork,
-    readConcept, narrate, playRecording, stop, rate, replay, originalAnswer, originalHint,
-    passport, tree, grandmother, resume, drawing, transcript,
-    readCurrent() { if (selected) return readConcept(selected.id); },
-    get isCurrentName() { return activeName === state.studentName.trim(); },
+  function handleProfileSecurityChange(event) {
+    if (!activeName || event.storageArea !== localStorage) return;
+    const profileKey = baseKey + 'profile:' + activeName;
+    const gone = (event.key === profileKey && event.newValue === null) || (event.key === null && !read('profile:' + activeName));
+    const grantStale = (event.key === null || event.key === window.FractionProfileLock?.key(activeName)) && !authorized(activeName);
+    if (!gone && !grantStale) return;
+    const name = activeName;
+    accessRevision++;
+    authorization = null;
+    pendingUnlock = null;
+    clearLoadedProfile({dropSession:true});
+    if (typeof window.fractionProfileLocked === 'function') window.fractionProfileLocked({name,reason:gone?'deleted':'storage'});
+    else goToStage(1);
+  }
+  window.addEventListener('storage', handleProfileSecurityChange);
+
+  const withProfile = fn => (...args) => ownsActive() ? fn(...args) : false;
+  const profileText = fn => (...args) => ownsActive() ? fn(...args) : '';
+  return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close,
+    unlockProfile, setProfilePin, removeProfilePin, lockProfile,
+    profileNeedsPin(name) { return Boolean(name = cleanStudentName(name).trim()) && pinStatus(name).kind !== 'none'; },
+    drawDiagnostic:withProfile(drawDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
+    hint:withProfile(hint), useQuestionHelp:withProfile(useQuestionHelp), next:withProfile(next), retrain,
+    compareStep:withProfile(compareStep), alignComparison:withProfile(alignComparison), togglePiece:withProfile(togglePiece),
+    buildPractice:withProfile(buildPractice), paintPart:withProfile(paintPart), checkBuild:withProfile(checkBuild),
+    performancePractice:withProfile(performancePractice), markWork:withProfile(markWork), setWorkField:withProfile(setWorkField), checkWork:withProfile(checkWork),
+    readConcept:withProfile(readConcept), narrate:withProfile(narrate), playRecording:withProfile(playRecording),
+    stop, rate, replay:withProfile(replay), originalAnswer, originalHint,
+    passport:profileText(passport), tree:profileText(tree), grandmother:withProfile(grandmother), resume, drawing, transcript,
+    readCurrent() { if (ownsActive() && selected) return readConcept(selected.id); },
+    get isCurrentName() { return ownsActive(); },
     get activeProfileName() { return activeName; },
-    get count() { return Object.values(profile.concepts).filter(FractionEngine.mastered).length; },
-    get growth() { return Math.max(0,Math.min(6,Number(profile.growth) || 0)); },
-    get verifiedGrowth() { return FractionEngine.growth(profile); },
-    get hasJourney() { return Boolean(activeName && (profile.diagnosticStarted || profile.stage > 1)); },
+    get pinEnabled() { return Boolean(activeName && pinStatus(activeName).kind !== 'none'); },
+    get pinUnlocked() { return this.pinEnabled && ownsActive(); },
+    get profileProtectionAvailable() { return Boolean(window.FractionProfileLock?.available()); },
+    get count() { return ownsActive() ? Object.values(profile.concepts).filter(FractionEngine.mastered).length : 0; },
+    get growth() { return ownsActive() ? Math.max(0,Math.min(6,Number(profile.growth) || 0)) : 0; },
+    get verifiedGrowth() { return ownsActive() ? FractionEngine.growth(profile) : 0; },
+    get hasJourney() { return Boolean(ownsActive() && (profile.diagnosticStarted || profile.stage > 1)); },
     get isOpen() { return document.body.classList.contains('fj-overlay-activity'); },
     get isDiagnostic() { return this.isOpen && profile.diagnosticIndex < diagnosticIds.length; } };
 })();

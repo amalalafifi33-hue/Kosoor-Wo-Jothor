@@ -26,7 +26,7 @@ const closePassport=p=>p.keyboard.press('Escape');
     await p.locator('#welcomeStudentStep [type=submit]').click();
     await p.getByRole('button',{name:'هيا نبدأ',exact:true}).click();
     for (const q of Object.values(await p.evaluate(()=>FractionContent.diagnostic))){
-      await p.locator('#fractionActivity .fj-choices button').nth(q.answer).click();
+      await p.locator('#fractionActivity .fj-choices [onclick="FractionJourney.answerDiagnostic('+q.answer+')"]').click();
     }
     await p.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
     await p.evaluate(()=>{goToStage(9);markTaskComplete(9);RootsGift.award();});

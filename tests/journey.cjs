@@ -111,7 +111,7 @@ async function start(page,name,pattern) {
   await page.getByRole('button',{name:'هيا نبدأ',exact:true}).click();
   for (const [i,q] of Object.values(diagnostic).entries()) {
     const selected = pattern[i] ? q.answer : (q.answer + 1) % q.options.length;
-    await page.locator(id+' .fj-choices button').nth(selected).click();
+    await page.locator(id+' .fj-choices [onclick="FractionJourney.answerDiagnostic('+selected+')"]').click();
   }
   assert.equal(await page.locator(id+' select').isVisible(),true);
 }
@@ -203,7 +203,7 @@ async function a11y(page,label) {
       await narrated.getByRole('button',{name:byDrawing ? 'استمع إلى السؤال بصوت الراوية' : 'استمع إلى السؤال والخيارات بصوت الراوية',exact:true}).click();
       assert.ok([200,206].includes((await response).status()));
       assert.equal(await narrated.locator('#fj-narration-diagnostic-'+key).count(),0);
-      await narrated.locator('.fj-choices button').nth(diagnostic[key].answer).click();
+      await narrated.locator('.fj-choices [onclick="FractionJourney.answerDiagnostic('+diagnostic[key].answer+')"]').click();
     }
     await chooseConcept(narrated,'compare');
     const practice = narrated.waitForResponse(r=>r.url().includes('/audio/narrator/compare-'));
@@ -273,9 +273,9 @@ async function a11y(page,label) {
     await mixed.getByRole('button',{name:'جرّب مقارنة جديدة',exact:true}).click();
     assert.equal(await mixed.locator('.fj-compare-overlay').count(),0);
     assert.match(await mixed.locator('#fractionActivity').innerText(),/أثلاث وأسْداس/);
-    await mixed.locator('#fractionActivity .fj-choices button').first().click();
+    await mixed.locator('#fractionActivity .fj-choices [onclick="FractionJourney.answer(0)"]').click();
     assert.match(await mixed.locator('.fj-feedback').innerText(),/تخيّل الكلّين/);
-    await mixed.locator('#fractionActivity .fj-choices button').nth(1).click();
+    await mixed.locator('#fractionActivity .fj-choices [onclick="FractionJourney.answer(1)"]').click();
     assert.match(await mixed.locator('.fj-feedback').innerText(),/طبّقت الفكرة/);
     await mixed.getByRole('button',{name:'تدريب آخر',exact:true}).click();
     console.log('PASS denominator misconception: aligned quarter/eighth, fresh third/sixth check, retry and success');

@@ -599,7 +599,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   }, true);
 })();
 
-/* New seals open their own passport view, then reveal the illustrated olive tree. */
+/* Seals wait in a quiet queue. Only the learner opens the passport or follows the tree link. */
 (() => {
   const artFor = level => level === 0 ? 'olive-seed' : level < 2 ? 'olive-sprout' : level < 4 ? 'olive-sapling' : 'olive-tree';
   const sizeFor = level => [.32,.48,.62,.72,.83,.91,1][Math.max(0,Math.min(6,level))];
@@ -607,10 +607,65 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   const prefersStill = () => access.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const evidenceLevel = () => Math.max(0,Math.min(6,FractionJourney.growth || 0));
   const levelBefore = new Map();
+  const levelRevealed = new Map();
   const currentStudent = () => state.studentName.trim();
-  const relevant = job => job.student===currentStudent() && (job.id!==9 || hasJourneyCertificate());
+  const authorizedStudent = () => window.FractionJourney?.isCurrentName && FractionJourney.activeProfileName===currentStudent()?currentStudent():'';
+  const relevant = job => Boolean(authorizedStudent() && job.student===authorizedStudent() &&
+    state.completedTasks.has(job.id) && (job.id!==9 || hasJourneyCertificate()));
   const modal = () => document.getElementById('passportModal');
-  let pending=[], active=null, timer=0, scheduled=false, finalGiftWaiting=false, deferredFinalSeal=null;
+  const pending=[];
+  let active=null, timer=0, displayedStudent='';
+  const visibleJobs=()=>pending.filter(relevant);
+
+  function rewardBadge(){
+    let container=document.getElementById('sealRewardQueue');
+    if(container)return container;
+    const footer=document.getElementById('stagePagination');
+    if(!footer)return null;
+    container=document.createElement('aside');
+    container.id='sealRewardQueue';
+    container.className='seal-reward-queue';
+    container.setAttribute('aria-label','أختام الجواز الجديدة');
+    container.hidden=true;
+    const count=document.createElement('strong');count.id='sealRewardQueueCount';
+    const open=document.createElement('button');
+    open.type='button';open.id='openQueuedSeals';open.textContent='عرض في جواز رحلتي';
+    open.setAttribute('aria-describedby',count.id);
+    open.setAttribute('aria-haspopup','dialog');
+    open.addEventListener('click',()=>present());
+    container.append(count,open);
+    footer.before(container);
+    return container;
+  }
+  function syncRewardBadge(){
+    const banner=rewardBadge();if(!banner)return;
+    const count=visibleJobs().length;
+    banner.hidden=!count;
+    const label=banner.querySelector('#sealRewardQueueCount');
+    const message=count===1?'ختم جديد في جوازك':'الأختام الجديدة: '+String(count).replace(/\d/g,ch=>'٠١٢٣٤٥٦٧٨٩'[+ch]);
+    if(count && label.textContent!==message)label.textContent=message;
+    if(!count && label.textContent)label.textContent='';
+  }
+  function scrubPassport(){
+    clearTimeout(timer);timer=0;
+    const host=modal();
+    if(host&&!host.classList.contains('hidden'))closeModal('passportModal');
+    active=null;
+    document.getElementById('passportContent')?.replaceChildren();
+  }
+  const originalChrome=updateChrome;
+  updateChrome=function(...args){
+    const result=originalChrome(...args), student=authorizedStudent();
+    if(displayedStudent && displayedStudent!==student)scrubPassport();
+    displayedStudent=student;
+    syncRewardBadge();
+    return result;
+  };
+  document.addEventListener('fraction-profile-lock',()=>{
+    displayedStudent='';
+    scrubPassport();
+    syncRewardBadge();
+  });
 
   function treeImages(from,to) {
     const first=artFor(from), next=artFor(to), change=first!==next;
@@ -622,15 +677,17 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   const originalPassport = renderPassport;
   renderPassport = function() {
     const markup=originalPassport(), level=evidenceLevel();
-    const before=active && relevant(active) && !active.grown ? Math.min(active.from,level) : level;
+    const touring=active && relevant(active);
+    const before=touring && !active.grown ? Math.min(Math.max(active.from,levelRevealed.get(active.student)||0),level) : level;
     levelBefore.set(currentStudent(),level);
+    if(!touring)levelRevealed.set(currentStudent(),level);
     return markup.replace(/<figure class="fj-tree"><h3>شجرة جذوري<\/h3><p class="fj-caption">[^<]*<\/p><svg\b[\s\S]*?<\/svg><figcaption>/,
       `<figure class="fj-tree passport-olive-tree" id="passportAchievementTree" aria-labelledby="passportAchievementTitle">
         <h3 id="passportAchievementTitle" tabindex="-1">شجرة جذوري · شجرة الإنجاز</h3>
         <p class="fj-caption">تنمو زيتونتك مع أدلة الفهم والتحسّن. وتتابع الأختام إنجاز المحطات.</p>
         ${treeImages(before,level)}
         <p class="passport-olive-count">مرحلة النمو: ${countProgress(before,6)}</p>
-        ${active&&relevant(active)?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="closeModal('passportModal')">${active.id===9?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
+        ${touring?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="${active.id===9&&state.currentStage===9&&state.quizSubmitted?"closeModal('passportModal');visitFinalGift()":"closeModal('passportModal')"}">${active.id===9&&state.currentStage===9&&state.quizSubmitted?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
         <figcaption>تقدّمك في فهم الكسور: `);
   };
 
@@ -647,6 +704,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     const tree=document.getElementById('passportAchievementTree');
     if (!tree) return;
     job.grown=true;
+    levelRevealed.set(job.student,evidenceLevel());
     const art=tree.querySelector('.passport-olive-landscape');
     art?.classList.add('olive-grown');
     if(art)art.dataset.oliveCount=String(evidenceLevel());
@@ -660,54 +718,52 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     if (!tree) return;
     const still=prefersStill();
     scrollInside(tree,still?'instant':'smooth');
-    timer=setTimeout(()=>{
-      if (active!==job) return;
-      grow(job);
-      const focus=document.activeElement;
-      if(focus?.closest('#passportNewSealNotice') || focus===modal().querySelector('[onclick*="closeModal"]')) {
-        tree.querySelector('h3')?.focus({preventScroll:true});
-      }
-    },still?0:530);
+    tree.querySelector('h3')?.focus({preventScroll:true});
+    timer=setTimeout(()=>{timer=0;grow(job);},still?0:530);
   }
-  function schedule() {
-    if (!scheduled && pending.length && !active) {
-      scheduled=true;
-      requestAnimationFrame(()=>{scheduled=false; present();});
-    }
-  }
-  function present() {
-    if (active || !pending.length || document.querySelector('[role="dialog"]:not(.hidden):not(dialog):not(#passportModal),dialog[open]')) return;
-    pending=pending.filter(relevant);
-    if(!pending.length)return;
-    const next=pending.shift(), job=active=next;
+  function present(preferredId) {
+    if(document.querySelector('[role="dialog"]:not(.hidden):not(dialog):not(#passportModal),dialog[open]'))return false;
+    const index=pending.findIndex(job=>relevant(job)&&(preferredId===undefined||job.id===preferredId));
+    if(index<0)return false;
+    clearTimeout(timer);timer=0;
+    const job=pending[index];
     const host=modal(), content=document.getElementById('passportContent');
+    if(!host || !content)return false;
     const alreadyOpen=!host.classList.contains('hidden');
+    active=job;
     content.innerHTML=renderPassport();
-    if (!alreadyOpen) openModal('passportModal');
-    else improveSemantics(host);
-    host.classList.add('seal-tour-open');
     const order=JourneyProgress.seals.findIndex(seal=>seal.id===job.id);
     const stamp=content.querySelectorAll('.passport-grid .passport-stamp')[order];
-    if (!stamp) { active=null;return; }
+    if (!stamp) { active=null;return false; }
+    pending.splice(index,1);
     stamp.classList.add('passport-fresh-seal');
     const message=document.createElement('div');
     message.className='passport-new-seal-notice';
     message.id='passportNewSealNotice';
     message.tabIndex=-1;
     const title=document.createElement('p');
-    title.setAttribute('role','status');
     title.textContent='انضاف ختم جديد لجوازك: '+JourneyProgress.seals[order].title;
     const jump=document.createElement('button');
     jump.type='button';jump.textContent='إلى شجرة جذوري';
     jump.addEventListener('click',()=>showTree(job));
     message.append(title,jump);
+    if(visibleJobs().length){
+      const next=document.createElement('button');
+      next.type='button';next.textContent='شاهد الختم التالي';
+      next.addEventListener('click',()=>present());
+      message.append(next);
+    }
     stamp.before(message);
+    if(!alreadyOpen)openModal('passportModal');
+    else improveSemantics(host);
+    host.classList.add('seal-tour-open');
+    syncRewardBadge();
     requestAnimationFrame(()=>{
-      if(active!==job)return;
+      if(active!==job||!relevant(job)||host.classList.contains('hidden'))return;
       scrollInside(message);
       message.focus({preventScroll:true});
-      timer=setTimeout(()=>showTree(job),prefersStill()?900:1200);
     });
+    return true;
   }
 
   const originalComplete=markTaskComplete;
@@ -715,54 +771,34 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     if(id===9 && !hasJourneyCertificate())return false;
     const fresh=Boolean(JourneyProgress.seal(id) && !state.completedTasks.has(id));
     const student=currentStudent(), from=levelBefore.get(student) ?? evidenceLevel();
-    const result=originalComplete(id);
+    const result=originalComplete(id,{...options,keepPassportView:!modal()?.classList.contains('hidden')});
     if(fresh && state.completedTasks.has(id) && !options.quietTour){
       const job={id,from,grown:false,student};
-      if(id===9 && options.deferTour) deferredFinalSeal=job;
-      else { pending.push(job); schedule(); }
+      if(relevant(job)&&!pending.some(waiting=>waiting.id===id&&waiting.student===student))pending.push(job);
+      syncRewardBadge();
     }
     return result;
   };
+  window.openQueuedSealTour=()=>present();
   window.openFinalSealTour=function() {
     if(!hasJourneyCertificate())return;
-    if(deferredFinalSeal&&relevant(deferredFinalSeal)&&state.completedTasks.has(9)) {
-      pending.push(deferredFinalSeal);
-      deferredFinalSeal=null;
-      schedule();
-    } else openPassport();
-  };
-
-  const originalGiftArrive=RootsGift.arrive;
-  RootsGift.arrive=function() {
-    if(!hasJourneyCertificate())return;
-    if((active?.id===9&&relevant(active)) || pending.some(seal=>seal.id===9&&relevant(seal))) {
-      finalGiftWaiting=true;
-      FractionJourney.save();
-      return;
-    }
-    return originalGiftArrive();
+    if(!present(9)&&!active&&!document.querySelector('[role="dialog"]:not(.hidden):not(dialog):not(#passportModal),dialog[open]'))openPassport();
   };
   const originalClose=closeModal;
-  closeModal=function(id) {
-    const result=originalClose(id);
+  closeModal=function(id, ...args) {
     if (id==='passportModal' && active) {
-      const wasFinal=active.id===9&&relevant(active);
-      clearTimeout(timer);
+      clearTimeout(timer);timer=0;
       active=null;
       modal().classList.remove('seal-tour-open');
-      if(wasFinal && finalGiftWaiting) {
-        finalGiftWaiting=false;
-        requestAnimationFrame(()=>{if(state.currentStage===9 && hasJourneyCertificate())originalGiftArrive();});
-      }
     }
-    schedule();
-    return result;
+    syncRewardBadge();
+    return originalClose(id,...args);
   };
   // Scrolling manually or touching the dialog cancels the automatic scroll, not the new stamp.
   for (const event of ['wheel','touchstart']) {
     modal().addEventListener(event,e=>{
-      if(active && !e.target.closest('#passportNewSealNotice button')){
-        clearTimeout(timer);
+      if(active && timer && !e.target.closest('#passportNewSealNotice button')){
+        clearTimeout(timer);timer=0;
         grow(active);
       }
     },{passive:true});
@@ -770,9 +806,13 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
 
   const style=document.createElement('style');
   style.textContent=`
+    .seal-reward-queue[hidden]{display:none!important}
+    .seal-reward-queue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .65rem;border:1px solid #d4bd8b;border-radius:.75rem;padding:.2rem .6rem;background:#fffaed;color:#39321e;font-size:.84rem}
+    .seal-reward-queue button{min-height:44px;padding:.32rem .4rem;font-weight:700;text-decoration:underline;text-underline-offset:.16em;color:#433c19}
+    .seal-reward-queue button:focus-visible{outline:2px solid #0f3d3e;outline-offset:2px;border-radius:.35rem}
     #passportModal.seal-tour-open > div > div:first-child{position:sticky;top:-1.25rem;z-index:2;background:#fffdf4;margin-top:-.45rem;padding-block:.45rem;border-bottom:1px solid #e6d4b5}
     .passport-new-seal-notice{grid-column:1/-1;border:2px solid #a97b36;border-radius:.8rem;background:#fff4d8;color:#483321;padding:.7rem .9rem;font-weight:800}
-    .passport-new-seal-notice button{font-size:.82rem;text-decoration:underline;min-height:36px}
+    .passport-new-seal-notice button{font-size:.82rem;text-decoration:underline;min-height:44px;margin-inline-end:.55rem}
     #passportModal .passport-stamp.passport-fresh-seal{outline:2px solid #a97b36;outline-offset:2px}
     .passport-olive-tree{border:1px solid #dccba7;border-radius:1rem;padding:.7rem .55rem;background:#fffcf0}
     .passport-olive-landscape{position:relative;overflow:hidden;isolation:isolate;width:min(100%,23rem);aspect-ratio:4/3;margin:.5rem auto;border-radius:.85rem;background:radial-gradient(ellipse at 51% 38%,#fbf2d5,#f6e5c4 54%,#e8d7ad 100%);border:1px solid #ddcaa0}
@@ -788,4 +828,5 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     @media(prefers-reduced-motion:reduce){#passportModal .passport-olive-layer{transition:none}}
   `;
   document.head.append(style);
+  syncRewardBadge();
 })();

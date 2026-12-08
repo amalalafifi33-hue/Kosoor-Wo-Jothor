@@ -54,3 +54,20 @@ body:not(.calm-journey) :is(.calm-chapter,#calmMapToggle){display:none}
 .bk-guide-voice{margin-block:.35rem}
 
 body:has(#kas-book.bk-kas-talking) #kasroonDock{visibility:hidden}
+
+/* Keep the desktop helper available without sitting over any activity or its controls. */
+@media (width > 42rem){
+  #kasroonDock{position:relative;inset:auto;z-index:auto;margin-inline:auto 1rem;max-inline-size:min(17.5rem,calc(100% - 2rem))}
+}
+
+/* Touch controls retain their existing decoration and gain room for a finger. */
+@media (pointer:coarse){
+  :is(#stagePagination button,#learningAudioTools button,#journeyExtras button,#accessibilityModal button){min-block-size:44px}
+  :is(#btnGallery,#btnDialogue,#btnFont,#btnSound){min-inline-size:44px}
+  #accessibilityModal label:has(input[type=checkbox]){min-block-size:44px}
+}
+
+/* Darken the existing green and terracotta ink where the pale cards lowered contrast. */
+body:not(.high-contrast) :is(#stageContainer[data-stage="6"] [class~="text-[#1E7E5C]"].text-center,#dlgAutoBtn){color:#18563e}
+body:not(.high-contrast) #dialogueModal span[class~="text-[#D96B43]"]{color:#9b4128}
+body.high-contrast #dialogueModal span[class~="text-[#D96B43]"]{color:#111}

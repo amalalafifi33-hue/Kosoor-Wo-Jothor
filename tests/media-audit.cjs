@@ -114,7 +114,7 @@ async function auditBrowser() {
     await page.locator('#welcomeStudentStep [type=submit]').click();
     await page.getByRole('button',{name:'هيا نبدأ',exact:true}).click();
     for (const q of Object.values(diagnostic)) {
-      await page.locator('.fj-choices button').nth(q.answer).click();
+      await page.locator('.fj-choices [onclick="FractionJourney.answerDiagnostic('+q.answer+')"]').click();
     }
     await page.getByRole('button',{name:'العودة إلى المحطة',exact:true}).click();
 

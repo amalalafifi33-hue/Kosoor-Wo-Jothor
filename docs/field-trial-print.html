@@ -1,0 +1,429 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حزمة التقويم الصفّي | كسور وجذور</title><style>
+@page { size: A4; margin: 12mm 15mm; }
+* { box-sizing: border-box; }
+html { color: #111; background: white; direction: rtl; }
+body { margin: 0; font-family: "Noto Sans Arabic","Cairo",Arial,sans-serif; font-size: 10pt; line-height: 1.7; }
+.sheet { position: relative; width: 100%; min-height: 272mm; padding-bottom: 10mm; break-after: page; }
+.sheet:last-child { break-after: auto; }
+header { border-bottom: 1.25px solid #111; padding: 0 0 2.4mm; margin-bottom: 4mm; }
+.kicker { font-weight: 700; font-size: 9pt; letter-spacing: 0; margin: 0 0 1mm; }
+h1 { margin: 0; font-size: 19pt; line-height: 1.45; font-weight: 700; }
+h2 { font-size: 12pt; margin: 4mm 0 1.2mm; line-height: 1.5; }
+h3 { font-size: 12pt; margin: 2mm 0 1mm; }
+p { margin: 1mm 0 2.5mm; }
+ul,ol { padding-inline-start: 6mm; margin: 2mm 0 3mm; }
+li { margin-bottom: 1.5mm; padding-inline-start: 1mm; }
+blockquote { margin: 3mm 0; border-inline-start: 1.2px solid #222; padding-inline-start: 3mm; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: 3mm 0 4mm; font-size: 9.4pt; line-height: 1.65; }
+th, td { border: 0.6pt solid #333; text-align: right; vertical-align: top; padding: 1.7mm 2.1mm; }
+td:last-child { overflow-wrap: anywhere; }
+th { background: #f3f3f3; font-weight: 700; }
+tr { break-inside: avoid; }
+footer { position: absolute; bottom: 2mm; right: 0; left: 0; display: flex; justify-content: space-between; font-size: 8pt;
+  border-top: 0.6pt solid #444; padding-top: 1.2mm; }
+.credits { font-size: 9pt; margin-bottom: 3mm; }
+.print-guide { border: 1px solid #333; padding: 1.8mm 3mm 0.6mm; margin: 3mm 0; }
+.plan th:first-child { width: 59%; }
+.identity { display: flex; align-items: center; gap: 18mm; font-size: 11pt; font-weight: 700; margin: 4mm 0 3mm; }
+.identity b { display: inline-block; width: 34mm; height: 5mm; border-bottom: 1px solid #444; }
+.instructions { font-size: 10pt; margin-bottom: 3mm; }
+.question { display: flex; align-items: flex-start; gap: 3mm; border-bottom: 0.6pt solid #555; padding: 2.6mm 0 3.4mm; break-inside: avoid; }
+.question:last-of-type { border-bottom: none; }
+.qnum { flex: 0 0 7mm; width: 7mm; height: 7mm; border: 0.8pt solid #333;
+  border-radius: 50%; text-align: center; font-weight: 700; line-height: 6.5mm; font-size: 11pt; }
+.question-body { flex: 1 1 auto; min-width: 0; }
+.question p { font-size: 12pt; margin: 0 0 0.6mm; line-height: 1.68; }
+.work > div { height: 6.4mm; border-bottom: 0.55pt solid #686868; }
+.question .work > div { height: 7.3mm; }
+.squares { display: inline-flex; direction: rtl; margin: 3mm 0 0; }
+.squares i { display: block; width: 9mm; height: 9mm; border: 0.75pt solid #333; border-left-width: 0; }
+.squares i:last-child { border-left-width: 0.75pt; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .86em; line-height: 1.3; min-width: 1.12em; margin-inline: 2px; }
+.frac span:first-child { border-bottom: 0.7pt solid #222; }
+.key th:first-child { width: 16%; }
+.key th:nth-child(2), .key th:nth-child(3) { width: 23%; }
+.key th:nth-child(4) { width: 38%; }
+.key td { font-size: 9.1pt; }
+.observe th:first-child, .offline th:first-child { width: 62%; }
+.observe td, .offline td, .attention td { min-height: 13mm; height: 13mm; }
+.attention th:first-child { width: 47%; }
+.attention th:not(:first-child) { width: 26.5%; }
+.attention table { margin: 3mm 0; }
+.longnotes { margin-top: 7mm; }
+.surveys li { margin-bottom: 2.2mm; }
+.survey-student { padding-bottom: 4mm; margin-bottom: 4mm; border-bottom: 1px dashed #555; }
+.survey-teacher, .survey-block { break-inside: avoid; }
+.survey-block th:first-child { width: 54%; }
+.survey-block th:not(:first-child), .survey-block tr td:not(:first-child) { text-align: center; }
+.survey-block .choice-mark { font-family: sans-serif; }
+.survey-block + .survey-block { border-top: 0.75pt dashed #444; margin-top: 4mm; padding-top: 2mm; }
+.scoring table { margin: 2.2mm 0 3mm; }
+.scoring td { height: 7.5mm; }
+.scoring li { margin-bottom: 1mm; }
+@media screen { body { max-width: 180mm; padding-top: 12mm; margin: 0 auto; } .sheet { margin-bottom: 12mm; } }
+@media print { * { print-color-adjust: economy; } a { color: #111; text-decoration: none; } }
+</style></head><body><section class="sheet plan" aria-label="حزمة المعلّم: تجربة «كسور وجذور»"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>حزمة المعلّم: تجربة «كسور وجذور»</h1></header><p class="credits">مشروع كسور وجذور • إعداد أ. أمل عبدالله العفيفي • إشراف أ.د. مجدي سعيد عقل</p><div class="print-guide"><strong>دليل الطباعة</strong><p>النموذج أ: الصفحتان <b>٢ و٣</b>، والنموذج ب: الصفحتان <b>٤ و٥</b>. اطبع للطالب النموذج المقرّر في كل مرة فقط. مفتاح الحل في الصفحة <b>٦</b>، والصفحات <b>٧–١١</b> سجلات واستمارات. يمكن طباعة كل نموذج على وجهَي ورقة واحدة.</p></div><p>نماذج للطباعة والتعبئة، وليست نتائج دراسة. أبلغت معدّة المشروع عن تجربة أولية مع أربعة طلبة ثم صف كامل، وتجربة هاتف دون اتصال. لا يتوافر قياس قبلي/بعدي موثّق لتلك التجارب؛ لا تُسجّل نتائج افتراضية.</p><h2>خطة تطبيق قصيرة</h2><table>
+<thead>
+<tr class="header">
+<th>البيانات التي يكملها المعلم</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>نسخة الموقع أو الفرع المختبَر وتاريخ التطبيق</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>الفئة وسبب اختيارها، دون أسماء</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>عدد المشاركين، وعدد الحاضرين في التطبيقين</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>وقت التدريب الفعلي، والمفاهيم والمحطات المستخدمة</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>الأجهزة ونسخة المتصفح ونمط الاتصال</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>تسهيلات القراءة أو الحركة، وأي اختلاف في ظروف التطبيق</td>
+<td>__________</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>حدّد المفاهيم المطلوب تتبّعها، وأعطِ كل طالب رمزًا لا يكشف هويته (مثل ط–٠١). استخدم الرمز نفسه في النموذجين. لا تطلب أسماء أو أصواتًا أو صورًا أو معرّفات الطلبة. اتّبع ضوابط المدرسة والموافقة المناسبة، واحتفظ بالورق أو الملف محليًا لدى المعلّم في مكان مقيّد الوصول.</li>
+<li>طبّق <strong>النموذج أ قبل التعلّم</strong> و<strong>النموذج ب بعده</strong>. إذا أمكن، بدّل الترتيب لدى نصف الصف (ب ثم أ) وسجّل ذلك لتخفيف أثر اختلاف الصياغة. لا تعطِ الحلول بين التطبيقين. لا تعرض أسئلة الورقة كنشاط تدريبي في الموقع.</li>
+<li>وفّر نفس تعليمات العمل والزمن التقريبي (١٥–٢٠ دقيقة دليل للتنظيم لا مهلة إنجاز إجبارية) والتسهيلات في المرتين. يمكن قراءة السؤال كما هو أو السماح بإجابة شفهية موثّقة، لكن لا تفسّر معنى البسط أو المقام ولا تُلمِّح إلى الحل. دوّن أي مساعدة تغيّر استقلالية الإجابة.</li>
+<li>بعد الورقة القبلية، دع الطلبة يعملون في الرحلة بحسب نقطة الاستكشاف المقترحة. راقب عينات من أداء مستقل وبعد تلميح وعند الانتقال إلى سؤال جديد. لا تجمع نقاط الشهادة والجواز مع نتائج ورقة القياس.</li>
+<li>بعد التطبيق البعدي، صحّح النموذجين بالمحك نفسه. قدّم المراجعة فرديًا بعد جمع الورقتين. اعرض نتائج الصف مجمّعة، واحذف الربط بأفراد الصف عند الانتهاء وفق ضوابط المدرسة.</li>
+</ol>
+<footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>١</span></footer></section><section class="sheet student" aria-label="النموذج أ — ورقة الطالب (١ من ٢)"><header><div class="kicker">ورقة الطالب • تُطبع من دون صفحات المعلّم</div><h1>النموذج أ — ورقة الطالب (١ من ٢)</h1></header><div class="identity"><span>رمز الطالب: <b></b></span><span>التاريخ: <b></b></span></div><p class="instructions">اقرأ السؤال كاملًا. اكتب أو ارسم لتوضّح فكرتك. اكتب البسط فوق الخط والمقام تحته.</p><article class="question"><div class="qnum">١</div><div class="question-body"><p>شريطان متماثلان، طول كل منهما ١٨ وحدة. وضع أحمد علامتين عند ٦ و١٢ على الأول، ووضعت مريم علامتين عند ٥ و١١ على الثاني. أيّهما قسّم شريطه إلى ثلاثة أجزاء متساوية؟ اكتب أطوال القطع التي تؤيّد قرارك.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٢</div><div class="question-body"><p>أُخذ جزء واحد من كلّ شيء بعد تقسيمه إلى أجزاء متساوية: لوح ورق من أربعة أجزاء، وكيس حبّات من ثلاثة أجزاء، وبساط من جزأين. اكتب اسم حصة كلٍّ منها: <strong>نصف، ثلث، ربع</strong>.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٣</div><div class="question-body"><p>في معرض صفّي، استُخدمت أربع بطاقات من إحدى عشرة بطاقة متماثلة. اكتب الكسر. ماذا يعدّ العدد فوق الخط؟ وماذا يعدّ العدد تحته؟</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٤</div><div class="question-body"><p>مثّل <strong><span class="frac" dir="ltr"><span>٦</span><span>١١</span></span></strong> بنقش المربعات. لا تغيّر عدد أجزاء الشريط. كم مربعًا بقي بلا نقش؟</p><div class="squares" aria-label="أحد عشر مربعًا فارغًا"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div aria-hidden="true" class="work"><div></div><div></div></div></div></article><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٢</span></footer></section><section class="sheet student" aria-label="النموذج أ — ورقة الطالب (٢ من ٢)"><header><div class="kicker">ورقة الطالب • متابعة</div><h1>النموذج أ — ورقة الطالب (٢ من ٢)</h1></header><div class="identity"><span>رمز الطالب: <b></b></span><span>التاريخ: <b></b></span></div><p class="instructions">اقرأ السؤال كاملًا. اكتب أو ارسم لتوضّح فكرتك. اكتب البسط فوق الخط والمقام تحته.</p><article class="question"><div class="qnum">٥</div><div class="question-body"><p>أخذت نور ثلاث قطع من سبع قطع متساوية، وأخذ عمر ثلاث قطع من عشر قطع متساوية. إذا كان الكلّان بالحجم نفسه، أيّ الحصتين أكبر؟ اشرح السبب أو ارسمه.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٦</div><div class="question-body"><p>يغطي نقشٌ <strong><span class="frac" dir="ltr"><span>٦</span><span>١٥</span></span></strong> من مساحة لوحة. اكتب كسرًا مكافئًا في أبسط صورة. اشرح ما فعلته في البسط والمقام.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٧</div><div class="question-body"><p>جدار من ١٣ بلاطة متساوية. لُوّنت ٥ بلاطات ثم لُوّنت ٤ أخرى. ما الكسر الملوّن الآن؟ بعد إزالة اللون عن بلاطتين ملونتين، ما الكسر الذي بقي ملوّنًا؟ اذكر لماذا بقي المقام نفسه.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div></div></div></article><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٣</span></footer></section><section class="sheet student" aria-label="النموذج ب — ورقة الطالب (١ من ٢)"><header><div class="kicker">ورقة الطالب • تُطبع من دون صفحات المعلّم</div><h1>النموذج ب — ورقة الطالب (١ من ٢)</h1></header><div class="identity"><span>رمز الطالب: <b></b></span><span>التاريخ: <b></b></span></div><p class="instructions">اقرأ السؤال كاملًا. اكتب أو ارسم لتوضّح فكرتك. اكتب البسط فوق الخط والمقام تحته.</p><article class="question"><div class="qnum">١</div><div class="question-body"><p>شريطان متماثلان، طول كل منهما ٢١ وحدة. وضعت سارة علامتين عند ٦ و١٤ على الأول، ووضع ياسر علامتين عند ٧ و١٤ على الثاني. أيّهما قسّم شريطه إلى ثلاثة أجزاء متساوية؟ اكتب أطوال القطع التي تؤيّد قرارك.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٢</div><div class="question-body"><p>أُخذ جزء واحد من كلّ شيء بعد تقسيمه إلى أجزاء متساوية: لوحة من ثلاثة أجزاء، وسلة ثمار من جزأين، وورقة من أربعة أجزاء. اكتب اسم حصة كلٍّ منها: <strong>نصف، ثلث، ربع</strong>.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٣</div><div class="question-body"><p>في معرض المدرسة، استُخدمت خمس قطع من اثنتي عشرة قطعة قماش متماثلة. اكتب الكسر. ماذا يعدّ العدد فوق الخط؟ وماذا يعدّ العدد تحته؟</p><div aria-hidden="true" class="work"><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٤</div><div class="question-body"><p>مثّل <strong><span class="frac" dir="ltr"><span>٨</span><span>١٢</span></span></strong> بنقش المربعات. لا تغيّر عدد أجزاء الشريط. كم مربعًا بقي بلا نقش؟</p><div class="squares" aria-label="اثنا عشر مربعًا فارغًا"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div aria-hidden="true" class="work"><div></div><div></div></div></div></article><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٤</span></footer></section><section class="sheet student" aria-label="النموذج ب — ورقة الطالب (٢ من ٢)"><header><div class="kicker">ورقة الطالب • متابعة</div><h1>النموذج ب — ورقة الطالب (٢ من ٢)</h1></header><div class="identity"><span>رمز الطالب: <b></b></span><span>التاريخ: <b></b></span></div><p class="instructions">اقرأ السؤال كاملًا. اكتب أو ارسم لتوضّح فكرتك. اكتب البسط فوق الخط والمقام تحته.</p><article class="question"><div class="qnum">٥</div><div class="question-body"><p>أخذت ربى أربع قطع من إحدى عشرة قطعة متساوية، وأخذ سالم أربع قطع من تسع قطع متساوية. إذا كان الكلّان بالحجم نفسه، أيّ الحصتين أكبر؟ اشرح السبب أو ارسمه.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٦</div><div class="question-body"><p>يغطي نقشٌ <strong><span class="frac" dir="ltr"><span>٨</span><span>١٤</span></span></strong> من مساحة لوحة. اكتب كسرًا مكافئًا في أبسط صورة. اشرح ما فعلته في البسط والمقام.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div></div></div></article><article class="question"><div class="qnum">٧</div><div class="question-body"><p>جدار من ١٥ بلاطة متساوية. لُوّنت ٦ بلاطات ثم لُوّنت ٥ أخرى. ما الكسر الملوّن الآن؟ بعد إزالة اللون عن ثلاث بلاطات ملونة، ما الكسر الذي بقي ملوّنًا؟ اذكر لماذا بقي المقام نفسه.</p><div aria-hidden="true" class="work"><div></div><div></div><div></div><div></div></div></div></article><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٥</span></footer></section><section class="sheet key" aria-label="مفتاح الحل ومحك التصحيح"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>مفتاح الحل ومحك التصحيح</h1></header><p>لكل بند صفر أو ١ أو ٢، والمجموع <strong>١٤</strong>. تُقبل التفسيرات الصحيحة بالرسم أو الكلام، ولا يؤثر شكل الخط أو استعمال أرقام عربية أو هندية على التصحيح. اترك الغياب <strong>غير متوفر</strong> لا صفرًا. ترصد علامة الصفر أداءً شوهد فعلًا.</p>
+<table>
+<thead>
+<tr class="header">
+<th>المفهوم</th>
+<th>حل أ</th>
+<th>حل ب</th>
+<th>المحك المشترك</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>١. تساوي الأجزاء</td>
+<td>أحمد: ٦ + ٦ + ٦. البديل: ٥ + ٦ + ٧.</td>
+<td>ياسر: ٧ + ٧ + ٧. البديل: ٦ + ٨ + ٧.</td>
+<td>٢ للاختيار الصحيح وتبريره بأطوال أو رسم معلوم المقياس؛ ١ للاختيار الصحيح دون تبرير؛ ٠ خلاف ذلك.</td>
+</tr>
+<tr class="even">
+<td>٢. الأجزاء المسمّاة</td>
+<td>ربع، ثلث، نصف.</td>
+<td>ثلث، نصف، ربع.</td>
+<td>٢ إذا صحّت الثلاثة؛ ١ إذا صحّ اثنان؛ ٠ إذا صحّ واحد أو لم يصحّ أيٌّ منها.</td>
+</tr>
+<tr class="odd">
+<td>٣. البسط والمقام</td>
+<td><span class="frac" dir="ltr"><span>٤</span><span>١١</span></span>: ٤ للبطاقات المستعملة و١١ للبطاقات كلّها.</td>
+<td><span class="frac" dir="ltr"><span>٥</span><span>١٢</span></span>: ٥ للقطع المستعملة و١٢ للقطع كلّها.</td>
+<td>٢ للكسر الصحيح وبيان معنى موضعَي العددين؛ ١ إذا صحّ الكسر وحده أو صحّ بيان المعنيين وحده؛ ٠ خلاف ذلك.</td>
+</tr>
+<tr class="even">
+<td>٤. بناء التمثيل</td>
+<td>٦ من ١١ منقوشة؛ بقي ٥.</td>
+<td>٨ من ١٢ منقوشة؛ بقي ٤.</td>
+<td>٢ لبناء صحيح وذكر الباقي؛ ١ لتحقّق أحدهما فقط؛ ٠ خلاف ذلك.</td>
+</tr>
+<tr class="odd">
+<td>٥. المقارنة</td>
+<td>نور؛ <span class="frac" dir="ltr"><span>٣</span><span>٧</span></span> أكبر من <span class="frac" dir="ltr"><span>٣</span><span>١٠</span></span>. القطعة من سبع أكبر مع ثبات الكل.</td>
+<td>سالم؛ <span class="frac" dir="ltr"><span>٤</span><span>٩</span></span> أكبر من <span class="frac" dir="ltr"><span>٤</span><span>١١</span></span>. القطعة من تسع أكبر مع ثبات الكل.</td>
+<td>٢ لاختيار الحصة الأكبر مع تبرير سليم أو نموذج واضح؛ ١ لاختيار صحيح دون تبرير؛ ٠ خلاف ذلك.</td>
+</tr>
+<tr class="even">
+<td>٦. التكافؤ والتبسيط</td>
+<td><span class="frac" dir="ltr"><span>٢</span><span>٥</span></span>؛ تقسيم البسط والمقام على ٣.</td>
+<td><span class="frac" dir="ltr"><span>٤</span><span>٧</span></span>؛ تقسيم البسط والمقام على ٢.</td>
+<td>٢ لكسر في أبسط صورة مع تفسير العملية نفسها للعددين؛ ١ لصواب أحد المطلبين؛ ٠ خلاف ذلك.</td>
+</tr>
+<tr class="odd">
+<td>٧. العمليات بمقام موحّد</td>
+<td>بعد الإضافة <span class="frac" dir="ltr"><span>٩</span><span>١٣</span></span> وبعد المسح <span class="frac" dir="ltr"><span>٧</span><span>١٣</span></span>؛ الكل ١٣ بلاطة لم يتغيّر.</td>
+<td>بعد الإضافة <span class="frac" dir="ltr"><span>١١</span><span>١٥</span></span> وبعد المسح <span class="frac" dir="ltr"><span>٨</span><span>١٥</span></span>؛ الكل ١٥ بلاطة لم يتغيّر.</td>
+<td>٢ لناتجين صحيحين وتفسير المقام الثابت؛ ١ إذا صحّ ناتج واحد على الأقل دون استيفاء المطلب كاملًا؛ ٠ إذا لم يصحّ الناتجان.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>المواضع الرقمية في هذه الورقة مستقلة عن بنك الموقع. لا تعرِض مفاتيح الحل للطلبة قبل إكمال النموذجين.</p>
+</blockquote>
+<footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٦</span></footer></section><section class="sheet observe" aria-label="بطاقة ملاحظة أثناء الرحلة"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>بطاقة ملاحظة أثناء الرحلة</h1></header><p>رمز الطالب: _________ التاريخ: _________ المحطة: _________ المفهوم: _________ الجهاز: _________</p>
+<table>
+<thead>
+<tr class="header">
+<th>ما الذي لاحظته؟</th>
+<th>شاهد مختصر بلا اسم أو صورة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>اختار مسارًا أو تمثيلًا مناسبًا دون مساعدة / بعد توجيه.</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>ما الخطأ المفاهيمي تحديدًا؟ (تساوي الأجزاء، عكس البسط والمقام، كِبر المقام، تغيير المقام عند الحساب، غيره).</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>أي تلميح أو نشاط تأسيسي استُخدم؟ ما الذي غيّره الطالب بعده؟</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>هل حلّ سؤالًا جديدًا من النمط نفسه دون تلميح؟ ما الشاهد؟</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>هل استطاع قراءة السؤال والتحكم بالصوت والحركة دون أن تحجبه مكافأة أو شخصية؟</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>أين تعثّر التنقّل أو اللمس أو الوصول إلى زر المساعدة؟</td>
+<td>__________</td>
+</tr>
+</tbody>
+</table>
+<p>يمكن تسجيل مستوى <strong>مستقل / بعد تلميح / احتاج إعادة شرح / لم يُلاحظ</strong> بدل تحويل بطاقة الملاحظة إلى امتحان إضافي.</p>
+<div class="longnotes"><h2>مثال من إجابة مستقلة أو سؤال يستحق المتابعة</h2><div class="work"><div></div><div></div><div></div></div></div><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٧</span></footer></section><section class="sheet attention" aria-label="ملاحظة التشتت وتوقيت المكافأة"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>ملاحظة التشتت وتوقيت المكافأة</h1></header><p><strong>الرمز:</strong> __________ <strong>المحطة:</strong> __________ <strong>الجهاز/وضع التركيز:</strong> __________ <strong>المكافأة أو الجواز الذي ظهر:</strong> __________</p>
+<ul>
+<li><strong>قبل ظهور الشارة أو فتح الجواز/العلامة المرجعية:</strong> راقب سؤالًا واحدًا، من قراءة تعليماته إلى تسليم الإجابة. لا تتعمد فتح المكافأة في منتصف السؤال، ولا تغير إعدادات الطالب أثناء القياس.</li>
+<li><strong>بعد ظهور الشارة أو زيارة الجواز/العلامة المرجعية والعودة:</strong> راقب سؤالًا من النمط نفسه بأعداد أخرى. سجّل هل عاد الطالب إلى مكانه، وهل احتاج إلى إعادة قراءة التعليمة. إذا لم تظهر مكافأة، سجّل «لم يُلاحظ» بدل افتعال الحالة.</li>
+<li>سجّل ما رأيته لا ما تظن أن الطالب شعر به. تُستخدم الأعداد للملاحظة لا لتقييم سرعة التلميذ. راعِ اختلاف السؤال أو الإعداد، ولا تعزُ أيّ فرق إلى المكافأة وحدها من هاتين الملاحظتين.</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>مؤشر مرصود</th>
+<th>قبل الشارة/العلامة المرجعية</th>
+<th>بعد فتحها والعودة للمهمة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>مرات ترك السؤال أو تحويل الانتباه إلى الجواز/الشجرة/المكافأة</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>مرات إعادة قراءة التعليمة أو سؤال المعلّم «أين كنت؟»</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>هل حُجب جزء من السؤال أو زرّه؟ (نعم / لا / لم يُلاحظ)</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>هل عاد إلى السؤال مستقلاً، مع توجيه، أم تعذّرت العودة؟</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>هل تداخل صوت أو حركة مع قراءة السؤال أو الإجابة؟</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>كيف وصف الطالب جهد التركيز؟ (يسير / متوسط / صعب / لم يصفه)</td>
+<td>__________</td>
+<td>__________</td>
+</tr>
+</tbody>
+</table>
+<p><strong>شاهد وصفي مختصر:</strong> _________________________________________________________</p>
+<p><strong>ما الذي يستحق تجربةً لاحقة؟</strong> ________________________________________________</p>
+<footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٨</span></footer></section><section class="sheet surveys" aria-label="استبانتا الطالب والمعلّم"><header><div class="kicker">استمارات استخدام • لا تُكتب أسماء أو بيانات تعريف</div><h1>استبانتا الطالب والمعلّم</h1></header><div class="survey-block"><h2>استبانة الطالب</h2><p>اختر إجابة لكل عبارة. يمكن للمعلّم قراءة الاستبانة وتسجيل إجابتك دون اسم. هذه الاستبانة ليست علامة.</p><table><tr><th scope="col">تقديري لكل عبارة</th><th scope="col">نعم</th><th scope="col">إلى حدّ ما</th><th scope="col">لا</th></tr><tr><td>عرفت أين أبدأ وكيف أعود إلى التدريب.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>ساعدني الرسم أو النشاط على رؤية الفرق بين الجزء والكل.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>فهمت سبب الخطأ من التلميح، من دون أن يكشفه لي مباشرة.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>وجدت أن السؤال بعد التدريب يشبه الفكرة التي تعلمتها بأرقام أخرى.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>استطعت القراءة أو الاستماع والتحكم بالصوت أو الحركة كما أحتاج.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr></table><p>أكثر نشاط ساعدني ولماذا: __________</p><p>شيء أربكني أو أقترح تغييره: __________</p></div><div class="survey-block"><h2>استبانة المعلّم</h2><p>ضع إشارة في الخانة المناسبة. سجّل وصفًا قصيرًا لتحسين النشاط أو الإتاحة عند الحاجة.</p><table><tr><th scope="col">تقديري لكل عبارة</th><th scope="col">واضح</th><th scope="col">جزئي</th><th scope="col">غير واضح</th><th scope="col">لم أجرّب</th></tr><tr><td>ارتباط المحطة بالهدف الذي اخترته.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>اختلاف الشواهد بين الأداء المستقل والأداء بعد تلميح.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>فائدة العلاج في معالجة الخطأ لا تكرار السؤال نفسه.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>سهولة الوصول إلى الأزرار وقراءة الكسور خلال الحصة.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>توافق مسار التحدّي والنجاح مع مستوى الطلبة.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr><tr><td>ملاءمة العروض التراثية وتوقيت المكافآت دون تشتيت المهمة.</td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td><td><span class="choice-mark">○</span></td></tr></table><p>مفهوم يحتاج وقتًا أو نموذجًا إضافيًا: __________</p><p>ملاحظة تقنية قابلة لإعادة الاختبار (الجهاز/الخطوة/ما حدث): __________</p></div><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>٩</span></footer></section><section class="sheet offline" aria-label="بطاقة التحقق من العمل دون اتصال"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>بطاقة التحقق من العمل دون اتصال</h1></header><p>يستخدم المعلّم جهاز اختبار أو اسمًا مستعارًا. لا تُمسح ملفات أو شهادات طلبة لاختبار التنزيل. سجّل <strong>نجح / لم ينجح / لم يُختبر</strong> مع نوع الجهاز، المتصفح، وهل فتح من المتصفح أو رمز التثبيت.</p>
+<table>
+<thead>
+<tr class="header">
+<th>خطوة الاختبار</th>
+<th>الحال أو الملاحظة</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>جهاز أو ملف اختبار جديد عبر الإنترنت: يمكن بدء الرحلة قبل اختيار تنزيل حزمة العمل دون اتصال.</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>اختر تجهيز الرحلة من أدواتها وسجّل ظهور رسالة الجاهزية؛ لم يعتمد التحضير على وسائط غير متاحة.</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>فعّل وضع الطيران، وأغلق الرحلة تمامًا ثم افتحها من الأيقونة أو من الرابط السابق.</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>استعد اسمك المستعار وتقدّمك المحلي، وافتح محطة وحكاية، وشغّل تسجيلًا جرّبته مسبقًا.</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>اضغط خيارًا أو ابنِ تمثيلًا لكسر دون اتصال؛ أعد فتح الرحلة للتأكد من حفظه.</td>
+<td>__________</td>
+</tr>
+<tr class="even">
+<td>إن كان ملف الاختبار مؤهلًا للتحدّي، أجرِ محاولة، ثم أعدها: لا كشف قبل التسليم، والنتيجة محفوظة، والأرقام ومكان الحل مختلفان في الإعادة.</td>
+<td>__________</td>
+</tr>
+<tr class="odd">
+<td>بعد إعادة الاتصال، افحص أن ترقية الإصدار لا تمحو أختامًا أو شهادة سابقة. لا تعتبر محاكاة حجم الهاتف بديلًا عن تجربة Safari على iPhone أو Chromium على Android.</td>
+<td>__________</td>
+</tr>
+</tbody>
+</table>
+<p>نوع الجهاز: __________ المتصفح: __________ رمز التثبيت أم متصفح؟ __________</p><div class="longnotes"><h2>خطوة المشكلة أو اختلاف الجهاز</h2><div class="work"><div></div><div></div><div></div></div></div><footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>١٠</span></footer></section><section class="sheet scoring" aria-label="سجل الدرجات والتحليل المقترن"><header><div class="kicker">للمعلّم فقط • لا تُسلّم للطلبة</div><h1>سجل الدرجات والتحليل المقترن</h1></header><p>انسخ الجدول الأول أو أضف صفوفًا إذا تجاوز عدد المشاركين المساحة المتاحة. لا تُلحق بالأسماء أو الرموز معلومة تعريفية أخرى.</p>
+<table>
+<thead>
+<tr class="header">
+<th>رمز</th>
+<th>ترتيب النموذجين</th>
+<th style="text-align: right;">قبلي من ١٤</th>
+<th style="text-align: right;">بعدي من ١٤</th>
+<th style="text-align: right;">الفرق (بعدي − قبلي)</th>
+<th>شرط أو مساعدة أو نقص</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>عدد المشاركين:</strong> ____ · <strong>عدد الأزواج الصالحة للمقارنة:</strong> ____ · <strong>الحالات الناقصة ولماذا إن عُرف:</strong> ____</li>
+<li><strong>متوسط القبلي للأزواج نفسها:</strong> ____ · <strong>متوسط البعدي للأزواج نفسها:</strong> ____ · <strong>متوسط الفروق:</strong> ____</li>
+<li><strong>عدد من تحسنوا / لم تتغير درجتهم / انخفضت:</strong> ____ / ____ / ____</li>
+<li><strong>أقوى مفهوم ظهر فيه انتقال أو تحسّن:</strong> ____ · <strong>مفهوم ما زال يحتاج دعمًا:</strong> ____</li>
+</ul>
+<p>إذا جمعت درجات البنود، احسب لكل مفهوم متوسطه القبلي والبعدي <strong>للطلبة ذوي الدرجتين في البند نفسه</strong>، واذكر عددهم في كل مقارنة:</p>
+<table>
+<thead>
+<tr class="header">
+<th>المفهوم</th>
+<th style="text-align: right;">عدد الأزواج</th>
+<th style="text-align: right;">متوسط قبلي (٠–٢)</th>
+<th style="text-align: right;">متوسط بعدي (٠–٢)</th>
+<th style="text-align: right;">فرق المتوسطين</th>
+<th>شاهد نوعي</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>تساوي الأجزاء</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>النصف والثلث والربع</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>البسط والمقام</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>التمثيل</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>المقارنة</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>التكافؤ</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>الجمع والطرح</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>صياغة الإفادة بعد التطبيق:</strong> «شارك ___ طلبة، وتوافرت درجتان قابلتان للمقارنة لدى ___. تغيّر متوسط هذا الصف من ___ إلى ___ من ١٤ في ظل ___. لاحظ المعلّم ___. تحتاج النتيجة إلى الحذر بسبب ___». هذه مقارنة صفية وصفية، وقد يتأثر الفرق بالممارسة أو التدريس أو تفاوت النموذجين أو الغياب. لا تثبت أن الموقع وحده سبّب التغير ولا تعمَّم خارج الصف دون تصميم مناسب.</p>
+<footer><span>كسور وجذور • حزمة التقويم الصفّي</span><span>١١</span></footer></section></body></html>

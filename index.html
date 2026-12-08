@@ -168,6 +168,11 @@
     .map-piece[aria-pressed="true"] { background:#148080; border-color:#0F3D3E; color:white; }
     .map-piece:disabled { opacity:.9; }
     .map-mission-feedback { min-height:26px; line-height:1.7; font-size:14px; font-weight:700; color:#0F3D3E; }
+    #profilePinForm label { display:block; margin-block:.4rem .17rem; font-weight:700; }
+    #profilePinForm input { width:min(100%,14rem); min-height:44px; padding:.4rem .6rem; border:2px solid #92795d; border-radius:.55rem; background:#fff; color:#17352a; }
+    #profilePinCurrentGroup[hidden], #profilePinNewGroup[hidden] { display:none!important; }
+    #profilePinForm small { display:block; margin-block:.5rem; }
+    #profilePinError { min-height:1.6em; color:#84243a; }
     .island-certificate { padding:18px; text-align:center; border:1px solid #E2BD5C; border-radius:18px; background:#FFF9E5; color:#6C4A0B; }
     body.high-contrast .map-mission,body.high-contrast .map-stamp { background:#fff; color:#111; border:2px solid #111; }
     body.high-contrast .map-piece[aria-pressed="true"] { background:#111 !important; color:#fff !important; }
@@ -815,15 +820,45 @@
   <dialog id="privacyDialog" class="data-privacy-dialog" aria-labelledby="privacyDialogTitle" dir="rtl">
     <h2 id="privacyDialogTitle" class="text-lg font-extrabold" tabindex="-1">خصوصية رحلة التعلّم</h2>
     <p>يمكنك اختيار اسم مستعار. اسمك وتسجّلك والتقدّم في الرحلة تبقى في هذا المتصفّح ولا تُرسل إلى خادم.</p>
-    <p>هذا ليس حسابًا محميًا بكلمة مرور. على الجهاز المشترك قد يتمكّن من يعرف الاسم المستعار من فتح رحلته. استخدم اسمًا مستعارًا غير شخصي أو ملف متصفّح منفصل.</p>
+    <p>يمكنك حماية ملفك برمز رقمي اختياري. الملف بلا رمز يمكن فتحه بالاسم المستعار. القفل يمنع الفتح من واجهة الرحلة فقط، ولا يشفّر ملفات الجهاز ولا يغني عن حساب آمن. استخدم ملف متصفّح منفصلًا إذا كنت تحتاج خصوصية أعلى.</p>
+    <p id="profilePinUnavailable" hidden>إعداد الرمز غير متاح في هذا المتصفّح. افتح الموقع في متصفّح حديث يدعم الحماية المحلية.</p>
     <div id="privacyActive" hidden><p>الملف النشط: <strong id="privacyActiveName"></strong></p>
-      <button type="button" id="privacyDeleteChoose" class="tatreez-secondary" onclick="confirmProfilePrivacy()">مسح بيانات هذا الملف</button></div>
+      <p id="profilePinState"></p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="profilePinManage" class="tatreez-secondary" onclick="openProfilePinSettings()">إضافة رمز رقمي</button>
+        <button type="button" id="profilePinRemove" class="tatreez-secondary" onclick="openProfilePinSettings(true)" hidden>إزالة الرمز</button>
+        <button type="button" id="profilePinLock" class="tatreez-secondary" onclick="lockActiveProfile()" hidden>قفل الملف الآن</button>
+        <button type="button" id="privacyDeleteChoose" class="tatreez-secondary" onclick="confirmProfilePrivacy()">مسح بيانات هذا الملف</button>
+      </div></div>
     <div id="privacyConfirm" class="privacy-confirm" hidden>
       <p>سيُحذف تقدّم هذا الملف وأختامه وشهادته وهداياه المحفوظة في هذا المتصفّح، ولا يمكن التراجع. لن تُحذف ملفات الطلبة الآخرين أو موارد العمل دون إنترنت.</p>
       <button type="button" id="privacyDeleteConfirm" class="btn-primary" onclick="removeProfilePrivacy()">أؤكّد مسح هذا الملف</button>
       <button type="button" class="tatreez-secondary" onclick="cancelProfilePrivacy()">إلغاء المسح</button>
     </div>
     <button type="button" class="tatreez-secondary" onclick="document.getElementById('privacyDialog').close()">إغلاق</button>
+  </dialog>
+
+  <dialog id="profilePinDialog" class="data-privacy-dialog" aria-labelledby="profilePinTitle" dir="rtl">
+    <h2 id="profilePinTitle" class="text-lg font-extrabold" tabindex="-1">رمز ملف التقدّم</h2>
+    <p id="profilePinIntro"></p>
+    <form id="profilePinForm" class="space-y-2" autocomplete="off" novalidate>
+      <div id="profilePinCurrentGroup" hidden>
+        <label for="profilePinCurrent">الرمز الحالي</label>
+        <input id="profilePinCurrent" name="current-pin" type="password" inputmode="numeric" dir="ltr" maxlength="8" autocomplete="off">
+      </div>
+      <div id="profilePinNewGroup" hidden>
+        <label for="profilePinNew">الرمز الجديد</label>
+        <input id="profilePinNew" name="new-pin" type="password" inputmode="numeric" dir="ltr" maxlength="8" autocomplete="off">
+        <label for="profilePinRepeat">أعد كتابة الرمز الجديد</label>
+        <input id="profilePinRepeat" name="repeat-pin" type="password" inputmode="numeric" dir="ltr" maxlength="8" autocomplete="off">
+        <small>من ٤ إلى ٨ أرقام. لا تستخدم رمز هاتفك أو حسابك الشخصي.</small>
+      </div>
+      <p id="profilePinError" role="status" aria-live="polite"></p>
+      <div class="flex flex-wrap gap-2">
+        <button id="profilePinSubmit" class="btn-primary" type="submit">متابعة</button>
+        <button id="profilePinCancel" class="tatreez-secondary" type="button">إلغاء</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Modal: Teacher Guide -->
@@ -849,7 +884,7 @@
             <li>يفتح التحدّي بعد إتقان ٥ مفاهيم أو إنجاز ٤ محطات تعليمية. يمنح الشهادة والهدية والختم عند بلوغ ٨٠٪ على الأقل (٦ من ٧). راجع النتيجة ثم اختر تدريبًا مرتبطًا بالخطأ قبل محاولة جديدة.</li>
           </ol>
           <p class="mt-3"><a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor#readme" target="_blank" rel="noopener">دليل المعلم الكامل</a> ·
-            <a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor/blob/main/FIELD-TRIAL.md" target="_blank" rel="noopener">نموذج التوثيق الصفّي</a></p>
+            <a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor/blob/main/docs/FIELD-TRIAL.pdf" target="_blank" rel="noopener">حزمة التطبيق الصفّي للطباعة (PDF)</a></p>
         </div>
       </div>
     </div>
@@ -976,14 +1011,118 @@
       const listenBtn = document.querySelector('#stageContainer [onclick="toggleListenAudio()"]');
       if(listenBtn){listenBtn.textContent='▶';listenBtn.setAttribute('aria-label','تشغيل المسألة الصوتية');listenBtn.closest('.playing')?.classList.remove('playing');}
     }
+    let profilePinAction=null, profilePinBusy=false, profilePinWantsResume=false;
     function openProfilePrivacy() {
-      const active=FractionJourney.activeProfileName || '';
+      const active=FractionJourney.isCurrentName ? FractionJourney.activeProfileName || '' : '';
+      const protectedProfile=!!active && FractionJourney.pinEnabled;
+      const available=FractionJourney.profileProtectionAvailable;
+      document.getElementById('profilePinUnavailable').hidden=!!available;
+      document.getElementById('profilePinState').textContent=protectedProfile ?
+        'الحماية المحلية مفعّلة. سيُطلب الرمز عند فتح الملف مجددًا.' : 'الملف مفتوح بالاسم المستعار فقط.';
+      document.getElementById('profilePinManage').textContent=protectedProfile ? 'تغيير الرمز' : 'إضافة رمز رقمي';
+      document.getElementById('profilePinManage').hidden=!available;
+      document.getElementById('profilePinRemove').hidden=!available || !protectedProfile;
+      document.getElementById('profilePinLock').hidden=!protectedProfile;
       document.getElementById('privacyActive').hidden=!active;
       document.getElementById('privacyActiveName').textContent=active;
       document.getElementById('privacyConfirm').hidden=true;
       document.getElementById('privacyDeleteChoose').hidden=false;
       document.getElementById('privacyDialog').showModal();
       document.getElementById('privacyDialogTitle').focus();
+    }
+    function showProfilePinDialog(action) {
+      const pinDialog=document.getElementById('profilePinDialog');
+      if (pinDialog.open && profilePinBusy) return;
+      const effectiveMode=action.mode;
+      const auth=effectiveMode==='unlock'||effectiveMode==='change'||effectiveMode==='remove';
+      const creating=effectiveMode==='add'||effectiveMode==='change';
+      const title={unlock:'فتح ملف التقدّم',add:'حماية ملف التقدّم',change:'تغيير الرمز الرقمي',remove:'إزالة الرمز الرقمي'}[effectiveMode];
+      const detail={unlock:'أدخل رمز الملف لتستعيد تقدّمك. إذا لم يكن هذا ملفك، اختر اسمًا مستعارًا آخر.',
+        add:'الحماية اختيارية وتعمل على هذا الجهاز فقط.',
+        change:'أدخل الرمز الحالي ثم اختر رمزًا مختلفًا.',
+        remove:'بعد الإزالة يمكن أن يُفتح الملف بالاسم المستعار دون رمز. أدخل رمزك الحالي للتأكيد.'}[effectiveMode];
+      profilePinAction=action;
+      document.getElementById('profilePinForm').reset();
+      document.getElementById('profilePinError').textContent='';
+      document.getElementById('profilePinTitle').textContent=title;
+      document.getElementById('profilePinIntro').textContent=detail;
+      document.getElementById('profilePinCurrentGroup').hidden=!auth;
+      document.getElementById('profilePinNewGroup').hidden=!creating;
+      document.getElementById('profilePinSubmit').textContent=effectiveMode==='unlock'?'فتح الملف':effectiveMode==='remove'?'أزِل الرمز':'احفظ الرمز';
+      if (!pinDialog.open) pinDialog.showModal();
+      document.getElementById(auth?'profilePinCurrent':'profilePinNew').focus();
+    }
+    window.requestFractionProfileUnlock=({name,destination,reason,available,error})=>{
+      if(available===false) { showToast(error || 'هذا الملف مقفل. استخدم متصفّحًا حديثًا يدعم فكّ القفل المحلي.'); return; }
+      stopAllLearningAudio();
+      if(document.getElementById('privacyDialog').open) document.getElementById('privacyDialog').close();
+      showProfilePinDialog({mode:'unlock',name,destination,reason,resume:profilePinWantsResume});
+    };
+    function openProfilePinSettings(removal=false) {
+      if (!FractionJourney.isCurrentName || !FractionJourney.activeProfileName || !FractionJourney.profileProtectionAvailable) return;
+      const mode=removal?'remove':FractionJourney.pinEnabled?'change':'add';
+      document.getElementById('privacyDialog').close();
+      showProfilePinDialog({mode,name:FractionJourney.activeProfileName});
+    }
+    async function submitProfilePin(event) {
+      event.preventDefault();
+      const action=profilePinAction;
+      if (!action || profilePinBusy) return;
+      const dialog=document.getElementById('profilePinDialog');
+      const msg=document.getElementById('profilePinError');
+      const existing=document.getElementById('profilePinCurrent').value;
+      const next=document.getElementById('profilePinNew').value;
+      const repeated=document.getElementById('profilePinRepeat').value;
+      const normalize=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+      if ((action.mode==='add'||action.mode==='change') && normalize(next)!==normalize(repeated)) {
+        msg.textContent='الرمزان الجديدان غير متطابقين.';
+        document.getElementById('profilePinRepeat').focus();
+        return;
+      }
+      if(action.mode!=='unlock' && action.name!==FractionJourney.activeProfileName) {
+        msg.textContent='تغيّر الملف النشط. أغلق النافذة وافتح إعدادات الملف الصحيح.';return;
+      }
+      profilePinBusy=true;
+      document.getElementById('profilePinSubmit').disabled=true;
+      document.getElementById('profilePinCancel').disabled=true;
+      msg.textContent='جارٍ التحقق…';
+      let result;
+      try {
+        if(action.mode==='unlock') result=await FractionJourney.unlockProfile(action.name,existing);
+        else if(action.mode==='remove') result=await FractionJourney.removeProfilePin(existing,action.name);
+        else result=await FractionJourney.setProfilePin(next,existing,action.name);
+      } catch (_) { result={ok:false,error:'تعذّر إتمام العملية في هذا المتصفّح.'}; }
+      profilePinBusy=false;
+      document.getElementById('profilePinSubmit').disabled=false;
+      document.getElementById('profilePinCancel').disabled=false;
+      if (!result?.ok) {
+        msg.textContent=result?.error || 'تعذّر التحقق من الرمز.';
+        return;
+      }
+      dialog.close();
+      if(action.mode==='unlock') {
+        if (!FractionJourney.isCurrentName) {
+          state.studentName=action.name;
+          if(!FractionJourney.start(action.destination||2)) return;
+        }
+        reconcileFinalHistory();
+        if (action.resume && FractionJourney.hasJourney) FractionJourney.resume();
+        else if (typeof action.destination==='number') goToStage(action.destination);
+        else goToStage(2);
+        return;
+      }
+      openProfilePrivacy();
+      document.getElementById('profilePinState').textContent=action.mode==='remove'?
+        'أزيل الرمز. يفتح الملف الآن بالاسم المستعار.':'حُفظ الرمز على هذا الجهاز. يمكنك قفل الملف قبل تركه.';
+    }
+    function lockActiveProfile() {
+      stopAllLearningAudio();
+      if(!FractionJourney.lockProfile()) return;
+      document.getElementById('privacyDialog').close();
+      document.dispatchEvent(new Event('fraction-profile-lock'));
+      goToStage(1);
+      document.getElementById('studentWelcomeName')?.focus({preventScroll:true});
+      showToast('قُفل ملف التقدّم. أدخل رمزه لفتحه من جديد.');
     }
     function confirmProfilePrivacy() {
       if(!FractionJourney.activeProfileName) return;
@@ -1635,7 +1774,7 @@
         '<p class="journey-finish-note">ابدأ ملف رحلتك بالاسم المستعار أولًا لعرض تقدّمك وأختامك هنا.</p>';
       return `<div class="passport-front-spread">${renderPassportCover()}<div class="passport-front-intro flex gap-3 items-center mb-4"><div class="passport-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
-</svg></div><div><p class="text-sm font-extrabold text-[#0F3D3E]">${state.studentName?escapeStudentText(state.studentName)+'، ':''}كل محطة حكاية وإنجاز!</p><p class="text-xs text-[#42685B] mt-1">${renderPassportProgress()}</p></div></div></div>${renderJourneyGuide()}<div class="passport-grid">${JourneyProgress.seals.map(stage=>{const done=state.completedTasks.has(stage.id);return `<button class="passport-stamp ${done?'earned':''}" onclick="closeModal('passportModal');goToStage(${stage.id})" aria-label="${stage.title}، ${done?'ختم مكتسب':stage.task}${stage.star?'، نجمة تشجيع':''}"><span class="stamp-icon" aria-hidden="true">${stage.icon}</span><strong>${stage.title}</strong><small>${done?'✓ ختم الإنجاز':stage.task}${stage.star?' · نجمة تشجيع ⭐':''}</small></button>`;}).join('')}</div>${RootsGift.collection()}${FractionJourney.passport()}`;
+</svg></div><div><p class="text-sm font-extrabold text-[#0F3D3E]">${state.studentName?escapeStudentText(state.studentName)+'، ':''}كل محطة حكاية وإنجاز!</p><p class="text-xs text-[#42685B] mt-1">${renderPassportProgress()}</p></div></div></div>${renderJourneyGuide()}<div class="passport-grid">${JourneyProgress.seals.map(stage=>{const done=state.completedTasks.has(stage.id);return `<button class="passport-stamp ${done?'earned':''}" onclick="closeModal('passportModal');goToStage(${stage.id})" aria-label="${stage.title}، ${done?'ختم الإنجاز':stage.task}${stage.star?'، نجمة تشجيع':''}"><span class="stamp-icon" aria-hidden="true">${stage.icon}</span><strong>${stage.title}</strong><small>${done?'<span aria-hidden="true">✓</span> ختم الإنجاز':stage.task}${stage.star?' · نجمة تشجيع ⭐':''}</small></button>`;}).join('')}</div>${RootsGift.collection()}${FractionJourney.passport()}`;
     }
     function openPassport() {document.getElementById('passportContent').innerHTML=renderPassport();openModal('passportModal');if(!calm&&!access.manualAudio)playKasroonVoice('passport-guide');}
     let graduationTimer=null;
@@ -1811,6 +1950,8 @@
       quizSubmitted: false,
       finalAssessment: null,
       finalProof: null,
+      stationOptionSeed: null,
+      matchingAttempt: 0,
       studentName: '',
       certificateName: null,
       encouragementEnabled: true,
@@ -2117,12 +2258,12 @@
     ];
 
     // ---------- Progress & Stars ----------
-    function markTaskComplete(sealId) {
+    function markTaskComplete(sealId, options={}) {
       if (!JourneyProgress.seal(sealId) || (sealId===9 && !hasJourneyCertificate())) return;
       state.completedTasks.add(sealId);
       updateChrome();
       FractionJourney.save();
-      const passport=document.getElementById('passportModal');if(passport && !passport.classList.contains('hidden'))document.getElementById('passportContent').innerHTML=renderPassport();
+      const passport=document.getElementById('passportModal');if(!options.keepPassportView && passport && !passport.classList.contains('hidden'))document.getElementById('passportContent').innerHTML=renderPassport();
     }
 
     function updateChrome() {
@@ -2140,7 +2281,7 @@
         const active = s.id === state.currentStage;
         const isDone = JourneyProgress.completeStation(s.id,currentSeals);
         return `
-          <button onclick="goToStage(${s.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+          <button onclick="goToStage(${s.id})" ${active?'aria-current="step"':''} class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
             active
               ? 'bg-[#0F3D3E] text-white shadow-sm'
               : 'bg-transparent hover:bg-[#F4EFE4] text-[#374151]'
@@ -2148,7 +2289,7 @@
             <span class="flex items-center gap-2">
               <span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${
                 active ? 'bg-[#D96B43] text-white' : 'bg-[#F4EFE4] text-[#0F3D3E]'
-              }">${String(index+1).padStart(2,"0")}</span>
+              }">${FractionJourney.ar(String(index+1).padStart(2,"0"))}</span>
               <span>${s.title}</span>
             </span>
             <span aria-hidden="true">${isDone ? '✅' : s.icon}</span>${isDone ? '<span class="sr-only">أكملت مهام المحطة</span>' : ''}
@@ -2428,7 +2569,8 @@
     function beginNamedJourney(event) {
       event.preventDefault();
       if (FractionJourney.isCurrentName && FractionJourney.hasJourney) return FractionJourney.resume();
-      goToStage(2);
+      profilePinWantsResume=true;
+      try { goToStage(2); } finally { profilePinWantsResume=false; }
     }
     function renderStage1() {
       return `
@@ -2667,6 +2809,23 @@
 
     function renderStage3() { return KasBook.render(); }
 
+    // Stored display order changes only at a new question/attempt; handlers use original option IDs.
+    function stationOptionOrder(key,values,attempt=0) {
+      if(!Number.isInteger(state.stationOptionSeed)) {
+        state.stationOptionSeed=window.crypto?.getRandomValues ?
+          crypto.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random()*0x100000000);
+      }
+      let mix=state.stationOptionSeed>>>0;
+      for(const letter of key)mix=Math.imul(mix^letter.charCodeAt(0),0x01000193)>>>0;
+      const out=values.map((value,index)=>({value,index}));
+      for(let i=out.length-1;i>0;i--) {
+        mix=(Math.imul(mix,1664525)+1013904223)>>>0;
+        const j=mix%(i+1);
+        [out[i],out[j]]=[out[j],out[i]];
+      }
+      const offset=(Number.isInteger(attempt) && attempt>=0 ? attempt : 0)%(out.length||1);
+      return out.slice(offset).concat(out.slice(0,offset));
+    }
     // Stage 4: Matching Game
     function renderStage4() {
       return `
@@ -2689,11 +2848,11 @@
             <!-- Right Column: Fractions -->
             <div class="space-y-3">
               <div class="text-xs font-extrabold text-[#148080] text-center">الكسور</div>
-              ${MATCH_ITEMS.map(item => {
+              ${stationOptionOrder('match-fractions',MATCH_ITEMS,state.matchingAttempt).map(({value:item}) => {
                 const matched = state.matchedIds.has(item.id);
                 const selected = state.selectedRight === item.id;
                 return `
-                  <button onclick="pickMatchRight('${item.id}')" ${matched ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 flex items-center justify-between transition ${
+                  <button onclick="pickMatchRight('${item.id}')" aria-pressed="${selected}" ${matched ? 'disabled' : ''} class="w-full p-4 rounded-2xl border-2 flex items-center justify-between transition ${
                     matched ? 'bg-[#E6F4EE] border-[#1E7E5C] opacity-75' :
                     selected ? 'bg-[#D96B43]/10 border-[#D96B43]' :
                     'bg-white border-[#E6E1D6] hover:border-[#0F3D3E]'
@@ -2708,12 +2867,13 @@
             <!-- Left Column: Visuals -->
             <div class="space-y-3">
               <div class="text-xs font-extrabold text-[#148080] text-center">الرسومات</div>
-              ${MATCH_LEFT_ORDER.map(id => {
+              ${stationOptionOrder('match-pictures',MATCH_LEFT_ORDER,state.matchingAttempt).map(({value:id},position) => {
                 const item = MATCH_ITEMS.find(x => x.id === id);
                 const matched = state.matchedIds.has(item.id);
                 const selected = state.selectedLeft === item.id;
                 return `
-                  <button aria-label="رسم يمثل ${item.num} من ${item.den} أجزاء متساوية" onclick="pickMatchLeft('${item.id}')" ${matched ? 'disabled' : ''} class="w-full p-2.5 rounded-2xl border-2 flex items-center justify-center transition ${
+                  <button aria-label="الرسم ${FractionJourney.ar(position+1)}؛ قرص بأجزاء متساوية. بالترتيب: ${Array.from({length:item.den},(_,i)=>i<item.num?'مظلّل':'غير مظلّل').join('، ')}."
+                    onclick="pickMatchLeft('${item.id}')" aria-pressed="${selected}" ${matched ? 'disabled' : ''} class="w-full p-2.5 rounded-2xl border-2 flex items-center justify-center transition ${
                     matched ? 'bg-[#E6F4EE] border-[#1E7E5C] opacity-75' :
                     selected ? 'bg-[#D96B43]/10 border-[#D96B43]' :
                     'bg-white border-[#E6E1D6] hover:border-[#0F3D3E]'
@@ -2784,6 +2944,7 @@
       }
     }
     function resetMatch() {
+      state.matchingAttempt=(Number.isInteger(state.matchingAttempt)?state.matchingAttempt:0)+1;
       state.matchedIds.clear();
       state.matchFeedback = '';
       state.selectedLeft = null;
@@ -2851,7 +3012,7 @@
               <button onclick="readKasroonHint('${tab.hint}')" class="px-3 py-1 rounded-xl bg-[#FEF9C3] text-xs font-bold text-[#854D0E]">💡 تلميح</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              ${tab.options.map((opt, idx) => {
+              ${stationOptionOrder('read-'+state.readTab,tab.options).map(({value:opt,index:idx},position) => {
                 const letters = ['أ', 'ب', 'ج'];
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
@@ -2860,7 +3021,7 @@
                 }
                 return `
                   <button onclick="answerRead(${idx})" class="p-3 rounded-xl border-2 text-sm font-bold flex items-center gap-2 transition ${cls}">
-                    <span class="w-6 h-6 rounded-full bg-white border border-current flex items-center justify-center text-xs">${letters[idx]}</span>
+                    <span class="w-6 h-6 rounded-full bg-white border border-current flex items-center justify-center text-xs">${letters[position]}</span>
                     <span>${formatFractionOption(opt)}</span>
                   </button>
                 `;
@@ -2915,11 +3076,11 @@
               <h3 class="text-sm font-extrabold text-[#0F3D3E]">جرّب بناء كسرك بنفسك:</h3>
               <div>
                 <label class="text-xs font-bold text-[#148080]">البسط: ${state.labNum}</label>
-                <input type="range" min="0" max="${state.labDen}" value="${state.labNum}" oninput="updateLabFrac(this.value, state.labDen)" class="w-full accent-[#D96B43]" />
+                <input id="labNumerator" aria-label="البسط" type="range" min="0" max="${state.labDen}" value="${state.labNum}" oninput="updateLabFrac(this.value, state.labDen)" class="w-full accent-[#D96B43]" />
               </div>
               <div>
                 <label class="text-xs font-bold text-[#0F3D3E]">المقام: ${state.labDen}</label>
-                <input type="range" min="1" max="10" value="${state.labDen}" oninput="updateLabFrac(Math.min(state.labNum, this.value), this.value)" class="w-full accent-[#0F3D3E]" />
+                <input id="labDenominator" aria-label="المقام" type="range" min="1" max="10" value="${state.labDen}" oninput="updateLabFrac(Math.min(state.labNum, this.value), this.value)" class="w-full accent-[#0F3D3E]" />
               </div>
             </div>
             <div class="flex flex-col items-center gap-2 bg-[#FAF8F3] rounded-2xl p-3 border border-[#E6E1D6]">
@@ -2948,7 +3109,7 @@
             </div>
             <p class="text-sm font-extrabold text-[#0F3D3E]">${ex.prompt}</p>
             <div class="grid grid-cols-3 gap-2.5">
-              ${ex.options.map((opt, idx) => {
+              ${stationOptionOrder('lab-'+state.labTab,ex.options).map(({value:opt,index:idx}) => {
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
                   if (idx === ex.correct && ans===ex.correct) cls = 'bg-[#E6F4EE] border-[#1E7E5C] text-[#1E7E5C]';
@@ -2968,17 +3129,15 @@
       const ex = LAB_EXERCISES[state.labTab];
       adaptiveRecord(idx===ex.correct,idx===ex.correct?'أحسنت! يمكنك تجربة تحدٍ جديد.':(state.labTab===0?(idx===0?'جمعت المقامين أيضًا؛ المقام يصف حجم الأجزاء ولا يتغير.':'راجع جمع البسطين فقط.'):(idx===1?'لا نطرح المقامين، فالمقام يصف حجم القطعة.':'المطلوب طرح البسطين لا جمعهما.')));
       state.labAnswers[state.labTab] = idx;
+      const labCompleted=LAB_EXERCISES.every((exercise,index)=>state.labAnswers[index]===exercise.correct);
       if (idx === ex.correct) {
         playSuccessSound();
-        showToast('ممتاز! إجابة صحيحة 👏');
+        showToast(labCompleted&&!state.completedTasks.has(6)?'أحسنت! أكملت المختبر.':'ممتاز! إجابة صحيحة.');
       } else {
         playErrorSound();
         showToast('تذكّر: المقام الموحّد لا يتغير!');
       }
-      if (LAB_EXERCISES.every((exercise,index)=>state.labAnswers[index]===exercise.correct)) {
-        if (!state.stars.has('lab')) showToast('أنهيت المختبر بنجاح وحصلت على نجمة ⭐');
-        markTaskComplete(6);
-      }
+      if (labCompleted) markTaskComplete(6);
       renderStage();
       updateChrome();
     }
@@ -3005,13 +3164,15 @@
           <p id="orderGoal" class="text-sm leading-relaxed text-[#315748]"><strong>هدفي:</strong> أقارن الكسور وأرتّبها من الأصغر إلى الأكبر.</p>
           <p class="text-sm font-bold text-[#374151]">${ch.title}</p>
 
+          <span id="orderRemoveAction" class="sr-only">إزالة هذه البطاقة من الترتيب.</span>
+          <span id="orderAddAction" class="sr-only">إضافة هذه البطاقة إلى الترتيب.</span>
           <!-- Assembly Zone -->
           <div class="rounded-2xl border-2 border-dashed border-[#148080] bg-[#FAF8F3] p-4 min-h-[96px] flex flex-wrap items-center justify-center gap-3">
             ${state.orderPlaced.length === 0 ? `<span class="text-xs font-bold text-[#9CA3AF]">انقر على بطاقات الكسور في الأسفل لترتيبها هنا من الأصغر (يمين) إلى الأكبر (يسار)</span>` : ''}
             ${state.orderPlaced.map(id => {
               const item = ch.items.find(x => x.id === id);
               return `
-                <button onclick="removeOrderTile('${id}')" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#0F3D3E] shadow-sm text-lg font-extrabold text-[#0F3D3E] hover:bg-red-50">
+                <button aria-describedby="orderRemoveAction" onclick="removeOrderTile('${id}')" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#0F3D3E] shadow-sm text-lg font-extrabold text-[#0F3D3E] hover:bg-red-50">
                   ${fracHTML(item.num, item.den)}
                 </button>
               `;
@@ -3024,7 +3185,7 @@
               const item = ch.items.find(x => x.id === id);
               const used = state.orderPlaced.includes(id);
               return `
-                <button onclick="addOrderTile('${id}')" ${used ? 'disabled' : ''} class="px-5 py-3 rounded-2xl border-2 text-lg font-extrabold transition ${
+                <button aria-describedby="orderAddAction" onclick="addOrderTile('${id}')" ${used ? 'disabled' : ''} class="px-5 py-3 rounded-2xl border-2 text-lg font-extrabold transition ${
                   used ? 'opacity-30 bg-gray-100 border-gray-200' : 'bg-white border-[#D96B43] text-[#0F3D3E] hover:bg-[#D96B43]/10'
                 }">
                   ${fracHTML(item.num, item.den)}
@@ -3046,8 +3207,17 @@
     }
 
     function setOrderChallenge(idx) { state.orderChallenge = idx; state.orderPlaced = []; state.orderFeedback = ''; renderStage(); }
-    function addOrderTile(id) { playClickSound(); if (!state.orderPlaced.includes(id)) state.orderPlaced.push(id); state.orderFeedback = ''; renderStage(); }
-    function removeOrderTile(id) { playClickSound(); state.orderPlaced = state.orderPlaced.filter(x => x !== id); state.orderFeedback = ''; renderStage(); }
+    function addOrderTile(id) {
+      const active=document.activeElement?.getAttribute('onclick')===`addOrderTile('${id}')`;
+      playClickSound(); if (!state.orderPlaced.includes(id)) state.orderPlaced.push(id);
+      state.orderFeedback=''; renderStage();
+      if(active) document.querySelector('#stageContainer button[onclick^="addOrderTile"]:not(:disabled),#stageContainer button[onclick="checkOrder()"]')?.focus({preventScroll:true});
+    }
+    function removeOrderTile(id) {
+      const active=document.activeElement?.getAttribute('onclick')===`removeOrderTile('${id}')`;
+      playClickSound(); state.orderPlaced=state.orderPlaced.filter(x=>x!==id); state.orderFeedback=''; renderStage();
+      if(active) document.querySelector(`#stageContainer [onclick="addOrderTile('${id}')"]`)?.focus({preventScroll:true});
+    }
     function resetOrder() { state.orderPlaced = []; state.orderFeedback = ''; renderStage(); }
     function explainOrderError(ch, placed) {
       const items = placed.map(id => ch.items.find(item => item.id === id));
@@ -3197,10 +3367,10 @@
               <h2 class="text-xl font-extrabold text-[#0F3D3E]">مسائل كلامية صوتية</h2>
             </div>
             <div class="flex gap-2">
-              ${LISTEN_TABS.map((_, idx) => `
-                <button onclick="setListenTab(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${
+              ${LISTEN_TABS.map((entry, idx) => `
+                <button aria-pressed="${state.listenTab===idx}" aria-label="${FractionJourney.ar(idx+1)}: ${entry.title}" onclick="setListenTab(${idx})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${
                   state.listenTab === idx ? 'bg-[#0F3D3E] text-white' : 'bg-[#F4EFE4] text-[#0F3D3E]'
-                }">${idx + 1}</button>
+                }">${FractionJourney.ar(idx+1)}</button>
               `).join('')}
             </div>
           </div>
@@ -3222,7 +3392,7 @@
                 <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
                 <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
               </div>
-              <button onclick="toggleListenRate()" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">${state.listenRate}x</button>
+              <button aria-label="سرعة الاستماع: ${FractionJourney.ar(state.listenRate).replace('.','٫')} مرة" onclick="toggleListenRate()" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold">${FractionJourney.ar(state.listenRate).replace('.','٫')}×</button>
             </div>
           </div>
 
@@ -3230,15 +3400,13 @@
 
           <!-- Collapsible Transcript -->
           <div>
-            <button onclick="toggleTranscript()" class="text-xs font-extrabold text-[#148080] flex items-center gap-1">
+            <button aria-expanded="${state.listenTranscriptOpen}" aria-controls="listeningTranscript" onclick="toggleTranscript()" class="text-xs font-extrabold text-[#148080] flex items-center gap-1">
               <span>${state.listenTranscriptOpen ? '▼' : '◀'}</span>
               <span>عرض نص المسألة المكتوب</span>
             </button>
-            ${state.listenTranscriptOpen ? `
-              <div class="mt-2 rounded-xl bg-[#F4EFE4] border border-[#E6E1D6] p-3.5 text-sm leading-relaxed text-[#374151]">
-                ${tab.transcript}
-              </div>
-            ` : ''}
+            <div id="listeningTranscript" ${state.listenTranscriptOpen?'':'hidden'} class="mt-2 rounded-xl bg-[#F4EFE4] border border-[#E6E1D6] p-3.5 text-sm leading-relaxed text-[#374151]">
+              ${tab.transcript}
+            </div>
           </div>
 
           ${calm&&!calmListen?calmStepNav('listen',false):''}
@@ -3250,7 +3418,7 @@
               <button onclick="readKasroonHint('${tab.hint}')" class="px-2.5 py-1 rounded-xl bg-[#FEF9C3] text-xs font-bold text-[#854D0E]">💡 تلميح</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              ${tab.options.map((opt, idx) => {
+              ${stationOptionOrder('listening-'+state.listenTab,tab.options).map(({value:opt,index:idx},position) => {
                 const letters = ['أ', 'ب', 'ج'];
                 let cls = 'bg-[#FAF8F3] border-[#E6E1D6] text-[#0F3D3E]';
                 if (ans !== null) {
@@ -3259,7 +3427,7 @@
                 }
                 return `
                   <button onclick="answerListen(${idx})" class="p-3 rounded-xl border-2 font-extrabold text-sm flex items-center gap-2 ${cls}">
-                    <span class="w-6 h-6 rounded-full bg-white border border-current flex items-center justify-center text-xs">${letters[idx]}</span>
+                    <span class="w-6 h-6 rounded-full bg-white border border-current flex items-center justify-center text-xs">${letters[position]}</span>
                     <span dir="ltr">${formatFractionOption(opt)}</span>
                   </button>
                 `;
@@ -3357,7 +3525,7 @@
       return `<div class="space-y-2.5" role="group" aria-label="خيارات الإجابة">
         ${q.options.map((opt,i)=>{
           const widths=q.diagrams?.[i];
-          const accessible=widths?'الخيار '+letters[i]+'؛ عروض الأجزاء من اليمين إلى اليسار: '+widths.map(FractionJourney.ar).join('، ')+' وحدات.':'';
+          const accessible=widths?letters[i]+' '+opt+'؛ عروض الأجزاء من اليمين إلى اليسار: '+widths.map(FractionJourney.ar).join('، ')+' وحدات.':'';
           return `<button type="button" onclick="selectQuizOption(${i})" aria-pressed="${chosen===i}"
             ${accessible?'aria-label="'+escapeStudentText(accessible)+'"':''}
             class="final-choice ${chosen===i?'final-choice-selected':''}">
@@ -3782,6 +3950,11 @@
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       bindKasroonSpeakingAnimation();
+      const pinDialog=document.getElementById('profilePinDialog');
+      document.getElementById('profilePinForm').addEventListener('submit',submitProfilePin);
+      document.getElementById('profilePinCancel').addEventListener('click',()=>pinDialog.close());
+      pinDialog.addEventListener('cancel',e=>{if(profilePinBusy)e.preventDefault();});
+      pinDialog.addEventListener('close',()=>{document.getElementById('profilePinForm').reset();profilePinAction=null;});
       syncCalm();
       applyAccess();
       try {
@@ -3798,5 +3971,5 @@
       if (isFirstSiteVisit()) startIntroSequence(true);
     });
   </script>
-<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/journey.js"></script><script src="learning/precache.js"></script><script src="learning/offline.js"></script></body>
+<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/profile-lock.js"></script><script src="learning/journey.js"></script><script src="learning/precache.js"></script><script src="learning/offline.js"></script></body>
 </html>
