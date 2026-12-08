@@ -8,6 +8,8 @@ window.FractionContent = (() => {
     selected: 'بعد عدّ أجزاء الكل، عدّ الأجزاء ذات النقش فقط.',
     largerDen: 'إذا كان الكل بالحجم نفسه، فزيادة عدد الأجزاء تجعل القطعة الواحدة أصغر.',
     largerNum: 'ارسم الكسرين على شريطين متساويين. قارن الطول المغطّى، فقد تختلف أحجام القطع.',
+    reasoning: 'ترتيبك صحيح. راجع البسوط والمقامات: أي الوصفين أو الأوصاف يطابق ما تراه؟',
+    adjacent: 'عدد الأجزاء صحيح. اجعلها متجاورةً لتظهر الحصة في قطعة واحدة.',
     equivalent: 'اضرب أو اقسم البسط والمقام بالعدد نفسه حتى تبقى المساحة المغطّاة كما هي.',
     denominator: 'القطع بقيت بالحجم نفسه. اجمع أو اطرح عدد القطع المختارة وأبقِ المقام كما هو.',
     operation: 'حدّد ما أُضيف وما أُخذ أولًا. مثّل كل خطوة بقطع من الكل نفسه.'
@@ -227,5 +229,73 @@ window.FractionContent = (() => {
     }
     throw new Error('مفهوم غير معروف: ' + id);
   }
-  return { errors, concepts, sets, diagnostic, comparisonChecks, variation, variantCount };
+  const performanceCount = 18;
+  function performance(id, level, variant) {
+    const step = (variant % performanceCount + performanceCount) % performanceCount;
+    const d = 4 + step % 5;
+    const n = 1 + Math.floor(step / 3) % (d - 2);
+    const styles = ['في مشغل التطريز', 'في دار الجدة', 'في مهرجان القرية'];
+    const context = styles[Math.floor(step / 6)];
+    const task = (text, work, visual) => ({text:context + ': ' + text, work, visual});
+    if (id === 'equal') {
+      const groups = 2 + (step + level) % 3;
+      const size = 2 + Math.floor(step / 3) % 3;
+      return task('ضع علامات القطع على القماش ليصبح ' + groups + ' أجزاء متساوية في العرض.',
+        {type:'equal', total:groups * size, groups});
+    }
+    if (id === 'unit') {
+      const groups = 2 + (step + level) % 3;
+      const size = 1 + Math.floor(step / 3) % 3;
+      const names = {2:'النصف',3:'الثُّلث',4:'الرُّبع'};
+      return task('لوّن أجزاء متجاورة لتكوّن ' + names[groups] + ' من الشريط.',
+        {type:'paint', total:groups * size, target:size, error:'names', contiguous:true});
+    }
+    if (id === 'terms') {
+      const filled = level === 2 ? n + 1 : n;
+      return task('اكتب البسط والمقام لتمثيل الأجزاء المنقوشة في الشريط.',
+        {type:'terms', total:d, target:filled},split(filled,d));
+    }
+    if (id === 'representation') {
+      const added = level === 2 ? 1 : 0;
+      return task(added ? 'كان مطرّزًا ' + fraction(n + added,d) + ' من الشريط. امحُ نقش جزء واحد ثم مثّل المقدار الباقي.' :
+        'لوّن الأجزاء اللازمة لتمثيل الكسر ' + fraction(n,d) + '.',
+        {type:'paint',total:d,target:n,initial:added ? n + added : 0,error:'selected'});
+    }
+    if (id === 'equivalent') {
+      const denominator = 2 + (step + level) % 3;
+      const factor = 2 + Math.floor(step / 3) % 2;
+      const selected = 1 + (Math.floor(step / 2) + level) % (denominator - 1);
+      return task('لوّن في الشريط الجديد مساحة تساوي المساحة المنقوشة في نموذجك. الكلّان بالطول نفسه.',
+        {type:'paint',total:denominator * factor,target:selected * factor,error:'equivalent'},
+        split(selected,denominator));
+    }
+    if (id === 'compare') {
+      const base = 3 + step % 5;
+      const same = level === 0;
+      const unit = level === 1;
+      const values = same ? [[1,base],[2,base],[3,base]] : unit ? [[1,base],[1,base + 1],[1,base + 2]] :
+        [[1,2],[base - 1,base],[base,base + 1]];
+      const rotation = 1 + (step % (values.length - 1));
+      const fractions = [...values.slice(rotation),...values.slice(0,rotation)];
+      const ordered = fractions.map((_,i) => i).sort((i,j) =>
+        fractions[i][0] * fractions[j][1] - fractions[j][0] * fractions[i][1]);
+      const reasons = [
+        'لها مقامات متساوية، فالقطعة بالحجم نفسه في كل كسر؛ أقارن عدد القطع.',
+        'لها البسط نفسه وهو واحد؛ القطعة الواحدة تصغر عندما يزداد عدد الأجزاء المتساوية.',
+        'لا يتساوى البسط ولا المقام، فأمثّل الكسور على أشرطة متساوية الطول وأقارن المقدار المغطّى.'
+      ];
+      return task('رتّب الكسور من الأصغر إلى الأكبر، ثم اختر التفسير الذي يصف علاقة بسطها ومقاماتها.',
+        {type:'order',fractions,ordered,reasons,reason:level});
+    }
+    if (id === 'operations') {
+      const take = level === 2 || level === 1 && step % 2 === 1;
+      const initial = take ? n + 1 : n;
+      const target = take ? n : n + 1;
+      return task('يُمثّل النموذج ' + fraction(initial,d) + ' من قطعة القماش. ' +
+        (take ? 'أزل جزءًا من النقش.' : 'أضف جزءًا إلى النقش.') + ' عدّل النموذج ليظهر الناتج.',
+        {type:'paint',total:d,target,initial,error:'operation'});
+    }
+    throw new Error('مفهوم غير معروف: ' + id);
+  }
+  return { errors, concepts, sets, diagnostic, comparisonChecks, variation, variantCount, performance, performanceCount };
 })();

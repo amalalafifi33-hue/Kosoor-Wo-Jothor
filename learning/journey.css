@@ -34,6 +34,18 @@
   border:2px solid #803952;
 }
 .high-contrast .fj-build-row button[aria-pressed=true] { background:#000; color:#fff; border-color:#000; }
+.fj-performance input {
+  min-block-size:44px;
+  inline-size:4.3rem;
+  padding:.3rem .5rem;
+  border:1px solid currentColor;
+  border-radius:.55rem;
+  background:#fff;
+  color:#173a32;
+}
+.fj-performance select { max-inline-size:100%; inline-size:min(100%,33rem); }
+.fj-performance p[role=status]:empty { display:none; }
+.fj-performance .fj-build-row .fraction { margin:0; }
 .fj-feedback:not(:empty) { background:#f3f0db; padding:.65rem; border-inline-start:.25rem solid #627448; margin-block:.7rem; }
 .fj-passport { margin-top:1rem; }
 .fj-passport li { display:flex; flex-wrap:wrap; gap:.25rem .75rem; border-bottom:1px solid #c8b8a0; padding-block:.35rem; }

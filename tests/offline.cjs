@@ -5,6 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const workerSource = fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+const clientSource = fs.readFileSync(path.join(__dirname,'../learning/offline.js'),'utf8');
+const releaseManifest = fs.readFileSync(path.join(__dirname,'../learning/precache.js'),'utf8');
 const root = 'https://journey.example/repo/';
 const prefix = 'kosoor-wo-jothor:/repo/:';
 const packageFiles = {'index.html':90,'audio/clip.mp3':6,'book/book.js':7,'sw.js':3};
@@ -40,14 +42,20 @@ function worker(caches,release) {
   const requests = [];
   let offline = false;
   let badPath = null;
+  let servedRelease = release;
+  let holdPath = null;
   let claimed = false;
   const network = async input => {
     const url = typeof input === 'string' ? input : input.url;
     requests.push(url);
     if (offline) throw Error('Offline');
+    if (holdPath && url.endsWith(holdPath.path)) {
+      holdPath.entered();
+      await holdPath.released;
+    }
     if (url.endsWith(badPath || '/not-a-file')) return new Response('',{status:500});
     if (url === root) return new Response(home + release,{headers:{'Content-Type':'text/html'}});
-    if (url.endsWith('learning/precache.js')) return new Response(manifestText(release));
+    if (url.endsWith('learning/precache.js')) return new Response(manifestText(servedRelease));
     if (url.endsWith('/audio/clip.mp3')) return new Response(media,{headers:{'Content-Type':'audio/mpeg'}});
     return new Response('asset');
   };
@@ -73,9 +81,20 @@ function worker(caches,release) {
     isClaimed:()=>claimed,
     offline:()=>{offline=true;},
     fail:path=>{badPath=path;},
-    async message(type) {
+    useManifest:alternate=>{servedRelease=alternate;},
+    hold(path) {
+      let entered,release;
+      const pending = new Promise(resolve=>{entered=resolve;});
+      const released = new Promise(resolve=>{release=resolve;});
+      holdPath = {path,entered,released};
+      return {pending,release};
+    },
+    async message(type,onProgress) {
       let response;
-      await lifecycle('message',{type},[{postMessage:value=>{response=value;}}]);
+      await lifecycle('message',{type},[{postMessage:value=>{
+        if (value?.type === 'journey-offline-progress') onProgress?.(value);
+        else response=value;
+      }}]);
       return JSON.parse(JSON.stringify(response));
     },
     async receive(relative,{mode='cors',headers={}}={}) {
@@ -97,6 +116,19 @@ async function seedLegacy(caches,release,complete=true) {
 }
 
 (async () => {
+  const pageContext = vm.createContext({
+    TextEncoder,Intl,navigator:{},document:{addEventListener() {}},
+    window:{addEventListener() {},matchMedia:()=>({matches:false,addEventListener() {}})}
+  });
+  vm.runInContext(releaseManifest,pageContext);
+  vm.runInContext(clientSource,pageContext);
+  const manifest = pageContext.JOURNEY_CACHE;
+  const declared = pageContext.window.JourneyOffline.packageInfo(manifest);
+  const expectedBytes = Buffer.byteLength(releaseManifest)+Object.values(manifest.files).reduce((sum,size)=>sum+size,0);
+  assert.equal(declared.bytes,expectedBytes);
+  assert.equal(declared.files,Object.keys(manifest.files).length+1);
+  console.log('PASS exact pre-download size includes the listed assets plus the generated manifest itself');
+
   const one = '1111111111111111';
   const two = '2222222222222222';
   const caches = cacheStorage();
@@ -111,9 +143,27 @@ async function seedLegacy(caches,release,complete=true) {
   fresh.requests.length=0;
   console.log('PASS fresh visit controls the page without downloading any offline asset');
 
-  const prepareOutcomes = await Promise.all(Array.from({length:2},()=>fresh.message('journey-offline-prepare')));
+  const progress = [[],[]];
+  const totalFiles = Object.keys(packageFiles).length+1;
+  const hold = fresh.hold('audio/clip.mp3');
+  function saveProgress(i) {
+    return event => {
+      assert.equal(event.totalFiles,totalFiles);
+      progress[i].push(event.completedFiles);
+    };
+  }
+  const firstTransfer = fresh.message('journey-offline-prepare',saveProgress(0));
+  await hold.pending;
+  const secondTransfer = fresh.message('journey-offline-prepare',saveProgress(1));
+  await new Promise(resolve=>setImmediate(resolve));
+  hold.release();
+  const prepareOutcomes = await Promise.all([firstTransfer,secondTransfer]);
   assert.deepEqual(prepareOutcomes,[{ok:true,ready:true},{ok:true,ready:true}]);
-  assert.equal(fresh.requests.length,Object.keys(packageFiles).length+1);
+  assert.equal(fresh.requests.length,totalFiles);
+  assert.deepEqual(progress[0],Array.from({length:totalFiles+1},(_,i)=>i));
+  assert.ok(progress[1][0]>=1);
+  assert.equal(progress[1].at(-1),totalFiles);
+  assert.deepEqual(progress[1],[...progress[1]].sort((a,b)=>a-b));
   fresh.offline();
   assert.match(await (await fresh.receive('',{mode:'navigate'})).text(),new RegExp(one));
   const audio = await fresh.receive('audio/clip.mp3',{headers:{Range:'bytes=0-1'}});
@@ -121,7 +171,7 @@ async function seedLegacy(caches,release,complete=true) {
   assert.equal(audio.headers.get('Content-Range'),'bytes 0-1/6');
   assert.equal(await audio.text(),'12');
   assert.equal((await fresh.receive('audio/clip.mp3',{headers:{Range:'bytes=30-31'}})).status,416);
-  console.log('PASS explicit request caches one complete copy; offline navigation and Safari-style byte range work');
+  console.log('PASS concurrent callers share one download and get accurate progress; offline navigation and audio ranges work');
 
   const update = worker(caches,two);
   await update.install();
@@ -137,6 +187,11 @@ async function seedLegacy(caches,release,complete=true) {
 
   const oldCaches = cacheStorage();
   await seedLegacy(oldCaches,one);
+  const publicationMismatch = worker(oldCaches,two);
+  publicationMismatch.useManifest(one);
+  await assert.rejects(publicationMismatch.install());
+  assert.deepEqual(publicationMismatch.requests,[root+'learning/precache.js']);
+  assert.equal(await oldCaches.has(prefix+one+':part0'),true);
   const broken = worker(oldCaches,two);
   broken.fail('audio/clip.mp3');
   await assert.rejects(broken.install());

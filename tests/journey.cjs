@@ -58,7 +58,9 @@ function verifyEngine() {
   track(restored,{id:'a',correct:false,level:0});
   for (const id of ['b','c','d']) track(restored,{id,correct:true,level:0});
   track(restored,{id:'a',correct:true,level:2});
-  assert.equal(restored.items.find(item=>item.id==='a').assisted,false);
+  assert.equal(restored.items.find(item=>item.id==='a').assisted,true);
+  assert.notEqual(status(restored),2);
+  track(restored,{id:'new-olive',correct:true,level:2});
   assert.equal(status(restored),2);
   assert.equal(growth({concepts:{restored}}),6);
   console.log('PASS four independent items including an Olive challenge, excluding assisted and station evidence; earlier mastery milestones remain');
@@ -117,7 +119,21 @@ async function start(page,name,pattern) {
 async function correctPracticePrompt(page) {
   const lesson = await readLesson(page);
   const item = lesson.supportItems?.[lesson.phase]?.question || lesson.row.question;
-  if (item.build) {
+  if (item.work) {
+    const w=item.work;
+    if (w.type==='terms') {
+      await page.locator('.fj-performance input').nth(0).fill(String(w.target));
+      await page.locator('.fj-performance input').nth(1).fill(String(w.total));
+    } else if (w.type==='order') {
+      for(const i of w.ordered) await page.locator('.fj-performance .fj-build-row button').nth(i).click();
+      await page.locator('.fj-performance select').selectOption(String(w.reason));
+    } else if (w.type==='equal') {
+      for(let i=1;i<w.groups;i++) await page.locator('.fj-performance .fj-build-row button').nth(i*w.total/w.groups-1).click();
+    } else {
+      for(let i=Math.min(w.target,w.initial||0);i<Math.max(w.target,w.initial||0);i++) await page.locator('.fj-performance .fj-build-row button').nth(i).click();
+    }
+    await page.locator('.fj-performance [onclick="FractionJourney.checkWork()"]').click();
+  } else if (item.build) {
     for (let i=0;i<item.build.numerator;i++) await page.locator('.fj-build-row button').nth(i).click();
     await page.getByRole('button',{name:'تحقّق من الكسر',exact:true}).click();
   } else {
@@ -227,7 +243,7 @@ async function a11y(page,label) {
       assert.ok([200,206].includes((await expected).status()));
     }
     await support.getByRole('button',{name:'ابنِ كسرًا',exact:true}).click();
-    const build = (await readLesson(support)).row.question.build;
+    const build = (await readLesson(support)).row.question.work || (await readLesson(support)).row.question.build;
     assert.ok(build);
     const part = support.locator('.fj-build-row button').first();
     await part.focus();
@@ -294,13 +310,13 @@ async function a11y(page,label) {
     await mixed.locator('#accessMusic').uncheck();
     await mixed.locator('#accessEffects').uncheck();
     await mixed.keyboard.press('Escape');
-    const recordingRequest = mixed.waitForRequest(request=>request.url().endsWith('/audio/hints/ORDER_CHALLENGES-0.mp3'));
+    const recordingRequest = mixed.waitForRequest(request=>request.url().endsWith('/audio/narrator/example-compare.mp3'));
     await mixed.getByRole('button',{name:'استمع إلى شرح المفهوم',exact:true}).click();
     await recordingRequest;
     await mixed.waitForFunction(()=>lastLearningAudio?.type==='adaptive');
     assert.equal(await mixed.locator('#fj-audio-caption').isVisible(),true);
     assert.equal(await mixed.evaluate(()=>access.rate),0.75);
-    assert.ok(urls.some(url=>url.endsWith('/audio/hints/ORDER_CHALLENGES-0.mp3')));
+    assert.ok(urls.some(url=>url.endsWith('/audio/narrator/example-compare.mp3')));
     console.log('PASS 4 recorded explanation, transcript and reduced speed');
 
     await settings(mixed);
@@ -411,8 +427,9 @@ async function a11y(page,label) {
     assert.equal(await pieces.evaluate(()=>JourneyProgress.completeStation(3,state.completedTasks)),true);
     console.log('PASS book route, two valid seals, one book star and eight passport entries');
 
-    await advanced.evaluate(()=>{goToStage(9);state.quizAnswers=FractionFinal.questions(state.finalAssessment).map(q=>q.correct);submitQuiz();});
-    assert.match(await advanced.locator('#finalReviewHeading').textContent(),/٦ من ٦/);
+    assert.ok(await advanced.evaluate(()=>FractionJourney.count>=5));
+    await advanced.evaluate(()=>{goToStage(9);state.quizAnswers=FractionFinal.questions(state.finalAssessment).map(FractionFinal.correctAnswer);submitQuiz();});
+    assert.match(await advanced.locator('#finalReviewHeading').textContent(),/٧ من ٧/);
     await advanced.getByRole('button',{name:'فتح الشهادة في الجواز',exact:true}).click();
     assert.equal(await advanced.locator('#journeyCertificate').isVisible(),true);
     assert.match(await advanced.locator('#journeyCertificate').textContent(),/مثابرتك/);
@@ -435,7 +452,7 @@ async function a11y(page,label) {
     console.log('PASS certificate PNG, print invocation, existing grandmother gift');
     assert.deepEqual(pageErrors,[]);
     assert.deepEqual(httpErrors,[]);
-    assert.ok(urls.every(value=>new URL(value).origin===new URL(url).origin));
+    assert.ok(urls.every(value=>value.startsWith('blob:')||value.startsWith('data:')||new URL(value).origin===new URL(url).origin));
     console.log('PASS no JavaScript errors, missing resources or external runtime requests');
   } finally {
     await persistent?.close();

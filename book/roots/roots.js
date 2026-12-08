@@ -40,12 +40,12 @@ window.RootsGift = (() => {
     return '<img class="rg-gift-photo'+(thumbnail?' rg-gift-thumb':'')+'" src="'+esc(asset('book/roots/'+file))+'" alt="'+esc(thumbnail?'':description)+'" width="'+(id==='key'?780:480)+'" height="'+(id==='key'?520:320)+'" decoding="async" loading="lazy">';
   }
   const giftModel=id=>'<div class="rg-model rg-model--photo">'+giftPhoto(id)+'</div>';
-  let data={gifts:[],learned:[]}, activeId=null, live={page:'box',step:0}, archive={page:'story',step:0}, viewing=null, timer=0, raf=0, audioKey=null, forceStop=false;
-  let voice=new Audio(), music=new Audio(), resumeAfterPraise=false;
+  let data={gifts:[],learned:[]}, activeId=null, live={page:'box',step:0}, archive={page:'story',step:0}, viewing=null, timer=0, raf=0, audioKey=null, forceStop=false, awardAttempt=null;
+  let voice=new Audio(), music=new Audio(), resumeMusicAfterVoice=false, voiceSequence=0;
   voice.preload='none'; music.preload='none'; music.volume=.16; music.loop=true;
-  function load(){try { const saved=JSON.parse(localStorage.getItem(storageKey)); for (const k of ['gifts','learned']) if(Array.isArray(saved?.[k])) data[k]=[...new Set(saved[k].filter(byId))]; data.learned=data.learned.filter(id=>data.gifts.includes(id)); }catch(_){}}
-  load();
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify(data));}catch(_){}}
+  const ids = list => Array.isArray(list) ? [...new Set(list.filter(byId))] : [];
+  const canOpenTreasures = () => hasJourneyCertificate();
+  const save = () => FractionJourney.save();
   const reduce=()=>access.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const originals={olive:0,soap:2};
   const voices=()=>({...window.RootsGiftVoices,...Object.fromEntries(Object.entries(originals).map(([id,index])=>['review-'+id,{path:'audio/hotspot-'+index+'.mp3',mouth:window.ISLAND_MOUTHS?.[index],offset:1.8}]))});
@@ -54,12 +54,11 @@ window.RootsGift = (() => {
     return '<div class="rg-extra-review"><button type="button" class="rg-small" data-rg="voice:review-'+x.id+'">🔊 مراجعة الكسور بصوت الجدة</button><details><summary>نص تسجيل المراجعة من جزيرة الكسور</summary>'+esc(HOTSPOTS[index].speech)+'</details></div>';
   }
   function voiceButton(key,text='🔊 استماع للجدة'){return voices()[key]?'<button type="button" class="rg-small" data-rg="voice:'+key+'">'+text+'</button>':'';}
-  function musicButton(){return '<button type="button" class="rg-small" data-rg="music" aria-pressed="'+!music.paused+'">♫ الموسيقى</button>';}
+  function musicButton(){return '<button type="button" class="rg-small" data-rg="music" aria-pressed="'+(!music.paused||resumeMusicAfterVoice)+'">♫ الموسيقى</button>';}
   function portrait(){return '<div class="rg-portrait" role="img" aria-label="الجدة الفلسطينية بعكازها">'+IslandGuide.giftPortrait()+'</div>';}
   function box(){return '<span class="rg-chest" aria-hidden="true"><span class="rg-chest-lid"></span><span class="rg-chest-front"><span>✥ ◇ ✥ ◇ ✥</span><i></i></span></span>';}
   const button=(action,text,extra='')=>'<button type="button" class="rg-button '+extra+'" data-rg="'+action+'">'+text+'</button>';
-  function tree(){
-    const n=data.learned.length;
+  function tree(n){
     let branches='',leaves='',fruit='';
     for(let i=0;i<10;i++){
       if(i>=n)break;
@@ -71,18 +70,18 @@ window.RootsGift = (() => {
     return '<svg class="rg-tree" viewBox="0 0 256 191" aria-hidden="true"><ellipse cx="128" cy="176" rx="57" ry="8" fill="#d5c69c"/>'+branches+'<path d="M121 174Q131 142 127 '+(n?52:134)+'Q143 143 136 174Z" fill="#806143"/><path d="M128 144Q119 126 107 126Q108 139 128 144M128 141Q138 124 150 128Q148 140 128 141" fill="#71834d"/>'+leaves+fruit+'</svg>';
   }
   function collection(){
-    const n=data.gifts.length, learned=data.learned.length;
-    return '<section class="rg-collection" dir="rtl"><header><p class="rg-kicker">صندوق الذكريات</p><h3>كنوز جذوري</h3><p>'+toArabic(n)+' من '+toArabic(items.length)+' كنوز · '+toArabic(learned)+' حكاية مكتشفة</p></header><div class="rg-collection-layout"><div><div class="rg-items">'+items.map(x=>data.gifts.includes(x.id)?
+    const allowed=canOpenTreasures(), n=allowed?data.gifts.length:0, learned=allowed?data.learned.length:0;
+    return '<section class="rg-collection" dir="rtl"><header><p class="rg-kicker">صندوق الذكريات</p><h3>كنوز جذوري</h3><p>'+toArabic(n)+' من '+toArabic(items.length)+' كنوز · '+toArabic(learned)+' حكاية مكتشفة</p></header><div class="rg-collection-layout"><div><div class="rg-items">'+items.map(x=>allowed&&data.gifts.includes(x.id)?
       '<button type="button" data-rg="archive:'+x.id+'" class="rg-shelf-item" aria-label="'+esc(x.title)+'، افتح الحكاية">'+giftPhoto(x.id,true)+'<span>'+esc(x.title)+'</span></button>':
       '<div class="rg-shelf-item rg-locked" data-rg-locked="'+esc(x.id)+'"><span class="rg-locked-art" aria-hidden="true">'+art(x.id)+
         '<svg class="rg-lock-mark" viewBox="0 0 20 20" focusable="false" aria-hidden="true"><path d="M7 9V6a3 3 0 0 1 6 0v3M10 12v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="9" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>'+
-        '<span>'+esc(x.title)+'<span class="rg-lock-status">، لم تُفتح بعد</span></span></div>').join('')+'</div>'+(n?'':'<p>أكمل التحدي النهائي لتفتح هديتك الأولى.</p>')+'</div>'+
-      '<div class="rg-treecard">'+tree()+'<strong>شجرة حكايات التراث</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
+        '<span>'+esc(x.title)+'<span class="rg-lock-status">، لم تُفتح بعد</span></span></div>').join('')+'</div>'+(n?'':'<p>اجتز التحدي النهائي لتحصل على هديتك الأولى.</p>')+'</div>'+
+      '<div class="rg-treecard">'+tree(learned)+'<strong>شجرة حكايات التراث</strong><p>'+(learned===items.length?fullTree:'مع كل حكاية تكتشفها، ينمو غصن جديد.')+'</p>'+voiceButton(learned===items.length?'tree':'')+'</div></div></section>';
   }
   const toArabic=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[+x]);
   function heading(name){return '<p class="rg-kicker">لكل هدية حكاية</p><h2 id="rg-finale-title" tabindex="-1">هدية من جذورنا</h2><p class="rg-invite">'+(name?'<strong>'+esc(name)+'،</strong> ':'')+'الجدة جابت لك هدية!</p>';}
   function finale(){
-    if(!activeId)return '';
+    if(!activeId||!canOpenTreasures())return '';
     const student=state.studentName.trim();
     return '<section id="rootsGiftFinale" class="rg-finale" aria-labelledby="rg-finale-title" dir="rtl">'+heading(student)+'<div data-rg-main>'+panel(byId(activeId),live,false)+'</div></section>';
   }
@@ -221,46 +220,57 @@ window.RootsGift = (() => {
     return el;
   }
   const getScene=()=>viewing?{id:viewing,s:archive,root:document.querySelector('#rg-story-dialog [data-rg-main]'),isArchive:true}:{id:activeId,s:live,root:document.querySelector('#rootsGiftFinale [data-rg-main]'),isArchive:false};
-  function refresh(focus=true){FractionJourney.save();const {id,s,root,isArchive}=getScene();if(!id||!root)return;root.innerHTML=panel(byId(id),s,isArchive);if(focus)root.querySelector('[data-rg-focus]')?.focus({preventScroll:true});}
+  function refresh(focus=true){if(!canOpenTreasures())return;save();const {id,s,root,isArchive}=getScene();if(!id||!root)return;root.innerHTML=panel(byId(id),s,isArchive);if(focus)root.querySelector('[data-rg-focus]')?.focus({preventScroll:true});}
   function motion(){ cancelAnimationFrame(raf); const e=document.querySelector(viewing?'#rg-story-dialog .rg-portrait':'#rootsGiftFinale .rg-portrait'); if(e)IslandGuide.giftMouth(e,'',0); }
-  function stop(){resumeAfterPraise=false;voice.pause();music.pause();voice.currentTime=0;audioKey=null;motion();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
+  function stop(){clearTimeout(timer);++voiceSequence;resumeMusicAfterVoice=false;voice.pause();music.pause();voice.currentTime=0;audioKey=null;motion();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
   function animate(){
     const {root}=getScene(); const e=root?.querySelector('.rg-portrait'); if(!e||!audioKey||voice.paused||voice.ended||reduce()){motion();return;}
     IslandGuide.giftMouth(e,voices()[audioKey]?.mouth||'',voice.currentTime+(voices()[audioKey]?.offset||0));
     raf=requestAnimationFrame(animate);
   }
-  voice.addEventListener('ended',()=>{const resume=resumeAfterPraise;resumeAfterPraise=false;audioKey=null;motion();if(resume&&getScene().root&&access.music&&soundEnabled)toggleMusic(true);if(music.paused)document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);});
-  function speak(key,manual=false,fromReward=false){
-    if(!fromReward)resumeAfterPraise=false;
-    if(!voices()[key]||!soundEnabled||(!manual&&(access.manualAudio||forceStop)))return;
-    stopKasroonVoice(); voice.pause(); motion(); voice.src=asset(voices()[key].path||'book/roots/'+voices()[key].file);audioKey=key;voice.playbackRate=access.rate;
+  function finishVoice(){const resume=resumeMusicAfterVoice;resumeMusicAfterVoice=false;audioKey=null;motion();if(resume&&getScene().root&&canOpenTreasures()&&access.music&&soundEnabled)toggleMusic(true);if(music.paused)document.querySelectorAll('[data-rg="stop"]').forEach(e=>e.hidden=true);}
+  voice.addEventListener('ended',finishVoice);
+  function speak(key,manual=false){
+    const recording=voices()[key];
+    if(!canOpenTreasures()||!recording||!soundEnabled||(!manual&&(access.manualAudio||forceStop)))return;
+    const resume=resumeMusicAfterVoice||!music.paused;
+    stopAllLearningAudio();
+    const token=voiceSequence;
+    resumeMusicAfterVoice=resume;
+    voice.src=asset(recording.path||'book/roots/'+recording.file);audioKey=key;voice.playbackRate=access.rate;
     const root=getScene().root;
     let control=root?.querySelector('[data-rg="stop"]');
     if(root&&!control){root.querySelector('.rg-content').insertAdjacentHTML('beforeend','<button type="button" class="rg-text-button" data-rg="stop">إيقاف الصوت</button>');control=root.querySelector('[data-rg="stop"]');}
     if(control)control.hidden=false;
-    voice.play().then(()=>animate()).catch(()=>{audioKey=null;motion();if(control)control.hidden=true;});
+    voice.play().then(()=>{if(token===voiceSequence)animate();}).catch(()=>{if(token===voiceSequence)finishVoice();});
   }
   function toggleMusic(force=false){
-    if(!force&&resumeAfterPraise){resumeAfterPraise=false;return;}
+    if(!canOpenTreasures())return;
     if(!access.music){if(!force)showToast('يمكنك تشغيل الموسيقى من رحلتي بطريقتي.');return;}
     if(!soundEnabled){showToast('فعّل الصوت من أدوات الرحلة أولًا.');return;}
+    if(audioKey){resumeMusicAfterVoice=force||!resumeMusicAfterVoice;document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed',String(resumeMusicAfterVoice)));return;}
     if(!music.paused){if(force)return;music.pause();document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','false'));return;}
     if(!music.getAttribute('src'))music.src=asset('book/roots/theme.mp3');
     music.play().then(()=>document.querySelectorAll('[data-rg="music"]').forEach(e=>e.setAttribute('aria-pressed','true'))).catch(()=>{});
   }
   function award(){
-    load();
+    if(!canOpenTreasures()||!finishedFinalResult()?.passed)return false;
+    const form=state.finalAssessment;
+    const attempt=[form?.seed,form?.run].join(':');
+    if(awardAttempt===attempt)return false;
     clearTimeout(timer);stop();forceStop=false;
-    activeId=data.gifts.includes(activeId)?activeId:null;
+    awardAttempt=attempt;
     const choices=items.filter(x=>!data.gifts.includes(x.id));
     activeId=choices[choices.length===items.length?0:Math.floor(Math.random()*choices.length)]?.id||items[0].id;
     live={page:choices.length?'box':'end',step:0};
     if(choices.length)markGift(activeId);
+    else save();
+    return true;
   }
   function arrive(){
     clearTimeout(timer);
     timer=setTimeout(()=>{
-      const el=document.getElementById('rootsGiftFinale');if(state.currentStage!==9||!state.quizSubmitted||!el||getScene().s.page!=='box')return;
+      const el=document.getElementById('rootsGiftFinale');if(state.currentStage!==9||!canOpenTreasures()||!el||getScene().s.page!=='box')return;
       el.classList.add('rg-arrived');
       if(!document.querySelector('[role="dialog"]:not(.hidden),dialog[open]') && !document.activeElement?.closest('#journeyCertificate, .embroidered-certificate, #rootsGiftFinale'))el.scrollIntoView({block:'nearest',behavior:reduce()?'instant':'smooth'});
       speak('intro');
@@ -268,13 +278,14 @@ window.RootsGift = (() => {
     },reduce()?350:3050);
   }
   function archiveOpen(id){
-    if(!data.gifts.includes(id))return;
-    stop();forceStop=false;viewing=id;archive={page:'story',step:0};
+    if(!canOpenTreasures()||!data.gifts.includes(id)||!byId(id))return;
+    stopAllLearningAudio();forceStop=false;viewing=id;archive={page:'story',step:0};
     const el=dialog();el.innerHTML='<header><h2 id="rg-dialog-label">من كنوز جذوري</h2><button class="rg-small" type="button" data-rg="close">إغلاق</button></header><div data-rg-main></div>';
     if(!el.open)el.showModal();refresh();speak(id,true);
   }
   function markGift(id){if(!data.gifts.includes(id)){data.gifts.push(id);save();}}
   function showCard(x){
+    if(!canOpenTreasures())return;
     const old=document.getElementById('rg-print-card');old?.remove();
     const card=document.createElement('article');card.id='rg-print-card';card.dir='rtl';
     card.innerHTML='<div class="rg-print-inner"><p>كسور وجذور • كنوز جذوري</p><h1>'+esc(x.title)+'</h1>'+art(x.id)+'<strong>'+esc(state.studentName.trim()||'مستكشف الكسور')+'</strong><p>'+esc(x.fact||x.story)+'</p><footer>تدرّبتُ على الكسور وحملتُ في قلبي الجذور</footer></div>';
@@ -283,23 +294,24 @@ window.RootsGift = (() => {
   document.addEventListener('click',event=>{
     const el=event.target.closest('[data-rg]');if(!el)return;
     const [op,arg]=el.dataset.rg.split(':');
-    if(op==='voice'){forceStop=false;speak(arg,true);return;}
-    if(op==='archive'){archiveOpen(arg);return;}
     if(op==='stop'){forceStop=true;stop();return;}
     if(op==='close'){dialog().close();return;}
+    if(!canOpenTreasures())return;
+    if(op==='voice'){forceStop=false;speak(arg,true);return;}
+    if(op==='archive'){archiveOpen(arg);return;}
     if(op==='music'){toggleMusic();return;}
-    const {id,s,isArchive,root}=getScene(),x=byId(id);if(!x)return;
+    const {id,s,isArchive,root}=getScene(),x=byId(id);if(!x||!root?.contains(el))return;
     if(op==='open'&&s.page==='box'&&!el.classList.contains('rg-unlatching')){
       el.classList.add('rg-unlatching');el.setAttribute('aria-disabled','true');
       if(soundEnabled&&!access.manualAudio&&!forceStop){playClickSound();toggleMusic(true);}
-      setTimeout(()=>{if(!root.isConnected||s!==live||s.page!=='box'||!state.quizSubmitted)return;s.page='story';s.step=0;refresh();speak(id);},reduce()?0:720);
+      setTimeout(()=>{if(!root.isConnected||s!==live||s.page!=='box'||!canOpenTreasures())return;s.page='story';s.step=0;refresh();speak(id);},reduce()?0:720);
     }
     if(op==='step'){s.step=Math.min(s.step+1,shop[id].length-1);refresh(false);root.querySelector('[data-rg="step"],[data-rg="quiz"]')?.focus({preventScroll:true});}
     if(op==='quiz'){s.page='quiz';refresh();speak('q-'+id);}
     if(op==='answer'&&s.page==='quiz'){
       if(+arg===x.correct){if(!data.learned.includes(id)){data.learned.push(id);save();}s.page='end';s.feedback='';refresh();document.querySelector((isArchive?'#rg-story-dialog':'#rootsGiftFinale')+' .rg-content h3')?.insertAdjacentHTML('afterend','<p class="rg-praise" role="status">'+praise+'</p>');if(soundEnabled&&!access.manualAudio&&!forceStop&&state.encouragementEnabled){
         const key=data.learned.length===items.length&&voices().tree?'tree':voices().praise?'praise':null;
-        if(key){const hadMusic=!music.paused;stopAllLearningAudio();resumeAfterPraise=hadMusic;speak(key,false,true);}
+        if(key)speak(key);
       }}
       else {s.feedback='ولا يهمّك. '+(x.fact||'تذكّر الحكاية وجرب مرّة ثانية.');refresh(false);root.querySelector('[data-rg="answer:'+arg+'"]')?.focus({preventScroll:true});speak(id);}
     }
@@ -307,14 +319,32 @@ window.RootsGift = (() => {
     if(op==='passport'){stop();openPassport();}
     if(op==='card')showCard(x);
   });
-  function snapshot(){return activeId ? {activeId,live} : null;}
+  function snapshot(){return {activeId,live:{...live},gifts:data.gifts.slice(),learned:data.learned.slice(),awardAttempt};}
   function restore(saved){
     stop();
-    activeId = byId(saved?.activeId) ? saved.activeId : null;
-    live = activeId ? {...saved.live} : {page:'box',step:0};
+    const oldDialog=document.getElementById('rg-story-dialog');
+    viewing=null;
+    if(oldDialog?.open)oldDialog.close();
+    activeId=byId(saved?.activeId)?saved.activeId:null;
+    const hasPrivateArchive=Array.isArray(saved?.gifts);
+    data={gifts:ids(saved?.gifts),learned:ids(saved?.learned)};
+    if(!hasPrivateArchive&&activeId){
+      // The earlier archive was shared device-wide. Keep the original key untouched,
+      // but only associate the gift explicitly linked to this pupil's saved journey.
+      data.gifts=[activeId];
+      try { const legacy=JSON.parse(localStorage.getItem(storageKey));
+        if(saved?.live?.page==='end'&&ids(legacy?.learned).includes(activeId))data.learned=[activeId];
+      }catch(_){}
+    }
+    data.learned=data.learned.filter(id=>data.gifts.includes(id));
+    awardAttempt=typeof saved?.awardAttempt==='string'?saved.awardAttempt:null;
+    const savedPage=saved?.live?.page, maxStep=activeId?shop[activeId].length-1:0;
+    live=activeId?{page:['box','story','quiz','end'].includes(savedPage)?savedPage:'box',
+      step:Number.isInteger(saved?.live?.step)?Math.max(0,Math.min(maxStep,saved.live.step)):0}: {page:'box',step:0};
   }
   function applyAudioPreferences(){
     voice.playbackRate=access.rate;
+    if(!access.music)resumeMusicAfterVoice=false;
     if(!access.music && !music.paused){
       music.pause();
       document.querySelectorAll('[data-rg="music"]').forEach(button=>button.setAttribute('aria-pressed','false'));

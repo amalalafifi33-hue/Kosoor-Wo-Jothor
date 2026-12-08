@@ -560,10 +560,12 @@
         <button id="mobileJourneyMenu" type="button" onclick="toggleMobileJourneyMenu()" aria-controls="journeyTools" aria-expanded="false">القائمة</button>
       </div>
       <div id="journeyTools" class="flex flex-wrap items-center gap-2 journey-tools">
-        <button id="calmToggle" type="button" class="calm-toggle" onclick="toggleCalm()" aria-pressed="true">وضع التركيز</button>
+        <button id="calmToggle" type="button" class="calm-toggle" onclick="toggleCalm()" aria-describedby="focusModeHelp" aria-pressed="true">وضع التركيز</button>
         <button id="calmMapToggle" type="button" class="calm-link" onclick="toggleCalmMap()" aria-controls="journeySidebar" aria-expanded="false">المحطات</button>
         <button id="btnAccessibility" onclick="openModal('accessibilityModal')" class="px-3 py-2 rounded-xl bg-white border border-[#148080] text-sm font-bold text-[#0F3D3E]" aria-haspopup="dialog">رحلتي بطريقتي</button>
         <details id="journeyExtras"><summary>أدوات الرحلة</summary><div class="journey-extras-panel">
+        <p id="focusModeHelp" class="sr-only">وضع التركيز يعرض المهمة الحالية ويخفّف الزخارف والحركة غير الضرورية. لا يغيّر مستوى التعلّم.</p>
+        <button type="button" class="tatreez-secondary" aria-haspopup="dialog" aria-controls="privacyDialog" onclick="openProfilePrivacy()">الخصوصية وبيانات الرحلة</button>
         <button onclick="showKasroon()" class="px-3 py-2 rounded-xl bg-[#E6F4EE] border border-[#148080] text-sm font-bold text-[#0F3D3E]" aria-haspopup="dialog">كسرون · مساعدي</button>
         <button onclick="openPassport()" class="px-3 py-2 rounded-xl bg-[#FFF9E5] border border-[#D9C88D] text-xs font-bold text-[#0F3D3E]" aria-haspopup="dialog"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button>
         <button id="offlinePrepare" type="button" class="px-3 py-2 rounded-xl bg-white border border-[#E6E1D6] text-sm font-bold text-[#0F3D3E]" aria-describedby="offlineStatus" hidden>جهّز الرحلة للعمل دون اتصال</button>
@@ -644,6 +646,7 @@
       </div>
       </details>
       <div id="stageArrivalPanel" hidden class="rounded-xl border border-[#D4E3D5] bg-[#F0F6EE] px-4 py-3 flex flex-wrap items-center justify-between gap-2"><p id="stageArrivalCaption" class="text-xs font-bold text-[#0F3D3E]"></p><button onclick="playStageCheer(state.currentStage,true)" class="text-xs font-bold underline text-[#148080]">🔊 أعد هتاف كسرون</button></div>
+      <p id="lessonObjective" class="lesson-objective" aria-label="هدف المحطة"></p>
       <p id="activityInstruction" class="rounded-xl bg-[#E6F4EE] p-4 text-sm leading-relaxed text-[#0F3D3E]"></p>
       <section id="kasroonHintReadout" hidden class="rounded-2xl bg-[#FFF9E5] border border-[#E2BD5C] p-4 space-y-2" aria-label="تلميح كسرون"><p class="text-xs font-extrabold text-[#0F3D3E]">💡 كسرون يساعدك</p><p id="kasroonHintText" class="text-sm leading-relaxed text-[#0F3D3E]"></p><button onclick="stopAllLearningAudio()" class="text-xs font-bold underline text-[#0F3D3E]">إيقاف قراءة التلميح</button></section>
       <button id="fjLaunch" type="button" class="calm-link tatreez-secondary" onclick="FractionJourney.open(state.currentStage === 7 ? 'compare' : undefined)" hidden>تدرّب مع كسرون</button>
@@ -673,6 +676,7 @@
       <label class="flex gap-3 items-center"><input id="accessContrast" type="checkbox" onchange="setAccess('contrast', this.checked)" />تباين مرتفع</label>
       <label class="flex gap-3 items-center"><input id="accessReading" type="checkbox" onchange="setAccess('reading', this.checked)" />قراءة مريحة ونص أكبر للشرح</label>
       <label class="flex gap-3 items-center"><input id="accessFocus" type="checkbox" onchange="setAccess('focus', this.checked)" />وضع التركيز وتقليل الزخارف</label>
+      <p class="text-sm">وضع التركيز يخفّف الزخارف ويعرض المهمة الحالية بخطوات واضحة. لا يغيّر مستوى الأسئلة.</p>
       <label class="flex gap-3 items-center"><input id="accessMotion" type="checkbox" onchange="setAccess('motion', this.checked)" />تقليل الحركة</label>
       <label class="flex gap-3 items-center"><input id="accessQuiet" type="checkbox" onchange="setAccess('quiet', this.checked)" />أصوات هادئة دون هتاف أو تصفيق</label>
       <label class="flex gap-3 items-center"><input id="accessAuto" type="checkbox" onchange="setAccess('manualAudio', this.checked)" />تشغيل الصوت عند الطلب فقط</label>
@@ -808,6 +812,20 @@
     </div>
   </div>
 
+  <dialog id="privacyDialog" class="data-privacy-dialog" aria-labelledby="privacyDialogTitle" dir="rtl">
+    <h2 id="privacyDialogTitle" class="text-lg font-extrabold" tabindex="-1">خصوصية رحلة التعلّم</h2>
+    <p>يمكنك اختيار اسم مستعار. اسمك وتسجّلك والتقدّم في الرحلة تبقى في هذا المتصفّح ولا تُرسل إلى خادم.</p>
+    <p>هذا ليس حسابًا محميًا بكلمة مرور. على الجهاز المشترك قد يتمكّن من يعرف الاسم المستعار من فتح رحلته. استخدم اسمًا مستعارًا غير شخصي أو ملف متصفّح منفصل.</p>
+    <div id="privacyActive" hidden><p>الملف النشط: <strong id="privacyActiveName"></strong></p>
+      <button type="button" id="privacyDeleteChoose" class="tatreez-secondary" onclick="confirmProfilePrivacy()">مسح بيانات هذا الملف</button></div>
+    <div id="privacyConfirm" class="privacy-confirm" hidden>
+      <p>سيُحذف تقدّم هذا الملف وأختامه وشهادته وهداياه المحفوظة في هذا المتصفّح، ولا يمكن التراجع. لن تُحذف ملفات الطلبة الآخرين أو موارد العمل دون إنترنت.</p>
+      <button type="button" id="privacyDeleteConfirm" class="btn-primary" onclick="removeProfilePrivacy()">أؤكّد مسح هذا الملف</button>
+      <button type="button" class="tatreez-secondary" onclick="cancelProfilePrivacy()">إلغاء المسح</button>
+    </div>
+    <button type="button" class="tatreez-secondary" onclick="document.getElementById('privacyDialog').close()">إغلاق</button>
+  </dialog>
+
   <!-- Modal: Teacher Guide -->
   <div id="guideModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="bg-[#FAF8F3] border border-[#E6E1D6] rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -828,9 +846,10 @@
             <li>ابدأ بتحدّي كسرون الاستكشافي لتحديد الدعم لكل مفهوم.</li>
             <li>اختر نشاطًا من الجزيرة أو الحكايات أو التطبيقات حسب هدف الحصة.</li>
             <li>استخدم الجواز لمراجعة الأختام، وشجرة جذوري لمناقشة تقدّم فهم الكسور.</li>
-            <li>يمنح التحدّي الشهادة والهدية والختم عند تحقيق ٥ من ٦. راجع النتيجة بعد التسليم، ثم اختر تدريبًا مرتبطًا بالخطأ قبل محاولة جديدة.</li>
+            <li>يفتح التحدّي بعد إتقان ٥ مفاهيم أو إنجاز ٤ محطات تعليمية. يمنح الشهادة والهدية والختم عند بلوغ ٨٠٪ على الأقل (٦ من ٧). راجع النتيجة ثم اختر تدريبًا مرتبطًا بالخطأ قبل محاولة جديدة.</li>
           </ol>
-          <p class="mt-3"><a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor#readme" target="_blank" rel="noopener">دليل المعلم الكامل</a></p>
+          <p class="mt-3"><a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor#readme" target="_blank" rel="noopener">دليل المعلم الكامل</a> ·
+            <a class="underline font-bold" href="https://github.com/amalalafifi33-hue/Kosoor-Wo-Jothor/blob/main/FIELD-TRIAL.md" target="_blank" rel="noopener">نموذج التوثيق الصفّي</a></p>
         </div>
       </div>
     </div>
@@ -957,6 +976,45 @@
       const listenBtn = document.querySelector('#stageContainer [onclick="toggleListenAudio()"]');
       if(listenBtn){listenBtn.textContent='▶';listenBtn.setAttribute('aria-label','تشغيل المسألة الصوتية');listenBtn.closest('.playing')?.classList.remove('playing');}
     }
+    function openProfilePrivacy() {
+      const active=FractionJourney.activeProfileName || '';
+      document.getElementById('privacyActive').hidden=!active;
+      document.getElementById('privacyActiveName').textContent=active;
+      document.getElementById('privacyConfirm').hidden=true;
+      document.getElementById('privacyDeleteChoose').hidden=false;
+      document.getElementById('privacyDialog').showModal();
+      document.getElementById('privacyDialogTitle').focus();
+    }
+    function confirmProfilePrivacy() {
+      if(!FractionJourney.activeProfileName) return;
+      document.getElementById('privacyDeleteChoose').hidden=true;
+      document.getElementById('privacyConfirm').hidden=false;
+      document.getElementById('privacyDeleteConfirm').focus();
+    }
+    function cancelProfilePrivacy() {
+      document.getElementById('privacyConfirm').hidden=true;
+      document.getElementById('privacyDeleteChoose').hidden=false;
+      document.getElementById('privacyDeleteChoose').focus();
+    }
+    function removeProfilePrivacy() {
+      if(document.getElementById('privacyConfirm').hidden || !FractionJourney.activeProfileName) return;
+      stopAllLearningAudio();
+      if(!FractionJourney.eraseCurrentProfile(document.getElementById('privacyActiveName').textContent)) { showToast('تعذّر مسح الملف. لم يتم تأكيد حذف البيانات.'); return; }
+      document.getElementById('privacyDialog').close();
+      goToStage(1);
+      document.getElementById('studentWelcomeName')?.focus({preventScroll:true});
+      showToast('مُسح ملف الرحلة النشط من هذا الجهاز.');
+    }
+    const stageObjectives={
+      1:'تعرّف إلى الرحلة وجرّب تفكيك الكل وإعادة تركيبه.',
+      2:'مثّل الكسر من كلٍّ أو من مجموعة في مواقف الزيتون والزيت والصابون.',
+      3:'ميّز البسط والمقام، واكتشف كيف تمثّل كسور مختلفة المقدار نفسه.',
+      4:'طابق الكسر بالرسم الذي يبيّن عدد أجزائه المتساوية والمختارة.',
+      6:'فسّر لماذا نجمع أو نطرح البسطين ويبقى المقام عند تساوي المقامات.',
+      7:'قارن الكسور وترتّبها مستعينًا بحجم القطعة أو عدد الأجزاء.',
+      8:'حدّد الأجزاء في مسألة مسموعة ومثّل الجمع أو الطرح.',
+      9:'استخدم ما تعلّمته عن الكسور في سبع مهام مستقلّة.'
+    };
     function getStageInstruction() {
       if(state.currentStage===3 && KasBook.isReading) return 'اقرأ النص أو استمع إليه، ثم أجب عن سؤالي الكتاب لتجمع ختم الأسئلة.';
       if(state.currentStage===3) return KasBook.instruction();
@@ -967,12 +1025,17 @@
         6:'غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.',
         7:'اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.',
         8:'اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.',
-        9:'اختر إجابة لكل سؤال ثم أرسل إجاباتك. تظهر المراجعة بعد التسليم، وتُفتح الشهادة والهدية عند تحقيق ٥ من ٦.'
+        9:'أجب عن سبع مهام ثم أرسل إجاباتك. تظهر المراجعة بعد التسليم؛ والنجاح يتطلب ٨٠٪ على الأقل.'
       };
       return instructions[state.currentStage];
     }
     function readCurrentStage() {
       if (FractionJourney.isDiagnostic) return playKasroonVoice('hello');
+      if (state.currentStage===9 && !FractionJourney.isOpen) {
+        announceLearning(getStageInstruction());
+        if (!hasJourneyCertificate() && !finalEligibility().eligible) return;
+        return playKasroonVoice('stage-cheer-9');
+      }
       if (FractionJourney.isOpen) return FractionJourney.readCurrent();
       if (state.currentStage===3 && KasBook.isReading) {
         return KasBook.play('readingInstructions');
@@ -1291,12 +1354,7 @@
       updateWelcomeControls();
     }
     async function playWelcomeAudio(automatic = false, restart = false) {
-      stopIntroSequence();
-      stopKasroonVoice();
-      stopFeedbackAudio();
       if (automatic && (!soundEnabled || access.manualAudio || state.currentStage !== 1)) return;
-      lastLearningAudio = {type: 'welcome'};
-      stopConceptAudio();
       if (!automatic && !soundEnabled) {
         showToast('فعّل الصوت من زر 🔇 أولاً');
         return;
@@ -1305,11 +1363,9 @@
         stopWelcomeAudio();
         return;
       }
+      stopAllLearningAudio();
+      lastLearningAudio = {type: 'welcome'};
       const attempt = ++welcomeAttempt;
-      if (!automatic) {
-        stopDialogueAudio();
-        stopGeneratedNarration();
-      }
       if (restart || welcomeAudio.ended) welcomeAudio.currentTime = 0;
       try {
         await welcomeAudio.play();
@@ -1376,14 +1432,9 @@
       feedbackNodes = [];
     }
     async function playFeedbackRecording(source, after = null) {
-      stopIntroSequence();
-      stopKasroonVoice();
+      if (!soundEnabled || (state.currentStage===9 && !FractionJourney.isOpen && !finishedFinalResult())) return;
+      stopAllLearningAudio();
       lastLearningAudio = {type: 'feedback', source};
-      if (!soundEnabled) return;
-      stopWelcomeAudio();
-      stopConceptAudio();
-      stopDialogueAudio();
-      feedbackAudio.pause();
       feedbackAudio.onended = after ? () => {
         feedbackAudio.onended = null;
         after();
@@ -1432,6 +1483,7 @@
 
     // Existing recorded feedback, shared by questions that previously had only text.
     function playQuestionRecording(correct, celebrate = false) {
+      if(state.currentStage===9 && !FractionJourney.isOpen) return false;
       if (!soundEnabled || access.manualAudio) return;
       const spoken = correct ? state.encouragementEnabled : !calm && access.effects;
       const effect = correct && celebrate && !calm && access.effects && !access.quiet
@@ -1481,13 +1533,10 @@
       state.listenPlaying = false;
     }
     async function speakArabic(text, rate = 1, onEnd = null, sourceOverride = null) {
-      stopIntroSequence();
-      stopKasroonVoice();
       if (!soundEnabled) { if (onEnd) onEnd(); return; }
       const clip = generatedNarrationClips.find(item => item.text === text);
       if (!clip) { showToast('لا يتوفر تسجيل لهذا النص حاليًا'); if (onEnd) onEnd(); return; }
-      stopFeedbackAudio(); stopConceptAudio(); stopWelcomeAudio(); stopDialogueAudio();
-      stopGeneratedNarration();
+      stopAllLearningAudio();
       const request = ++generatedNarrationRequest;
       lastLearningAudio = {type:'generated', text, rate};
       generatedNarrationAudio.src = FractionJourney.asset(sourceOverride || clip.source);
@@ -1550,7 +1599,7 @@
           <li><span aria-hidden="true">🛂</span><div><strong>أختام الجواز · ${seals.length}</strong><p>أنجز المهام لتجمع الأختام. للكتاب ختم للحكايات وختم لأسئلته.</p></div></li>
           <li><span aria-hidden="true">⭐</span><div><strong>نجوم التشجيع · ${bonuses.length}</strong><p>تأتي مع أختام ${bonuses.map(seal=>seal.title).join('، ')}.</p></div></li>
           <li><span aria-hidden="true">🌱</span><div><strong>شجرة جذوري</strong><p>تنمو مع فهم الكسور والتحسّن والمثابرة في التدريب.</p></div></li>
-          <li><span aria-hidden="true">📜</span><div><strong>شهادة مستكشف الكسور</strong><p>تُفتح الشهادة والهدية عند تحقيق ٥ إجابات صحيحة من ٦. يمكنك العودة إلى التدريب والمحطات في أي وقت.</p></div></li>
+          <li><span aria-hidden="true">📜</span><div><strong>شهادة مستكشف الكسور</strong><p>تُفتح الشهادة والهدية عند تحقيق ٨٠٪ على الأقل (ستّ إجابات صحيحة من سبع). يمكنك العودة إلى التدريب والمحطات في أي وقت.</p></div></li>
         </ul>
         ${renderPassportGuide()}
       </details>`;
@@ -1582,6 +1631,8 @@
       </div>`;
     }
     function renderPassport() {
+      if (!FractionJourney.isCurrentName || !state.studentName.trim()) return renderPassportCover()+
+        '<p class="journey-finish-note">ابدأ ملف رحلتك بالاسم المستعار أولًا لعرض تقدّمك وأختامك هنا.</p>';
       return `<div class="passport-front-spread">${renderPassportCover()}<div class="passport-front-intro flex gap-3 items-center mb-4"><div class="passport-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
 </svg></div><div><p class="text-sm font-extrabold text-[#0F3D3E]">${state.studentName?escapeStudentText(state.studentName)+'، ':''}كل محطة حكاية وإنجاز!</p><p class="text-xs text-[#42685B] mt-1">${renderPassportProgress()}</p></div></div></div>${renderJourneyGuide()}<div class="passport-grid">${JourneyProgress.seals.map(stage=>{const done=state.completedTasks.has(stage.id);return `<button class="passport-stamp ${done?'earned':''}" onclick="closeModal('passportModal');goToStage(${stage.id})" aria-label="${stage.title}، ${done?'ختم مكتسب':stage.task}${stage.star?'، نجمة تشجيع':''}"><span class="stamp-icon" aria-hidden="true">${stage.icon}</span><strong>${stage.title}</strong><small>${done?'✓ ختم الإنجاز':stage.task}${stage.star?' · نجمة تشجيع ⭐':''}</small></button>`;}).join('')}</div>${RootsGift.collection()}${FractionJourney.passport()}`;
@@ -1594,7 +1645,37 @@
       if(soundEnabled && !access.manualAudio && state.encouragementEnabled)playKasroonVoice('praise-1');
     }
     function updateCertificateName(value) {state.certificateName=cleanStudentName(value);FractionJourney.save();const sheet=document.getElementById('journeyCertificate');if(sheet)sheet.innerHTML=certificateArtwork();}
-    function hasJourneyCertificate() { return state.quizSubmitted || state.completedTasks.has(9); }
+    // Older releases granted seals on submission. Only demonstrable qualifying answers carry forward.
+    const legacyFinalKeys = [1,2,0,1,0,2];
+    function legacyFinalPassed(answers) {
+      return Array.isArray(answers) && answers.length === legacyFinalKeys.length &&
+        legacyFinalKeys.every((_,i)=>Number.isInteger(answers[i]) && answers[i]>=0 && answers[i]<=2) &&
+        legacyFinalKeys.filter((key,i)=>answers[i]===key).length >= 5;
+    }
+    function hasJourneyCertificate() {
+      if (!window.FractionJourney?.isCurrentName || !state.studentName.trim()) return false;
+      const proof=state.finalProof;
+      if (proof?.kind==='v111-answers') return legacyFinalPassed(proof.answers);
+      if (proof?.kind!=='seven-concepts' || !FractionFinal.valid(proof.form) || !proof.form.finished) return false;
+      return FractionFinal.evaluate(proof.form,proof.answers)?.passed === true;
+    }
+    function reconcileFinalHistory() {
+      if (!FractionJourney.isCurrentName || !state.studentName.trim()) return;
+      if (!state.finalProof && state.quizSubmitted===true && state.finalAssessment==null && legacyFinalPassed(state.quizAnswers)) {
+        state.finalProof={kind:'v111-answers',answers:[...state.quizAnswers]};
+      }
+      if (hasJourneyCertificate()) state.completedTasks.add(9);
+      else {
+        state.quizSubmitted=false;
+        state.completedTasks.delete(9);
+        state.stars.delete('challenge');
+      }
+    }
+    function finalEligibility() {
+      const concepts=FractionJourney.count;
+      const stations=JourneyProgress.educationalDone(state.completedTasks);
+      return {concepts,stations,eligible:concepts>=5 || stations>=4};
+    }
     function printJourneyCertificate() {
       if(!hasJourneyCertificate())return;
       document.body.classList.add('printing-certificate');
@@ -1729,6 +1810,7 @@
       quizAnswers: [],
       quizSubmitted: false,
       finalAssessment: null,
+      finalProof: null,
       studentName: '',
       certificateName: null,
       encouragementEnabled: true,
@@ -1822,17 +1904,11 @@
       updateConceptAudioControls();
     }
     async function playConceptAudio(id) {
-      stopIntroSequence();
-      stopKasroonVoice();
-      lastLearningAudio = {type: 'concept', id};
-      stopFeedbackAudio();
       if (!conceptRecordings[id]) return;
       if (!soundEnabled) { showToast('فعّل الصوت من زر 🔇 أولاً'); return; }
       if (activeConceptAudio === id && !conceptAudio.paused) { stopConceptAudio(); return; }
-      stopWelcomeAudio();
-      stopDialogueAudio();
-      stopGeneratedNarration();
-      conceptAudio.pause();
+      stopAllLearningAudio();
+      lastLearningAudio = {type: 'concept', id};
       const request = ++conceptRequest;
       if (activeConceptAudio !== id || conceptAudio.ended) {
         conceptAudio.src = conceptRecordings[id];
@@ -1860,6 +1936,7 @@
     function setStudentName(value) {
       FractionJourney.nameChanged(cleanStudentName(value));
       state.studentName = cleanStudentName(value);
+      updateChrome();
       saveStudentProfile();
     }
     const encouragementPhrases = {
@@ -1869,6 +1946,7 @@
     let encouragementTimer = null;
     let pendingEncouragement = false;
     function speakEncouragement(preview = false) {
+      if(state.currentStage===9 && !FractionJourney.isOpen && !finishedFinalResult()) return;
       if (!soundEnabled || !state.encouragementEnabled) return;
       const name = cleanStudentName(state.studentName).trim();
       if (!conceptAudio.paused && !preview) { pendingEncouragement = true; return; }
@@ -2040,7 +2118,7 @@
 
     // ---------- Progress & Stars ----------
     function markTaskComplete(sealId) {
-      if (!JourneyProgress.seal(sealId)) return;
+      if (!JourneyProgress.seal(sealId) || (sealId===9 && !hasJourneyCertificate())) return;
       state.completedTasks.add(sealId);
       updateChrome();
       FractionJourney.save();
@@ -2049,8 +2127,9 @@
 
     function updateChrome() {
       // Progress bar
-      const {earnedSeals,earnedStars} = JourneyProgress.summary(state.completedTasks);
-      state.stars = new Set(JourneyProgress.starKeys(state.completedTasks));
+      const currentSeals=FractionJourney.isCurrentName && state.studentName.trim() ? state.completedTasks : new Set();
+      const {earnedSeals,earnedStars} = JourneyProgress.summary(currentSeals);
+      state.stars = new Set(JourneyProgress.starKeys(currentSeals));
       document.getElementById('progressCounter').textContent = countProgress(earnedSeals,JourneyProgress.seals.length);
       document.getElementById('progressBar').style.width = `${100 * earnedSeals / JourneyProgress.seals.length}%`;
       document.getElementById('starCountText').textContent = countProgress(earnedStars,JourneyProgress.bonuses.length);
@@ -2059,7 +2138,7 @@
       const nav = document.getElementById('journeyNav');
       nav.innerHTML = JourneyProgress.stations.map((s,index) => {
         const active = s.id === state.currentStage;
-        const isDone = JourneyProgress.completeStation(s.id,state.completedTasks);
+        const isDone = JourneyProgress.completeStation(s.id,currentSeals);
         return `
           <button onclick="goToStage(${s.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
             active
@@ -2112,6 +2191,7 @@
         return;
       }
       if (id !== 1 && !FractionJourney.start(id)) return;
+      reconcileFinalHistory();
       if (FractionJourney.isOpen) FractionJourney.close();
       const stationId = JourneyProgress.seal(id)?.stationId ?? id;
       const openReadQuestions = stationId !== id;
@@ -2147,7 +2227,7 @@
       window.scrollTo({ top: 0, behavior: calm || access.motion ? 'instant' : 'smooth' });
       if(stageChanged){
         if(id===3) { if(!openReadQuestions) KasBook.arrive(); }
-        else playStageCheer(id);
+        else if(id!==9) playStageCheer(id);
       }
       if(openReadQuestions) KasBook.openReading(true);
       FractionJourney.entered(id);
@@ -2175,10 +2255,11 @@
       if (state.currentStage === 3) updateConceptAudioControls();
       if (state.currentStage === 8) updateListeningStory();
       document.getElementById('activityInstruction').textContent = getStageInstruction();
+      document.getElementById('lessonObjective').textContent = 'هدف المحطة: '+(stageObjectives[state.currentStage]||'');
       updateKasroon();
       adaptivePanel();
       const practiceButton = document.getElementById('fjLaunch');
-      practiceButton.hidden = state.currentStage === 1;
+      practiceButton.hidden = state.currentStage === 1 || state.currentStage === 9;
       practiceButton.textContent = state.currentStage === 7 ? 'تدرّب على مقارنة الكسور' : 'تدرّب مع كسرون';
       improveSemantics();
       FractionJourney.save();
@@ -3243,97 +3324,92 @@
       return FractionFinal.valid(state.finalAssessment) && state.finalAssessment.finished
         ? FractionFinal.evaluate(state.finalAssessment,state.quizAnswers) : null;
     }
-    function renderStage9() {
-      if (state.quizSubmitted) {
-        const result = finishedFinalResult();
-        return `<div class="space-y-5">${result ? renderFinalReview(result) : ''}<div class="graduation-header"><div class="graduation-mascot"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
-  <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
-</svg></div><div><p class="text-xs font-bold text-[#148080]">محاولاتك صنعت إنجازًا</p><h2 class="text-xl font-extrabold text-[#0F3D3E]">كسرون يقدّم لك شهادتك!</h2></div></div>
-          <div class="celebration-sprinkles" aria-hidden="true">${Array.from({length:18},(_,i)=>`<span style="--i:${i+1};--color:${Object.values(denominatorPalette)[i%5]}"></span>`).join('')}</div>
-          <article id="journeyCertificate" class="embroidered-certificate" aria-label="شهادة إنجاز">${certificateArtwork()}</article>
-          <p class="journey-finish-note">أكملت التحدّي النهائي ونلت الشهادة. ${renderPassportProgress()}</p>
-          <label class="block text-sm font-bold text-[#0F3D3E]">الاسم على الشهادة<input type="text" maxlength="40" value="${escapeStudentText(state.certificateName ?? state.studentName)}" oninput="updateCertificateName(this.value)" class="block w-full mt-2 p-3 border rounded-xl" placeholder="اكتب اسمك هنا..." /></label>
-          <div class="flex flex-wrap gap-2"><button onclick="printJourneyCertificate()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">🖨 طباعة أو حفظ PDF</button><button onclick="saveJourneyCertificate()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↓ حفظ الشهادة PNG</button><button onclick="openPassport()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]"><svg class="passport-launch-icon" viewBox="0 0 65 90" aria-hidden="true" focusable="false"><use href="#passport-cover-mini"/></svg>جواز رحلتي</button><button onclick="resetQuiz()" class="px-4 py-2 border bg-white rounded-xl text-sm font-bold text-[#0F3D3E]">↺ محاولة جديدة</button></div>${RootsGift.finale()}</div>`;
-      }
-
-      const finalForm = ensureFinalAssessment();
-      if (finalForm.finished) {
-        const result = FractionFinal.evaluate(finalForm,state.quizAnswers);
-        if (result) return renderFinalReview(result);
-        finalForm.finished = false;
-      }
-      const questions = FractionFinal.questions(finalForm);
-      if (!Array.isArray(state.quizAnswers) || state.quizAnswers.length !== questions.length) {
-        state.quizAnswers = Array(questions.length).fill(null);
-      }
-      if (!Number.isInteger(state.quizIndex) || state.quizIndex < 0 || state.quizIndex >= questions.length) state.quizIndex = 0;
-      const q = questions[state.quizIndex];
-      const chosen = state.quizAnswers[state.quizIndex];
-      const letters = ['أ', 'ب', 'ج'];
-
-      return `
-        <div class="space-y-5">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-xs font-extrabold text-[#D96B43]">التحدي النهائي · ${stagePosition()+1}</span>
-              <h2 id="finalQuestionHeading" tabindex="-1" class="text-xl font-extrabold text-[#0F3D3E]">اختبار مستكشف الكسور</h2>
-            </div>
-            <span class="text-xs font-extrabold text-[#148080]">${countProgress(state.quizIndex + 1,questions.length)}</span>
-          </div>
-
-          <!-- 6-Segment Progress Bar -->
-          <div class="grid gap-1.5" style="grid-template-columns:repeat(${questions.length},minmax(0,1fr))">
-            ${questions.map((_, i) => `
-              <div class="h-2 rounded-full ${
-                i < state.quizIndex ? 'bg-[#1E7E5C]' :
-                i === state.quizIndex ? 'bg-[#D96B43]' :
-                'bg-[#E6E1D6]'
-              }"></div>
-            `).join('')}
-          </div>
-
-          <div class="rounded-2xl bg-[#FAF8F3] border border-[#E6E1D6] p-5 space-y-4">
-            <h3 id="finalQuestionPrompt" tabindex="-1" class="text-base sm:text-lg font-extrabold text-[#0F3D3E]">${FractionJourney.math(q.prompt)}</h3>
-            <div class="space-y-2.5">
-              ${q.options.map((opt, idx) => `
-                <button type="button" onclick="selectQuizOption(${idx})" aria-pressed="${chosen === idx}" class="w-full p-3.5 rounded-xl border-2 text-right font-bold text-sm flex items-center gap-3 transition ${
-                  chosen === idx ? 'bg-[#0F3D3E] text-white border-[#0F3D3E]' : 'bg-white border-[#E6E1D6] text-[#1F2937] hover:border-[#148080]'
-                }">
-                  <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
-                    chosen === idx ? 'bg-[#D96B43] text-white' : 'bg-[#F4EFE4] text-[#0F3D3E]'
-                  }">${letters[idx]}</span>
-                  <span>${FractionJourney.math(opt)}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <button onclick="prevQuizQ()" ${state.quizIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-white border border-[#E6E1D6] text-xs font-bold text-[#0F3D3E] disabled:opacity-40">السؤال السابق</button>
-            ${state.quizIndex < questions.length - 1 ? `
-              <button onclick="nextQuizQ()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">السؤال التالي</button>
-            ` : `
-              <button onclick="submitQuiz()" class="btn-coral px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">إرسال الإجابات</button>
-            `}
-          </div>
+    function finalLockedMarkup({concepts,stations}) {
+      return `<section class="final-review" aria-labelledby="finalLockedTitle">
+        <h2 id="finalLockedTitle" tabindex="-1" class="text-lg font-extrabold">تجهّز للتحدّي النهائي</h2>
+        <p>يفتح التحدّي بعد إتقان ٥ من ٧ مفاهيم أو إنجاز ٤ محطات تعليمية. يمكنك الوصول إليه بأيٍّ من الطريقين.</p>
+        <ul><li>المفاهيم التي أتقنتها: ${countProgress(concepts,7)}</li>
+          <li>المحطات التعليمية التي أنجزتها: ${countProgress(stations,6)}</li></ul>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-primary" onclick="FractionJourney.open()">تدرّب مع كسرون</button>
+          <button type="button" class="tatreez-secondary" onclick="openPassport()">راجع محطاتي في الجواز</button>
         </div>
-      `;
+      </section>`;
+    }
+    function finalShape(widths) {
+      return `<span aria-hidden="true" class="final-strip">${widths.map(w=>`<i style="flex-grow:${w}"></i>`).join('')}</span>`;
+    }
+    function renderFinalAnswer(q,chosen) {
+      if (q.kind==='number') {
+        const values=Array.isArray(chosen)?chosen:[];
+        return `<div class="final-number-fields">${q.fields.map((field,i)=>`<label for="finalField${i}">${escapeStudentText(field.label)}
+          <input id="finalField${i}" type="text" inputmode="numeric" autocomplete="off" maxlength="3"
+            dir="ltr" value="${escapeStudentText(FractionJourney.ar(values[i]??''))}" oninput="setFinalNumber(${i},this)"></label>`).join('')}</div>`;
+      }
+      if (q.kind==='construct') {
+        const parts=Array.isArray(chosen)?chosen:[];
+        return `<div class="final-parts" style="--final-parts:${q.partCount}" role="group" aria-label="أجزاء الشريط">
+          ${Array.from({length:q.partCount},(_,i)=>`<button type="button" class="final-piece" onclick="toggleFinalPart(${i})"
+            aria-pressed="${parts.includes(i)}" aria-label="الجزء ${FractionJourney.ar(i+1)}">${FractionJourney.ar(i+1)}</button>`).join('')}
+          </div><p id="finalPartSelection" class="text-sm">الأجزاء المختارة: ${FractionJourney.ar(parts.length)}</p>`;
+      }
+      const letters=['أ','ب','ج'];
+      return `<div class="space-y-2.5" role="group" aria-label="خيارات الإجابة">
+        ${q.options.map((opt,i)=>{
+          const widths=q.diagrams?.[i];
+          const accessible=widths?'الخيار '+letters[i]+'؛ عروض الأجزاء من اليمين إلى اليسار: '+widths.map(FractionJourney.ar).join('، ')+' وحدات.':'';
+          return `<button type="button" onclick="selectQuizOption(${i})" aria-pressed="${chosen===i}"
+            ${accessible?'aria-label="'+escapeStudentText(accessible)+'"':''}
+            class="final-choice ${chosen===i?'final-choice-selected':''}">
+            <span class="final-choice-badge" aria-hidden="true">${letters[i]}</span>
+            <span class="final-choice-body">${FractionJourney.math(opt)} ${widths?finalShape(widths):''}</span>
+          </button>`;
+        }).join('')}</div>`;
+    }
+    function renderStage9() {
+      const result=finishedFinalResult();
+      if (result) return renderFinalReview(result);
+      const gate=finalEligibility();
+      if (!gate.eligible) return finalLockedMarkup(gate);
+      const form=ensureFinalAssessment();
+      const questions=FractionFinal.questions(form);
+      if (!Array.isArray(state.quizAnswers) || state.quizAnswers.length!==questions.length) state.quizAnswers=Array(questions.length).fill(null);
+      if (!Number.isInteger(state.quizIndex) || state.quizIndex<0 || state.quizIndex>=questions.length) state.quizIndex=0;
+      const q=questions[state.quizIndex];
+      return `<section class="space-y-4" aria-labelledby="finalQuestionHeading">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="finalQuestionHeading" tabindex="-1" class="text-xl font-extrabold">اختبار مستكشف الكسور</h2>
+          <span class="text-sm font-bold">${countProgress(state.quizIndex+1,questions.length)}</span>
+        </div>
+        <progress class="final-progress" aria-label="تقدّم التحدّي" max="${questions.length}" value="${state.quizIndex+1}"></progress>
+        <div class="final-question">
+          <h3 id="finalQuestionPrompt" tabindex="-1">${FractionJourney.math(q.prompt)}</h3>
+          ${renderFinalAnswer(q,state.quizAnswers[state.quizIndex])}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="prevQuizQ()" ${state.quizIndex===0?'disabled':''}
+            class="tatreez-secondary">السؤال السابق</button>
+          ${state.quizIndex<questions.length-1?`<button type="button" onclick="nextQuizQ()" class="btn-primary">السؤال التالي</button>`:
+            `<button type="button" onclick="submitQuiz()" class="btn-primary">إرسال الإجابات</button>`}
+        </div>
+      </section>`;
     }
 
-    function renderFinalReview({score,passed,rows}) {
-      const summary = 'نتيجتك: '+countProgress(score,FractionFinal.count);
-      const wrongConcepts = [...new Set(rows.filter(row=>!row.right).map(row=>row.concept))];
-      const labels = {terms:'البسط والمقام',representation:'تمثيل الكسور',equivalent:'الكسور المتكافئة',operations:'الجمع والطرح',compare:'مقارنة الكسور'};
+    function renderFinalReview({score,percent,passed,rows}) {
+      const summary='نتيجتك: '+countProgress(score,FractionFinal.count);
+      const wrongConcepts=[...new Set(rows.filter(row=>!row.right).map(row=>row.concept))];
+      const labels={equal:'تساوي الأجزاء',unit:'النصف والثلث والربع',terms:'البسط والمقام',representation:'تمثيل الكسور',equivalent:'الكسور المتكافئة',operations:'الجمع والطرح',compare:'مقارنة الكسور'};
       return `<section class="final-review" aria-labelledby="finalReviewHeading">
         <h2 id="finalReviewHeading" tabindex="-1">${summary}</h2>
-        <p>${passed ? 'حقّقت شرط النجاح، وأصبحت الشهادة والهدية جاهزتين.' : 'أحسنت المحاولة! راجع ما التبس عليك، ثم جرّب أسئلة من النمط نفسه بأرقام جديدة.'}</p>
+        <p class="final-percentage">النسبة: ${FractionJourney.ar(percent).replace('.', '٫')}٪</p>
+        <p>${passed?'حقّقت شرط النجاح، وأصبحت الشهادة والهدية جاهزتين.':'أحسنت المحاولة! تدرّب على المفاهيم التي تحتاج إلى مراجعة، ثم جرّب تحدّيًا جديدًا.'}</p>
         <details class="final-answers"><summary>راجع إجاباتك وتفسيرها</summary><ol>
           ${rows.map((row,i)=>`<li><strong>السؤال ${FractionJourney.ar(i+1)} · ${row.right?'إجابة صحيحة':'للمراجعة'}</strong>
             <p>${FractionJourney.math(row.prompt)}</p>
             <p>إجابتك: ${FractionJourney.math(row.selected)}<br>الإجابة الصحيحة: ${FractionJourney.math(row.key)}</p>
             <p>${FractionJourney.math(row.why)}</p></li>`).join('')}
         </ol></details>
-        ${wrongConcepts.length?`<div class="final-training"><p><strong>تدريب يقترحه كسرون</strong></p><div class="flex flex-wrap gap-2">
+        ${wrongConcepts.length?`<div class="final-training"><p><strong>مفاهيم تحتاج إلى مراجعة</strong></p><div class="flex flex-wrap gap-2">
           ${wrongConcepts.map(id=>`<button type="button" class="tatreez-secondary" onclick="FractionJourney.retrain('${id}')">تدرّب على ${labels[id]}</button>`).join('')}
         </div></div>`:''}
         ${passed?`<div class="flex flex-wrap gap-2"><button type="button" class="btn-primary" onclick="visitFinalGift()">شاهد هدية الجدة</button>
@@ -3341,56 +3417,81 @@
           `<button type="button" class="btn-primary" onclick="resetQuiz()">محاولة جديدة بأرقام مختلفة</button>`}
       </section>`;
     }
-    function focusFinalQuestion() {
-      document.getElementById('finalQuestionPrompt')?.focus();
+    function activeFinalQuestion(kind) {
+      if (state.currentStage!==9 || !finalEligibility().eligible ||
+          !FractionFinal.valid(state.finalAssessment) || state.finalAssessment.finished) return null;
+      const q=FractionFinal.questions(state.finalAssessment)[state.quizIndex];
+      return q && (!kind || kind===q.kind) ? q : null;
     }
+    function focusFinalQuestion() { document.getElementById('finalQuestionPrompt')?.focus(); }
     function selectQuizOption(idx) {
-      if (ensureFinalAssessment().finished || !Number.isInteger(idx) || idx<0 || idx>2) return;
-      state.quizAnswers[state.quizIndex] = idx;
+      const q=activeFinalQuestion('choice');
+      if (!q || !Number.isInteger(idx) || idx<0 || idx>=q.options.length) return;
+      state.quizAnswers[state.quizIndex]=idx;
+      renderStage();
+    }
+    function setFinalNumber(idx,input) {
+      const q=activeFinalQuestion('number');
+      if (!q || !q.fields[idx]) return;
+      const answers=Array.isArray(state.quizAnswers[state.quizIndex]) ? state.quizAnswers[state.quizIndex] : q.fields.map(()=>'');
+      const value=input.value.replace(/[^0-9٠-٩۰-۹]/g,'').slice(0,3);
+      answers[idx]=value; input.value=FractionJourney.ar(value);
+      state.quizAnswers[state.quizIndex]=answers;
+      FractionJourney.save();
+    }
+    function toggleFinalPart(idx) {
+      const q=activeFinalQuestion('construct');
+      if (!q || !Number.isInteger(idx) || idx<0 || idx>=q.partCount) return;
+      const parts=new Set(Array.isArray(state.quizAnswers[state.quizIndex]) ? state.quizAnswers[state.quizIndex] : []);
+      if(parts.has(idx)) parts.delete(idx); else parts.add(idx);
+      state.quizAnswers[state.quizIndex]=[...parts].sort((a,b)=>a-b);
       renderStage();
     }
     function prevQuizQ() {
-      if (state.quizIndex > 0) { state.quizIndex--; renderStage(); focusFinalQuestion(); }
+      if(activeFinalQuestion() && state.quizIndex>0) { state.quizIndex--; renderStage(); focusFinalQuestion(); }
     }
     function nextQuizQ() {
-      if (!Number.isInteger(state.quizAnswers[state.quizIndex])) {
-        showToast('اختر إجابة أولًا قبل الانتقال.');
-        return;
+      const q=activeFinalQuestion();
+      if (!q) return;
+      if (!FractionFinal.answerReady(q,state.quizAnswers[state.quizIndex])) {
+        showToast('أكمل إجابة هذه المهمة قبل الانتقال.'); return;
       }
-      if (state.quizIndex < FractionFinal.count - 1) { state.quizIndex++; renderStage(); focusFinalQuestion(); }
+      if(state.quizIndex<FractionFinal.count-1) { state.quizIndex++; renderStage(); focusFinalQuestion(); }
     }
     function submitQuiz() {
-      const form = ensureFinalAssessment();
-      if (state.quizSubmitted || form.finished) return;
-      const result = FractionFinal.evaluate(form,state.quizAnswers);
-      if (!result) { showToast('أجب عن جميع أسئلة التحدّي قبل الإرسال.'); return; }
+      if (!activeFinalQuestion()) return;
+      const form=state.finalAssessment;
+      const result=FractionFinal.evaluate(form,state.quizAnswers);
+      if(!result) { showToast('أكمل جميع المهام قبل التسليم.'); return; }
       stopAllLearningAudio();
-      form.finished = true;
-      state.quizSubmitted = result.passed;
-      // Record the encounter without treating a summative retry as adaptive mastery.
+      form.finished=true;
+      state.quizSubmitted=result.passed;
+      if(result.passed) state.finalProof={kind:'seven-concepts',form:structuredClone(form),answers:structuredClone(state.quizAnswers)};
       result.rows.forEach((row,i)=>FractionJourney.originalAnswer(row.concept,'final:'+form.run+':'+i,row.right));
-      if (result.passed) {
+      if(result.passed && hasJourneyCertificate()) {
         markTaskComplete(9,{deferTour:true});
         RootsGift.award();
       }
       renderStage();
       document.getElementById('finalReviewHeading')?.focus();
-      if (result.passed) celebrateGraduation();
+      if(result.passed) celebrateGraduation();
     }
     function visitFinalGift() {
-      if (!state.quizSubmitted) return;
+      if(!hasJourneyCertificate() || !state.quizSubmitted) return;
       document.getElementById('rg-finale-title')?.focus();
       RootsGift.arrive();
     }
     function resetQuiz() {
+      if(state.currentStage!==9 || !finalEligibility().eligible) {
+        showToast('للمحاولة الجديدة، أتقن ٥ مفاهيم أو أنجز ٤ محطات تعليمية.'); return;
+      }
       RootsGift.stop();
       clearTimeout(graduationTimer); document.body.classList.remove('celebrating');
-      state.finalAssessment = FractionFinal.valid(state.finalAssessment) ? FractionFinal.next(state.finalAssessment) : FractionFinal.create();
-      state.quizIndex = 0;
-      state.quizAnswers = Array(FractionFinal.count).fill(null);
-      state.quizSubmitted = false;
-      renderStage();
-      focusFinalQuestion();
+      state.finalAssessment=FractionFinal.valid(state.finalAssessment)?FractionFinal.next(state.finalAssessment):FractionFinal.create();
+      state.quizIndex=0;
+      state.quizAnswers=Array(FractionFinal.count).fill(null);
+      state.quizSubmitted=false;
+      renderStage(); focusFinalQuestion();
     }
 
     // ---------- Modals: Dialogue, Gallery, Guide ----------
@@ -3444,22 +3545,13 @@
 
     function playDialogueAudio() {
       if (!soundEnabled) { setDialogueAutoPlay(false); showToast('فعّل الصوت من أدوات الرحلة أولًا.'); return; }
-      stopIntroSequence();
-      stopKasroonVoice();
-      lastLearningAudio = {type: 'dialogue'};
-      stopFeedbackAudio();
-      clearTimeout(encouragementTimer);
-      pendingEncouragement = false;
-      stopConceptAudio();
-      stopWelcomeAudio();
       const sc = DIALOGUE_SCENES[state.dialogueIndex];
       const audioEl = document.getElementById('dialogueAudioEl');
       const badge = document.getElementById('dialogueAudioBadge');
       if (!audioEl || !sc) return;
+      stopAllLearningAudio();
+      lastLearningAudio = {type: 'dialogue'};
 
-      clearTimeout(state.dialogueTimer);
-      stopGeneratedNarration();
-      audioEl.pause();
 
       if (sc.audio) {
         audioEl.src = sc.audio;
@@ -3698,6 +3790,7 @@
         state.encouragementEnabled = profile.encouragement !== false;
       } catch (_) {}
       FractionJourney.restore(state.studentName);
+      reconcileFinalHistory();
       KasBook.restore();
       renderStage();
       updateChrome();

@@ -46,13 +46,16 @@ window.KasBook = (() => {
   function cover(){
     return '<div class="bk-front"><button class="bk-cover" onclick="KasBook.open()" aria-label="افتح '+title+'"><img src="'+file('cover.webp')+'" alt=""><span class="bk-cover-title">'+title+'</span></button><div class="bk-invite"><h2>'+title+'</h2><button class="bk-primary" onclick="KasBook.open()">افتح الكتاب</button></div></div>';
   }
-  const extensionStory = id => [3,4,5].includes(id);
+  const extensionStory = id => [2,3,4,5].includes(id);
+  const coreStoriesDone = () => CONCEPTS.every(c=>extensionStory(c.id)||state.openedCards.has(c.id));
   function nav(){
     return '<nav class="bk-nav" aria-label="فهرس الحكايات"><label>فهرس الحكايات <select aria-label="انتقل إلى حكاية" onchange="KasBook.turn(Number(this.value))">'+CONCEPTS.map((c,i)=>'<option value="'+i+'" '+(page===i?'selected':'')+'>'+digits(i+1)+' · '+c.title+(extensionStory(c.id)?' · إثراء اختياري':'')+(state.openedCards.has(i)?' ✓':found.has(i)?' · اكتُشفت':'')+'</option>').join('')+(state.openedCards.size===9?'<option value="9" '+(page===9?'selected':'')+'>لوحة الإنجاز</option>':'')+'</select></label>'+thread()+'</nav>';
   }
   function spread(){
     const c=CONCEPTS[page];
-    const enrichment = extensionStory(c.id) ? '<p class="bk-enrichment">إثراء اختياري · هذه الحكاية ليست ضمن التحدّي النهائي.</p>' : '';
+    const enrichment = extensionStory(c.id)
+      ? '<p class="bk-enrichment">إثراء اختياري · '+(c.id===2?'معنى خطّ الكسر بوصفه قسمة ليس من متطلبات التحدّي.':'هذه الحكاية ليست من متطلبات التحدّي.')+'</p>'
+      : c.id===7 ? '<p class="bk-enrichment">المفهوم الأساسي: تبسيط الكسر بتجميع الأجزاء. استخدام القاسم المشترك الأكبر طريقة إثرائية اختيارية.</p>' : '';
     return nav()+enrichment+(calm?'<h2 id="bk-heading" class="calm-book-heading" tabindex="-1">'+c.title+'</h2><div class="calm-step"><span>الحكاية '+digits(page+1)+' من ٩ · '+(practice?'جرّب':'اكتشف')+'</span><button type="button" class="'+(practice?'calm-link':'bk-primary')+'" onclick="KasBook.switchStep('+(!practice)+')">'+(practice?'ارجع إلى الحكاية':'جرّب بنفسك')+'</button></div>':'')+'<div class="bk-spread '+(calm?(practice?'bk-focus-practice':'bk-focus-story'):'')+'"><article class="bk-leaf bk-text" '+(calm&&practice?'hidden':'')+'><small>الحكاية '+digits(page+1)+' من ٩</small>'+(!calm?'<h2 tabindex="-1" id="bk-heading">'+c.title+'</h2>':'')+'<p class="bk-story">'+escapeStudentText(BOOK_STORIES[page])+'</p>'+controls()+(calm&&page===0?'<details class="calm-mini-video"><summary>شاهد: كيف يظهر الربع؟</summary><video controls playsinline preload="none" poster="'+file('quarter-poster.webp')+'" aria-label="مشهد صامت: ربع برتقالة يافا"><source src="'+file('quarter.mp4')+'" type="video/mp4"></video><p>برتقالة كاملة مقسّمة إلى أربعة أجزاء متساوية. الجزء الملوّن واحد من أربعة، أي ربع البرتقالة.</p></details>':'')+(!calm?'<button class="bk-skip" onclick="KasBook.skip()">انتقل إلى التحدّي</button>':'')+' <div class="bk-page-no">'+digits(page*2+1)+'</div></article><section class="bk-leaf bk-picture" aria-label="مسرح الحكاية">'+(calm&&!practice?'<div class="calm-model-preview" inert>'+BookScenes.render(page)+'</div>':BookScenes.render(page))+'<div class="bk-page-no">'+digits(page*2+2)+'</div></section></div><section class="bk-challenge" '+((calm?practice:ready)?'':'hidden')+'><h3 tabindex="-1">هيا أرني ما تعلمته</h3>'+BookScenes.challenge(page)+'<div class="bk-answer" role="status"></div></section><div class="bk-turns"><button onclick="KasBook.turn('+ (page-1) +')">'+(page?'الحكاية السابقة':'الغلاف')+'</button>'+(page<8||state.openedCards.size===9?'<button onclick="KasBook.turn('+ (page+1) +')">'+(page===8?'لوحة الإنجاز':'الحكاية التالية')+'</button>':'')+'</div>';
   }
   function finale(){
@@ -138,7 +141,7 @@ window.KasBook = (() => {
   }
   function open(){clearTimeout(transition);if(page!==-1)return;root()?.classList.add('bk-opening');transition=setTimeout(()=>turn(0),calm||access.motion?0:460);}
   function restore(){
-    try{const ids=JSON.parse(sessionStorage.getItem('kasroon-book:'+state.studentName)||'[]');for(const id of ids)if(Number.isInteger(id)&&id>=0&&id<9)state.openedCards.add(id);if(state.openedCards.size===9)markTaskComplete(3);}catch{}
+    try{const ids=JSON.parse(sessionStorage.getItem('kasroon-book:'+state.studentName)||'[]');for(const id of ids)if(Number.isInteger(id)&&id>=0&&id<9)state.openedCards.add(id);if(coreStoriesDone()&&!state.completedTasks.has(3))markTaskComplete(3,{quietTour:true});}catch{}
   }
   function answer(correct,hint){
     if(page<0||page>8)return;
@@ -162,7 +165,7 @@ window.KasBook = (() => {
     }
     const first=!state.openedCards.has(page);state.openedCards.add(page);
     try{sessionStorage.setItem('kasroon-book:'+state.studentName,JSON.stringify([...state.openedCards]));}catch{}
-    if(state.openedCards.size===9)markTaskComplete(3);
+    if(coreStoriesDone()&&!state.completedTasks.has(3))markTaskComplete(3);
     FractionJourney.save();
     root().querySelector('.bk-nav').outerHTML=nav();
     box.innerHTML=mascot('bk-cheer')+'<strong>أحسنت'+(name()?' يا '+name():'')+'! '+(first?'أضفت غرزة إلى لوحة معرفتك.':'أتقنت هذه الحكاية.')+'</strong> '+(state.openedCards.size===9?'<button class="bk-primary" onclick="KasBook.turn(9)">شاهد لوحتك المكتملة</button>':'');
@@ -486,11 +489,11 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
 (() => {
   const originalChallenge = renderStage9;
   renderStage9 = function() {
-    if (!state.quizSubmitted) {
+    const result = finishedFinalResult();
+    if (!hasJourneyCertificate() || (!result?.passed && !state.quizSubmitted)) {
       return originalChallenge().replace('إنهاء وإصدار الشهادة 🏆','إنهاء التحدّي');
     }
     const gift = RootsGift.finale();
-    const result = finishedFinalResult();
     return `<div class="space-y-5">
       ${result ? renderFinalReview(result) : ''}
       ${gift || '<div class="journey-finish-note"><h2>أكملت التحدّي النهائي!</h2><p>بتلاقي هدايا الجدة في «كنوز جذوري» داخل جواز رحلتك.</p><button type="button" onclick="openPassport()" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold">جواز رحلتي</button></div>'}
@@ -525,6 +528,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     document.getElementById('passportContent').innerHTML = renderPassport();
     openModal('passportModal');
     const details = document.getElementById('passportCertificate');
+    if (!details) return;
     details.open = true;
     requestAnimationFrame(() => {
       if (!details.isConnected || document.getElementById('passportModal').classList.contains('hidden')) return;
@@ -567,6 +571,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   // A single welcome from the grandmother, rather than a separate certificate celebration.
   celebrateGraduation = () => stopAllLearningAudio();
   RootsGift.arrive = function() {
+    if (!hasJourneyCertificate()) return;
     FractionJourney.save();
     const gift = document.getElementById('rootsGiftFinale');
     if (!gift) return;
@@ -590,11 +595,14 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
 
 /* New seals open their own passport view, then reveal the illustrated olive tree. */
 (() => {
-  const artFor = count => count === 0 ? 'olive-seed' : count < 3 ? 'olive-sprout' : count < 6 ? 'olive-sapling' : 'olive-tree';
-  const sizeFor = count => [.32,.50,.63,.66,.77,.85,.85,.93,1][Math.max(0,Math.min(8,count))];
+  const artFor = level => level === 0 ? 'olive-seed' : level < 2 ? 'olive-sprout' : level < 4 ? 'olive-sapling' : 'olive-tree';
+  const sizeFor = level => [.32,.48,.62,.72,.83,.91,1][Math.max(0,Math.min(6,level))];
   const asset = name => { const path = 'book/passport/' + name + '.webp'; return window.BOOK_FILES?.[path] || path; };
   const prefersStill = () => access.motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sealCount = () => JourneyProgress.summary(state.completedTasks).earnedSeals;
+  const evidenceLevel = () => Math.max(0,Math.min(6,FractionJourney.growth || 0));
+  const levelBefore = new Map();
+  const currentStudent = () => state.studentName.trim();
+  const relevant = job => job.student===currentStudent() && (job.id!==9 || hasJourneyCertificate());
   const modal = () => document.getElementById('passportModal');
   let pending=[], active=null, timer=0, scheduled=false, finalGiftWaiting=false, deferredFinalSeal=null;
 
@@ -607,15 +615,16 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   }
   const originalPassport = renderPassport;
   renderPassport = function() {
-    const markup=originalPassport(), count=sealCount();
-    const before=active && !active.grown ? active.from : count;
+    const markup=originalPassport(), level=evidenceLevel();
+    const before=active && relevant(active) && !active.grown ? Math.min(active.from,level) : level;
+    levelBefore.set(currentStudent(),level);
     return markup.replace(/<figure class="fj-tree"><h3>شجرة جذوري<\/h3><p class="fj-caption">[^<]*<\/p><svg\b[\s\S]*?<\/svg><figcaption>/,
       `<figure class="fj-tree passport-olive-tree" id="passportAchievementTree" aria-labelledby="passportAchievementTitle">
         <h3 id="passportAchievementTitle" tabindex="-1">شجرة جذوري · شجرة الإنجاز</h3>
-        <p class="fj-caption">تكبر زيتونتك مع كل ختم تجمعه.</p>
-        ${treeImages(before,count)}
-        <p class="passport-olive-count">${countProgress(before,JourneyProgress.seals.length)} أختام</p>
-        ${active?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="closeModal('passportModal')">${active.id===9?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
+        <p class="fj-caption">تنمو زيتونتك مع أدلة الفهم والتحسّن. وتتابع الأختام إنجاز المحطات.</p>
+        ${treeImages(before,level)}
+        <p class="passport-olive-count">مرحلة النمو: ${countProgress(before,6)}</p>
+        ${active&&relevant(active)?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="closeModal('passportModal')">${active.id===9?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
         <figcaption>تقدّمك في فهم الكسور: `);
   };
 
@@ -628,18 +637,18 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   }
 
   function grow(job) {
-    if (active!==job || modal().classList.contains('hidden')) return;
+    if (active!==job || !relevant(job) || modal().classList.contains('hidden')) return;
     const tree=document.getElementById('passportAchievementTree');
     if (!tree) return;
     job.grown=true;
     const art=tree.querySelector('.passport-olive-landscape');
     art?.classList.add('olive-grown');
-    if(art)art.dataset.oliveCount=String(sealCount());
+    if(art)art.dataset.oliveCount=String(evidenceLevel());
     const counter=tree.querySelector('.passport-olive-count');
-    if(counter)counter.textContent=countProgress(sealCount(),JourneyProgress.seals.length)+' أختام';
+    if(counter)counter.textContent='مرحلة النمو: '+countProgress(evidenceLevel(),6);
   }
   function showTree(job) {
-    if (active!==job || modal().classList.contains('hidden')) return;
+    if (active!==job || !relevant(job) || modal().classList.contains('hidden')) return;
     clearTimeout(timer);
     const tree=document.getElementById('passportAchievementTree');
     if (!tree) return;
@@ -662,6 +671,8 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   }
   function present() {
     if (active || !pending.length || document.querySelector('[role="dialog"]:not(.hidden):not(dialog):not(#passportModal),dialog[open]')) return;
+    pending=pending.filter(relevant);
+    if(!pending.length)return;
     const next=pending.shift(), job=active=next;
     const host=modal(), content=document.getElementById('passportContent');
     const alreadyOpen=!host.classList.contains('hidden');
@@ -681,7 +692,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     title.setAttribute('role','status');
     title.textContent='انضاف ختم جديد لجوازك: '+JourneyProgress.seals[order].title;
     const jump=document.createElement('button');
-    jump.type='button';jump.textContent='إلى شجرة الإنجاز';
+    jump.type='button';jump.textContent='إلى شجرة جذوري';
     jump.addEventListener('click',()=>showTree(job));
     message.append(title,jump);
     stamp.before(message);
@@ -695,19 +706,21 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
 
   const originalComplete=markTaskComplete;
   markTaskComplete=function(id, options={}) {
+    if(id===9 && !hasJourneyCertificate())return false;
     const fresh=Boolean(JourneyProgress.seal(id) && !state.completedTasks.has(id));
-    const from=fresh?sealCount():0;
+    const student=currentStudent(), from=levelBefore.get(student) ?? evidenceLevel();
     const result=originalComplete(id);
-    if(fresh && state.completedTasks.has(id)){
-      const job={id,from,grown:false};
-      if(id===9 && options.deferTour) deferredFinalSeal={job,student:state.studentName.trim()};
+    if(fresh && state.completedTasks.has(id) && !options.quietTour){
+      const job={id,from,grown:false,student};
+      if(id===9 && options.deferTour) deferredFinalSeal=job;
       else { pending.push(job); schedule(); }
     }
     return result;
   };
   window.openFinalSealTour=function() {
-    if(deferredFinalSeal?.student===state.studentName.trim() && state.completedTasks.has(9)) {
-      pending.push(deferredFinalSeal.job);
+    if(!hasJourneyCertificate())return;
+    if(deferredFinalSeal&&relevant(deferredFinalSeal)&&state.completedTasks.has(9)) {
+      pending.push(deferredFinalSeal);
       deferredFinalSeal=null;
       schedule();
     } else openPassport();
@@ -715,7 +728,8 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
 
   const originalGiftArrive=RootsGift.arrive;
   RootsGift.arrive=function() {
-    if(active?.id===9 || pending.some(seal=>seal.id===9)) {
+    if(!hasJourneyCertificate())return;
+    if((active?.id===9&&relevant(active)) || pending.some(seal=>seal.id===9&&relevant(seal))) {
       finalGiftWaiting=true;
       FractionJourney.save();
       return;
@@ -726,13 +740,13 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
   closeModal=function(id) {
     const result=originalClose(id);
     if (id==='passportModal' && active) {
-      const wasFinal=active.id===9;
+      const wasFinal=active.id===9&&relevant(active);
       clearTimeout(timer);
       active=null;
       modal().classList.remove('seal-tour-open');
       if(wasFinal && finalGiftWaiting) {
         finalGiftWaiting=false;
-        requestAnimationFrame(()=>{if(state.currentStage===9 && state.quizSubmitted)originalGiftArrive();});
+        requestAnimationFrame(()=>{if(state.currentStage===9 && hasJourneyCertificate())originalGiftArrive();});
       }
     }
     schedule();
