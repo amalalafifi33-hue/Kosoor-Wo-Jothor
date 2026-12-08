@@ -1926,7 +1926,7 @@
       {
         title: 'تمرين 2: طرح كسرين',
         prompt: 'ما ناتج: 7/9 - 2/9 ؟',
-        options: ['5/9', '5/0', '9/9'],
+        options: ['5/9', '5/18', '9/9'],
         correct: 0,
         hint: 'نطرح البسطين (7 - 2) ويبقى المقام 9 ثابتاً.'
       }
@@ -1985,8 +1985,8 @@
         correct: 1
       },
       {
-        q: 'أيّ من الكسور التالية يمثل كسراً فعلياً (حقيقياً)؟',
-        options: ['7/4', '5/5', '3/8'],
+        q: 'طرّزنا ثلاثة أجزاء من شريط مقسّم إلى ثمانية أجزاء متساوية. أي كسر يمثّل النقش؟',
+        options: ['8/3', '5/8', '3/8'],
         correct: 2
       },
       {
@@ -3317,14 +3317,14 @@
             ${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? `
               <button onclick="nextQuizQ()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">السؤال التالي</button>
             ` : `
-              <button onclick="submitQuiz()" class="btn-coral px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">إنهاء وإصدار الشهادة 🏆</button>
+              <button onclick="submitQuiz()" class="btn-coral px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">إرسال الإجابات</button>
             `}
           </div>
         </div>
       `;
     }
 
-    function selectQuizOption(idx) { state.quizAnswers[state.quizIndex] = idx; renderStage(); playQuestionRecording(idx === QUIZ_QUESTIONS[state.quizIndex].correct); }
+    function selectQuizOption(idx) { state.quizAnswers[state.quizIndex] = idx; renderStage(); }
     function prevQuizQ() { if (state.quizIndex > 0) { state.quizIndex--; renderStage(); } }
     function nextQuizQ() {
       if (state.quizAnswers[state.quizIndex] === null) {
@@ -3344,11 +3344,38 @@
       for (const [i,q] of QUIZ_QUESTIONS.entries()) {
         FractionJourney.originalAnswer(concepts[i],'final:'+i,state.quizAnswers[i]===q.correct);
       }
+      const score = QUIZ_QUESTIONS.filter((q,i)=>state.quizAnswers[i]===q.correct).length;
+      const review = document.createElement('section');
+      review.setAttribute('role','region');
+      review.setAttribute('aria-label','نتيجة التحدي');
+      review.className='space-y-3 p-4 rounded-xl border bg-white';
+      const explanations=['البسط يعدّ الأجزاء المختارة.','نكتب عدد الأجزاء المطرزة في البسط وعدد أجزاء الكل في المقام.','نضرب البسط والمقام في اثنين.','نجمع البسطين ونبقي المقام.','نطرح البسطين ثم نبسّط الكسر.','عند تساوي المقامات نقارن البسوط.'];
+      const heading=document.createElement('h2');
+      heading.textContent='نتيجتك: '+FractionJourney.ar(score)+' من '+FractionJourney.ar(QUIZ_QUESTIONS.length);
+      review.append(heading);
+      QUIZ_QUESTIONS.forEach((q,i)=>{
+        const p=document.createElement('p');
+        p.textContent=FractionJourney.ar(q.q)+' — إجابتك: '+FractionJourney.ar(q.options[state.quizAnswers[i]])+' — الصحيح: '+FractionJourney.ar(q.options[q.correct])+' — '+explanations[i];
+        review.append(p);
+      });
+      if(score < Math.ceil(QUIZ_QUESTIONS.length*0.8)){
+        const note=document.createElement('p');
+        note.textContent='أحسنت المحاولة! راجع المفاهيم ثم أعد التحدي للحصول على الشهادة.';
+        review.prepend(note);
+        const retry=document.createElement('button');
+        retry.className='btn-primary px-4 py-2 rounded-xl';
+        retry.textContent='إعادة التحدي';
+        retry.onclick=resetQuiz;
+        review.append(retry);
+        document.querySelector('#stageContainer').replaceChildren(review);
+        return;
+      }
       state.quizSubmitted = true;
       markTaskComplete(9);
       RootsGift.award();
       renderStage();
       updateChrome();
+      document.querySelector('#stageContainer').append(review);
       celebrateGraduation();
       RootsGift.arrive();
     }
