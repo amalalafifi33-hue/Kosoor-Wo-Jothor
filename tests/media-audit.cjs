@@ -130,9 +130,18 @@ async function auditBrowser() {
       generatedNarrationClips.find(c=>c.id==='hotspot-0').source,location.href).pathname);
     await only(islandPath);
     await page.waitForFunction(()=>Number(document.querySelector('[data-island-grandmother] .grand-mouth')?.getAttribute('opacity'))>0);
-    await page.evaluate(()=>{goToStage(3);KasBook.turn(0);KasBook.play(0);});
+    await page.evaluate(()=>{goToStage(3);KasBook.turn(0);stopAllLearningAudio();});
+    const bookCaption=page.locator('#kas-book .bk-caption');
+    assert.equal(await bookCaption.isVisible(),false);
+    await page.evaluate(()=>{setAccess('transcript',true);KasBook.play(0);});
     await only('/book/voices/concept-0.mp3');
     await page.waitForFunction(()=>Number(document.querySelector('#kas-book')?.style.getPropertyValue('--bk-mouth'))>0);
+    assert.equal(await bookCaption.isVisible(),true);
+    assert.match(await bookCaption.textContent(),/ثلاثة أرباع/);
+    await page.evaluate(()=>setAccess('transcript',false));
+    assert.equal(await bookCaption.isVisible(),false);
+    await page.evaluate(()=>setAccess('transcript',true));
+    assert.equal(await bookCaption.isVisible(),true);
     const conceptPath = await page.evaluate(()=>{playConceptAudio(1);return '/'+conceptRecordings[1];});
     await only(conceptPath);
     const dialoguePath = await page.evaluate(()=>{openDialogueModal();playDialogueAudio();return '/'+DIALOGUE_SCENES[state.dialogueIndex].audio;});
@@ -150,7 +159,7 @@ async function auditBrowser() {
     await page.evaluate(()=>stopAllLearningAudio());
     assert.equal(await page.evaluate(()=>[...checkedAudio].every(a=>a.paused||a.ended)),true);
     assert.deepEqual(mediaErrors,[]);
-    console.log('PASS Chromium 390 px: island and book mouth activity; stage transfer and concept/dialogue/listening/praise audio were mutually exclusive.');
+    console.log('PASS Chromium 390 px: island and book mouth activity; calm-mode captions respect the transcript setting; stage transfer and concept/dialogue/listening/praise audio were mutually exclusive.');
   } finally {
     await browser?.close();
     server.kill();

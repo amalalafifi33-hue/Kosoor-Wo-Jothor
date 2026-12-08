@@ -74,7 +74,7 @@ window.KasBook = (() => {
     const anchor=root()?.querySelector(next?'#bk-reading-title':'.bk-reading-open');
     anchor?.focus();
   }
-  function redraw(){const el=root();if(el)el.outerHTML=render();}
+  function redraw(){const el=root();if(el){el.outerHTML=render();updatePlay();}}
   function stop(){
     ++sequence;cancelAnimationFrame(frame);player.pause();key=null;
     root()?.classList.remove('bk-speaking','bk-character-talking','bk-kas-talking');
@@ -85,6 +85,13 @@ window.KasBook = (() => {
   function updatePlay(){
     const btn=root()?.querySelector('[data-bk-play]');
     if(btn)btn.textContent=(player.paused||key==='instructions')?(btn.dataset.idleLabel||'استمع'):'إيقاف مؤقت';
+    const caption=root()?.querySelector('.bk-caption');
+    if(caption){
+      const spoken=access.transcript && typeof key==='number' && !player.paused && !player.ended && player.readyState>=2
+        ? (entryFor(key)?.text || '') : '';
+      caption.textContent=spoken;
+      caption.hidden=!spoken;
+    }
   }
   function animate(){
     const el=root();
@@ -100,7 +107,6 @@ window.KasBook = (() => {
     if(!soundEnabled){if(typeof k==='number')reveal();showToast('الصوت مكتوم. يمكنك قراءة الحكاية أو تفعيل الصوت.');return;}
     const entry=entryFor(k);if(!entry?.src){if(typeof k==='number')reveal();return;}
     key=k;lastLearningAudio={type:'book',key:k};player.src=window.BOOK_FILES?.[entry.src]||entry.src;player.volume=volume;player.playbackRate=access.rate;
-    const caption=root()?.querySelector('.bk-caption');if(caption){caption.textContent=typeof k==='number'?entry.text:'';caption.hidden=calm||typeof k!=='number';}
     try{await player.play();}catch{if(sequence===token&&typeof k==='number')reveal();}
   }
   player.onplaying=()=>{if(key===null)return;if(guide())guide().hidden=typeof key==='number';root()?.classList.toggle('bk-speaking',typeof key==='number');root()?.classList.toggle('bk-character-talking',typeof key==='number');root()?.classList.toggle('bk-kas-talking',typeof key!=='number');updatePlay();cancelAnimationFrame(frame);animate();};
@@ -182,7 +188,7 @@ window.KasBook = (() => {
       if (saved.practice && saved.page < 9) switchStep(true);
     }
   }
-  return {snapshot,resume,applyRate(){player.playbackRate=access.rate;},switchStep,openReading,get isReading(){return reading;},exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
+  return {snapshot,resume,applyRate(){player.playbackRate=access.rate;updatePlay();},switchStep,openReading,get isReading(){return reading;},exportPage,restore,render,open,turn,stop,leave,play,toggle,answer,instruction,arrive(){if(!access.manualAudio&&soundEnabled)play('intro');},skip(){stop();reveal(true);},replay(){play();},volume(n){volume=n/100;player.volume=volume;},effects(btn){effects=!effects;root()?.classList.toggle('bk-still',!effects);btn.setAttribute('aria-pressed',effects);btn.textContent='المؤثرات '+(effects?'مفعّلة':'متوقفة');},get effectsEnabled(){return effects;}};
 })();
 window.bookAnswer = KasBook.answer;
 
