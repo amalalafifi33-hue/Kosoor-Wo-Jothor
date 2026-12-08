@@ -96,6 +96,11 @@ body:has(#kas-book .bk-kas-guide:not([hidden])) #kas-book .bk-finale .bk-kas { v
 .fj-disc-slice,.fj-disc-selected { stroke:#754a31;stroke-width:1.45;stroke-linejoin:round; fill:#fff7df; }
 .fj-disc-bread .fj-disc-slice { fill:#efcf94; }
 .fj-disc-bread .fj-disc-selected { fill:#ac6540; }
+.fj-photo-slice { stroke:#fff8e7;stroke-width:1.8;stroke-linejoin:round; }
+.fj-photo-unmarked { fill:#fff5dd;fill-opacity:.88; }
+.high-contrast .fj-photo-slice { stroke:#000;stroke-width:2; }
+.high-contrast .fj-photo-marked { fill:#000;stroke:#fff; }
+.high-contrast .fj-photo-unmarked { fill:#fff;fill-opacity:1; }
 .fj-disc-orange .fj-disc-slice { fill:#ffda9a; }
 .fj-disc-orange .fj-disc-selected { fill:#bd4c19; }
 .fj-strip .fj-stitched { background:repeating-linear-gradient(45deg,#963d55 0 2px,#f6d8b7 2px 6px); }

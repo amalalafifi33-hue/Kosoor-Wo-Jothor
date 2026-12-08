@@ -98,7 +98,8 @@ window.FractionContent = (() => {
     equal:question('لصديقين رغيف واحد. أي تقسيم يعطيهما جزأين متساويين؟',[widths(1,3),widths(1,1),widths(2,3)],1,['uneven','','uneven']),
     unit:question('انظر إلى القطعة المنقوشة من برتقالة يافا. ما اسمها؟',['ربع','نصف','ثلث'],2,['names','names',''],split(1,3)),
     terms:question('أي عدد هو البسط في هذا الكسر: 2/3 ؟',['٢','٣','١'],0,['','reversed','selected'],split(2,3)),
-    representation:question('اختر الرسم الذي يمثّل 3/4 من المنقوشة.',[split(1,4),split(3,4),split(3,5)],1,['selected','','whole']),
+    representation:question('اختر الرسم الذي يمثّل 3/4 من المنقوشة.',
+      [split(1,4),split(3,4),split(3,5)].map(option => ({ ...option, photo:'manaqeesh' })),1,['selected','','whole']),
     compare:question('أي حصة أكبر من قطعتين متساويتين من القماش؟',[split(1,3),split(1,4),'متساويتان'],0,['','largerDen','largerNum'])
   };
   const comparisonChecks = [

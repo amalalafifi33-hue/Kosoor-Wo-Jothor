@@ -167,6 +167,10 @@ window.FractionJourney = (() => {
     let graphic;
     if (disc) {
       const id = 'fj-grain-' + (++diagramId);
+      const photo = visual.photo === 'manaqeesh';
+      const photoLayer = photo ? '<clipPath id="' + id + '-rim"><circle cx="50" cy="50" r="45"/></clipPath>' +
+        '</defs><g clip-path="url(#' + id + '-rim)"><circle cx="50" cy="50" r="45" fill="#d3934b"/><image href="' +
+        asset('media/diagnostic-manaqeesh.webp') + '" x="4" y="4" width="92" height="92"/></g>' : '</defs>';
       const surface = sizes.reduce((a,b) => a+b,0);
       const edge = turn => [50+45*Math.sin(turn),50-45*Math.cos(turn)].map(n=>n.toFixed(3)).join(' ');
       let step = 0;
@@ -175,12 +179,14 @@ window.FractionJourney = (() => {
         const cls = i < selectedParts ? 'fj-disc-selected' : 'fj-disc-slice';
         if (sizes.length === 1) return '<circle class="' + cls + '" cx="50" cy="50" r="45"/>';
         const path = 'M50 50 L' + edge(start) + ' A45 45 0 ' + (end-start > Math.PI+1e-9 ? '1' : '0') + ' 1 ' + edge(end) + ' Z';
+        if (photo) return '<path class="fj-photo-slice ' + (i < selectedParts ? 'fj-photo-marked' : 'fj-photo-unmarked') +
+          '" d="' + path + '"' + (i < selectedParts ? ' fill="url(#' + id + ')"' : '') + '/>';
         return '<path class="' + cls + '" d="' + path + '"/>' +
           (i < selectedParts ? '<path fill="url(#' + id + ')" d="' + path + '"/>' : '');
       }).join('');
       graphic = '<svg class="fj-disc fj-disc-' + visual.shape + '" viewBox="0 0 100 100" focusable="false"' + semantics +
-        '><defs><pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".64" fill="#fff1ce"/></pattern></defs>' +
-        sectors + '<circle class="fj-disc-rim" cx="50" cy="50" r="47" fill="none"/></svg>';
+        '><defs><pattern id="' + id + '" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".64" fill="#fff1ce"/></pattern>' +
+        photoLayer + sectors + '<circle class="fj-disc-rim" cx="50" cy="50" r="47" fill="none"/></svg>';
     } else {
       graphic = '<span class="fj-strip"' + semantics + '>' +
         sizes.map((size, index) => '<span class="' + (index < selectedParts ? 'fj-stitched' : '') +
