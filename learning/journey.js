@@ -278,7 +278,7 @@ window.FractionJourney = (() => {
     save();
     if (!document.getElementById('passportModal').classList.contains('hidden')) closeModal('passportModal');
     drawDiagnostic(profile.diagnosticIndex === 0);
-    if (profile.diagnosticIndex === 0 && !access.manualAudio) playKasroonVoice('hello');
+    // Diagnostic narration is provided by the neutral narrator, never by Kasroon.
     return false;
   }
 
@@ -405,7 +405,7 @@ window.FractionJourney = (() => {
     const item = diagnostic[diagnosticIds[step]];
     host.innerHTML = '<section class="fj-card"><h2 tabindex="-1">تحدي كسرون الاستكشافي</h2>' +
       (intro ? '<div class="fj-intro"><img src="' + asset('book/kasroon.webp') + '" alt="" width="84" height="84"><div><p>نكتشف معًا كيف نقسّم الرغيف والبرتقالة والقماش. اختر ما تراه مناسبًا.</p>' +
-      '<button onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button><button onclick="FractionJourney.drawDiagnostic()">هيا نبدأ</button></div></div>' :
+      '<button onclick="FractionJourney.readDiagnostic()">استمع إلى السؤال الأول بصوت الراوية</button><button onclick="FractionJourney.drawDiagnostic()">هيا نبدأ</button></div></div>' :
       '<p class="fj-caption">اكتشاف ' + ar(step + 1) + ' من ' + ar(diagnosticIds.length) + '</p>' +
       '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
       '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step], item.options.some(option => typeof option !== 'string')
@@ -413,6 +413,13 @@ window.FractionJourney = (() => {
       drawing(item.visual, false) + choices(item, 'FractionJourney.answerDiagnostic',diagnosticOrder(step)) + '</div>') + '</section>';
     if (intro) focusTitle();
     else document.getElementById('fj-question')?.focus();
+  }
+
+  function readDiagnostic() {
+    const id = diagnosticIds[profile.diagnosticIndex];
+    if (!id || !document.body.classList.contains('fj-overlay-activity')) return;
+    if (!document.getElementById('fj-question')) drawDiagnostic();
+    return narrate('diagnostic-' + id);
   }
 
   function answerDiagnostic(index) {
@@ -425,13 +432,11 @@ window.FractionJourney = (() => {
     save();
     if (profile.diagnosticIndex < diagnosticIds.length) {
       drawDiagnostic();
-      playQuestionRecording(index === item.answer);
       return;
     }
     close();
     goToStage(profile.destination || 2);
     open(recommendation());
-    playQuestionRecording(index === item.answer);
   }
 
   function close() {
@@ -1112,7 +1117,7 @@ window.FractionJourney = (() => {
   return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close,
     unlockProfile, setProfilePin, removeProfilePin, lockProfile,
     profileNeedsPin(name) { return Boolean(name = cleanStudentName(name).trim()) && pinStatus(name).kind !== 'none'; },
-    drawDiagnostic:withProfile(drawDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
+    drawDiagnostic:withProfile(drawDiagnostic), readDiagnostic:withProfile(readDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
     hint:withProfile(hint), useQuestionHelp:withProfile(useQuestionHelp), next:withProfile(next), retrain,
     compareStep:withProfile(compareStep), alignComparison:withProfile(alignComparison), togglePiece:withProfile(togglePiece),
     buildPractice:withProfile(buildPractice), paintPart:withProfile(paintPart), checkBuild:withProfile(checkBuild),
