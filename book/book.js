@@ -265,7 +265,7 @@ window.bookAnswer = KasBook.answer;
       introSequenceActive = false;
       introSequenceStep = -1;
       introSequenceStatus = blocked
-        ? 'اضغط «تشغيل الترحيب» مرة واحدة، وبعدها بتشتغل التعليمات ثم كسرون لحالهم.'
+        ? 'اضغط «تشغيل الترحيب» مرة واحدة، فتبدأ التعليمات ثم يتحدث كسرون تلقائيًا.'
         : 'تعذّر تشغيل جولة الترحيب. اضغط «تشغيل الترحيب» للمحاولة مجددًا.';
       updateIntroSequenceControls();
       updateKasroonSpeakingAnimation();
