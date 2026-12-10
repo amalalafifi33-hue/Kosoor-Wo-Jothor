@@ -2120,10 +2120,10 @@
           { word: 'المقام', def: 'العدد في أسفل الكسر ويمثل إجمالي الأجزاء المتساوية.' },
           { word: 'خط الكسر', def: 'الخط الفاصل بين البسط والمقام.' }
         ],
-        question: 'إذا قُسّمت كعكة إلى 8 قطع متساوية وأكلنا 3 قطع، فما المقام في هذا الكسر؟',
+        question: 'إذا قُسّمت صينية كنافة نابلسية إلى 8 قطع متساوية وأكلنا 3 قطع، فما المقام في هذا الكسر؟',
         options: ['3', '8', '5'],
         correct: 1,
-        hint: 'تذكّر: المقام هو العدد الكلي لجميع الأجزاء المتساوية.'
+        hint: 'عدّ جميع القطع المتساوية في صينية الكنافة لتجد المقام.'
       },
       {
         title: '2. الكسور المتكافئة والتبسيط',
@@ -3038,7 +3038,7 @@
     function selectGlossaryWord(i) { state.readGlossaryOpen = true; state.readSelectedWord = i; renderStage(); }
     function answerRead(idx) {
       const tab = READ_TABS[state.readTab];
-      adaptiveRecord(idx===tab.correct,idx===tab.correct?'أحسنت!':state.readTab===0?'عدّ جميع الأجزاء المتساوية في الكعكة لتجد المقام.':'قارن المساحة المغطّاة بالنصف والقطع المكافئة له.');
+      adaptiveRecord(idx===tab.correct,idx===tab.correct?'أحسنت!':state.readTab===0?'عدّ جميع القطع المتساوية في صينية الكنافة لتجد المقام.':'قارن المساحة المغطّاة بالنصف والقطع المكافئة له.');
       state.readAnswers[state.readTab] = idx;
       if (idx === tab.correct) {
         playSuccessSound();
