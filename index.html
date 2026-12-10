@@ -1169,7 +1169,7 @@
       return instructions[state.currentStage];
     }
     function readCurrentStage() {
-      if (FractionJourney.isDiagnostic) return playKasroonVoice('hello');
+      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
       if (state.currentStage===9 && !FractionJourney.isOpen) {
         announceLearning(getStageInstruction());
         if (!hasJourneyCertificate() && !finalEligibility().eligible) return;
@@ -1184,6 +1184,7 @@
       return playKasroonVoice('instruction-'+state.currentStage);
     }
     function replayLearningAudio() {
+      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
       if (!lastLearningAudio) { showToast('شغّل تسجيلًا أولاً ثم أعده من هنا'); return; }
       const last = lastLearningAudio;
       if (last.type === 'book') KasBook.play(last.key);
@@ -1233,6 +1234,7 @@
       if (status) status.textContent = '';
     }
     async function playKasroonVoice(id, onFinish, onBlocked) {
+      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
       stopIntroSequence();
       if (!soundEnabled) { showToast('فعّل الصوت من أدوات الرحلة أولًا'); return; }
       const clip = kasroonVoiceClips[id];
@@ -1344,6 +1346,7 @@
       readCurrentStage();
     }
     function kasroonHint() {
+      if (FractionJourney.isDiagnostic) { closeModal('kasroonModal'); return FractionJourney.readDiagnostic(); }
       if (FractionJourney.isOpen && !FractionJourney.isDiagnostic) {
         closeModal('kasroonModal');
         return FractionJourney.hint();
