@@ -477,18 +477,6 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
       <text x="0" y="24" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#802839">${name}</text>
     </g>`;
   };
-
-  const baseScene = renderListeningStory;
-  renderListeningStory = function() {
-    const scene = baseScene();
-    if (state.listenTab !== 1) return scene;
-    const tray = '<rect x="241" y="103" width="158" height="110" rx="14" fill="#C5D5C3"/>';
-    return scene.replace(tray, `<g aria-hidden="true">
-      <rect x="233" y="94" width="174" height="118" rx="14" fill="#FBF7EC" stroke="#BDCCBB" stroke-width="2"/>
-      ${Array.from({length:6},(_,i)=>`<rect x="${239+(i%3)*54}" y="${100+Math.floor(i/3)*53}" width="51" height="50" rx="7" fill="#E9DCC9" stroke="#D6C5AE" stroke-width="1"/>`).join('')}
-    </g>`).replace(/<rect id="storyPiece([0-5])" class="story-chocolate-piece"[^>]*\/>/g, (_,i) =>
-      `<g id="storyPiece${i}" class="story-chocolate-piece"><image href="${illustration('chocolate-piece')}" x="${239+(i%3)*54}" y="${100+Math.floor(i/3)*53}" width="51" height="50" preserveAspectRatio="xMidYMid meet"/></g>`);
-  };
 })();
 
 /* The gift ends the story; the finished certificate is an optional passport document. */

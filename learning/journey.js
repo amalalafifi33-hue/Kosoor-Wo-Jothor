@@ -14,7 +14,7 @@ window.FractionJourney = (() => {
     'stationOptionSeed', 'matchingAttempt', 'encouragementEnabled', 'certificateName'];
   const initial = () => ({
     concepts: Object.fromEntries(ids.map(id => [id, FractionEngine.empty()])),
-    stage:1, visited:[1], diagnosticIndex:0, diagnosticStarted:false, growth:0, activity:null, gift:null, book:null
+    stage:1, visited:[1], diagnosticVersion:2, diagnosticResults:{}, diagnosticIndex:0, diagnosticStarted:false, growth:0, activity:null, gift:null, book:null
   });
   let activeName = '';
   let profile = initial();
@@ -186,6 +186,14 @@ window.FractionJourney = (() => {
     activeName = name;
     profile = (!fresh && read('profile:' + name)) || initial();
     profile.concepts = Object.fromEntries(ids.map(id => [id,{...FractionEngine.empty(),...profile.concepts?.[id]}]));
+    if (!profile.diagnosticVersion) {
+      profile.diagnosticVersion = 2;
+      profile.diagnosticResults = {};
+      for (const id of diagnosticIds.slice(0,Math.min(5,profile.diagnosticIndex)))
+        profile.diagnosticResults[id] = profile.concepts[id].diagnostic;
+      if (profile.diagnosticIndex >= 5) profile.diagnosticIndex = diagnosticIds.length;
+      if (profile.diagnosticOrders) delete profile.diagnosticOrders.compare;
+    }
     const original = profile.original || defaults;
     for (const field of fields) state[field] = structuredClone(Object.hasOwn(original, field) ? original[field] : defaults[field]);
     for (const field of setFields) state[field] = new Set(original[field]);
@@ -271,6 +279,7 @@ window.FractionJourney = (() => {
       if (first && !read('profile:' + name)) KasBook.restore();
     }
     newNameDraft = false;
+    if (profile.summaryPending) { showSummary(); return false; }
     if (profile.diagnosticIndex >= diagnosticIds.length) return true;
     profile.diagnosticStarted = true;
     profile.destination = destination;
@@ -278,7 +287,7 @@ window.FractionJourney = (() => {
     save();
     if (!document.getElementById('passportModal').classList.contains('hidden')) closeModal('passportModal');
     drawDiagnostic(profile.diagnosticIndex === 0);
-    // Diagnostic narration is provided by the neutral narrator, never by Kasroon.
+    if (profile.diagnosticIndex === 0 && !access.manualAudio) playKasroonVoice('hello');
     return false;
   }
 
@@ -354,15 +363,25 @@ window.FractionJourney = (() => {
 
   function narrationButton(key, label = 'استمع إلى السؤال والخيارات بصوت الراوية') {
     if (!Object.hasOwn(window.FractionNarration || {},key)) return '';
-    return '<button type="button" onclick="FractionJourney.narrate(\'' + key + '\')">' + label + '</button>' +
-      (key.startsWith('diagnostic-') ? '' : '<p id="fj-narration-' + key + '" class="fj-caption" hidden></p>');
+    return '<button type="button" onclick="FractionJourney.narrate(\'' + key + '\')">' + label + '</button>';
+  }
+
+  function questionHeading(question, hasAudio, exploreListen = '') {
+    if (!hasAudio || !soundEnabled) {
+      return '<h3 id="fj-question" tabindex="-1">' + math(question.text) + '</h3>' + (question.formula ? '<div class="fj-given">' + math(question.formula) + '</div>' : '');
+    }
+    const tokens = question.formula || (question.text.match(/[0-9٠-٩]+[/][0-9٠-٩]+(?:\s*[+−=–-]\s*[0-9٠-٩]+[/][0-9٠-٩]+)*/g) || []).join(' ، ');
+    const given = tokens ? '<div class="fj-given">' + math(tokens) + '</div>' : '';
+    const written = '<details class="fj-written-question"><summary>قراءة السؤال</summary><p>' + math(question.text) + '</p></details>';
+    const title = '<h3 id="fj-question" tabindex="-1">استمع إلى السؤال ثم اختر إجابتك</h3>';
+    return title + given + (exploreListen ? '<div class="fj-explore-reading"><div class="fj-explore-listen">' + exploreListen + '</div>' + written + '</div>' : written);
   }
 
   function narrate(key) {
     const transcript = window.FractionNarration?.[key];
     if (transcript) {
       if (selected?.id && key === 'example-' + selected.id) useQuestionHelp();
-      return playRecording('audio/narrator/' + key + '.mp3', transcript, 'fj-narration-' + key);
+      return playRecording('audio/narrator/' + key + '.mp3', transcript, null);
     }
   }
 
@@ -381,18 +400,67 @@ window.FractionJourney = (() => {
     document.querySelector('#fractionActivity h2')?.focus();
   }
 
-  const diagnosticQuestionOnly = new Set(['equal','representation','compare']);
+  const diagnosticQuestionOnly = new Set(diagnosticIds);
+  const diagnosticClips = {
+    equal:'diagnostic-equal-lamia', unit:'diagnostic-unit-lamia', terms:'diagnostic-terms-lamia',
+    representation:'diagnostic-representation-lamia', compare:'diagnostic-compare-question',
+    equivalent:'diagnostic-equivalent', addition:'diagnostic-addition', subtraction:'diagnostic-subtraction'
+  };
+  function readDiagnostic() {
+    stopAllLearningAudio();
+    lastAudio=null;
+    if (profile.summaryPending) {
+      announceLearning(document.querySelector('.fj-explore--summary')?.textContent || 'اختر خطوتك التالية.');
+      return;
+    }
+    if (document.querySelector('.fj-explore--cover')) return playKasroonVoice('hello');
+    const id = diagnosticIds[profile.diagnosticIndex];
+    const item = diagnostic[id];
+    if (!item) return;
+    if (soundEnabled && Object.hasOwn(window.FractionNarration || {},diagnosticClips[id])) {
+      return narrate(diagnosticClips[id]);
+    }
+    // In particular, never use the old comparison recording with the new drawing.
+    const details=document.querySelector('.fj-written-question');
+    if (details) details.open=true;
+    announceLearning(ar(item.text));
+    document.getElementById('fj-question')?.focus();
+  }
+  function promptButton(id) {
+    if (!soundEnabled || !Object.hasOwn(window.FractionNarration || {}, diagnosticClips[id])) return '';
+    return '<button type="button" onclick="FractionJourney.readDiagnostic()">استمع إلى السؤال بصوت الجدة</button>';
+  }
   function diagnosticOrder(index) {
     const id = diagnosticIds[index];
     const question = diagnostic[id];
     if (!diagnosticQuestionOnly.has(id)) return undefined; // Numbered narration must match the printed order.
     const orders = profile.diagnosticOrders ||= {};
-    if (orders[id]) return orders[id];
+    if (orders[id]?.length === question.options.length) return orders[id];
     const previous = diagnosticIds[index - 1];
     const previousPosition = previous ? (orders[previous]?.indexOf(diagnostic[previous].answer) ?? diagnostic[previous].answer) : -1;
     orders[id] = shuffledOrder(question,previousPosition);
     save();
     return orders[id];
+  }
+
+  function exploreProgress(step, total = diagnosticIds.length) {
+    const label = 'السؤال ' + ar(step + 1) + ' من ' + ar(total);
+    return '<div class="fj-explore-progress"><p id="fj-explore-step">' + label + '</p>' +
+      '<div class="fj-explore-stitches" aria-hidden="true">' + Array.from({length:total},(_,i)=>
+        '<span' + (i < step ? ' class="is-stitched"' : i === step ? ' class="is-current"' : '') + '></span>').join('') + '</div></div>';
+  }
+
+  function exploreIntro() {
+    return '<section class="fj-card fj-explore fj-explore--cover">' +
+      '<div class="fj-intro fj-explore-cover">' +
+      '<div class="fj-explore-portrait" aria-hidden="true"><img src="' + asset('book/kasroon.webp') + '" alt="" width="480" height="639"></div>' +
+      '<div class="fj-explore-copy"><p class="fj-explore-kicker">دفتر المستكشف</p><h2 tabindex="-1">استكشف مع كسرون</h2>' +
+      '<p>أسئلة قصيرة بتساعدك تعرف من وين تبدأ رحلتك مع الكسور.</p>' +
+      '<ul class="fj-explore-facts"><li>' + ar(diagnosticIds.length) + ' أسئلة</li><li>بدون وقت محدّد</li></ul>' +
+      '<ol class="fj-explore-steps" aria-label="خطوات الاستكشاف"><li>استمع أو اقرأ</li><li>اختر إجابتك</li><li>اعرف خطوتك التالية</li></ol>' +
+      '<div class="fj-actions fj-explore-actions"><button type="button" class="fj-explore-start" onclick="FractionJourney.drawDiagnostic()">ابدأ الاستكشاف</button>' +
+      '<button type="button" onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button></div>' +
+      '</div></div></section>';
   }
 
   function drawDiagnostic(intro = false) {
@@ -402,41 +470,104 @@ window.FractionJourney = (() => {
     const caption = document.getElementById('kasroonVoiceCaption');
     if (caption) { caption.hidden = true; caption.textContent = ''; }
     const step = profile.diagnosticIndex;
-    const item = diagnostic[diagnosticIds[step]];
-    host.innerHTML = '<section class="fj-card"><h2 tabindex="-1">تحدي كسرون الاستكشافي</h2>' +
-      (intro ? '<div class="fj-intro"><img src="' + asset('book/kasroon.webp') + '" alt="" width="84" height="84"><div><p>نكتشف معًا كيف نقسّم الرغيف والبرتقالة والقماش. اختر ما تراه مناسبًا.</p>' +
-      '<button onclick="FractionJourney.readDiagnostic()">استمع إلى السؤال الأول بصوت الراوية</button><button onclick="FractionJourney.drawDiagnostic()">هيا نبدأ</button></div></div>' :
-      '<p class="fj-caption">اكتشاف ' + ar(step + 1) + ' من ' + ar(diagnosticIds.length) + '</p>' +
-      '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(item.text) +
-      '</h3>' + narrationButton('diagnostic-' + diagnosticIds[step], item.options.some(option => typeof option !== 'string')
-        ? 'استمع إلى السؤال بصوت الراوية' : undefined) +
-      drawing(item.visual, false) + choices(item, 'FractionJourney.answerDiagnostic',diagnosticOrder(step)) + '</div>') + '</section>';
-    if (intro) focusTitle();
-    else document.getElementById('fj-question')?.focus();
-  }
-
-  function readDiagnostic() {
-    const id = diagnosticIds[profile.diagnosticIndex];
-    if (!id || !document.body.classList.contains('fj-overlay-activity')) return;
-    if (!document.getElementById('fj-question')) drawDiagnostic();
-    return narrate('diagnostic-' + id);
-  }
-
-  function answerDiagnostic(index) {
-    const id = diagnosticIds[profile.diagnosticIndex];
+    const id = diagnosticIds[step];
     if (!id) return;
-    stop();
     const item = diagnostic[id];
-    FractionEngine.track(profile.concepts[id], { kind:'diagnostic', correct:index === item.answer, error:item.mistakes[index] });
-    profile.diagnosticIndex++;
-    save();
-    if (profile.diagnosticIndex < diagnosticIds.length) {
-      drawDiagnostic();
+    if (intro) {
+      host.innerHTML = exploreIntro();
+      focusTitle();
       return;
     }
+    const listen = promptButton(id);
+    const drawings = item.options.every(o=>typeof o === 'object');
+    const taskMarkup = '<div class="fj-explore-task" role="group" aria-labelledby="fj-question">' +
+      '<div class="fj-explore-prompt">' + questionHeading(item,listen,listen) + '</div>' +
+      (item.visual ? '<div class="fj-explore-model">' + drawing(item.visual, false) + '</div>' : '') +
+      '<div class="fj-explore-options' + (drawings && item.options.length === 2 ? ' fj-explore-pair' : '') +
+      '" role="group" aria-labelledby="fj-explore-choice-label"><h4 id="fj-explore-choice-label">اختر إجابة واحدة</h4>' +
+      choices(item, 'FractionJourney.answerDiagnostic',diagnosticOrder(step)) + '</div></div>';
+    const current = host.querySelector('.fj-explore--question');
+    const slot = current?.querySelector('.fj-explore-slot');
+    const motion = !access.motion && !document.body.classList.contains('calm-journey') &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (slot) {
+      current.querySelector('.fj-explore-progress').outerHTML = exploreProgress(step);
+      if (motion) {
+        slot.querySelector('.fj-explore-leaving')?.remove();
+        const old = slot.querySelector('.fj-explore-task');
+        if (old) {
+          old.inert = true;
+          old.setAttribute('aria-hidden','true');
+          old.querySelectorAll('[id^="fj-explore-choice"],#fj-question').forEach(el=>el.removeAttribute('id'));
+          old.classList.remove('fj-explore-entering');
+          old.classList.add('fj-explore-leaving');
+          old.addEventListener('animationend',()=>old.remove(),{once:true});
+          setTimeout(()=>old.remove(),300);
+        }
+        slot.insertAdjacentHTML('beforeend',taskMarkup);
+        slot.lastElementChild.classList.add('fj-explore-entering');
+      } else slot.innerHTML = taskMarkup;
+    } else {
+      host.innerHTML = '<section class="fj-card fj-explore fj-explore--question">' +
+        '<header class="fj-explore-mast"><div><p class="fj-explore-kicker">دفتر المستكشف</p><h2 tabindex="-1">استكشف مع كسرون</h2></div>' + exploreProgress(step) + '</header>' +
+        '<div class="fj-explore-spread"><div class="fj-explore-slot">' + taskMarkup + '</div>' +
+        (window.FractionExplorerScene?.render(asset) || '<figure class="fj-explore-scene" aria-hidden="true"><img src="' +
+          asset('book/explorer/grandmother-circle.webp') + '" alt="" width="640" height="800"></figure>') + '</div></section>';
+    }
+    improveSemantics(host);
+    const heading = document.getElementById('fj-question');
+    heading?.setAttribute('aria-describedby','fj-explore-step');
+    heading?.focus();
+  }
+
+  const skillOf = id => ['addition','subtraction'].includes(id) ? 'operations' : id;
+  function answerDiagnostic(index) {
+    const id = diagnosticIds[profile.diagnosticIndex];
+    if (!id || !Number.isInteger(index) || !diagnostic[id].options[index]) return;
+    stopAllLearningAudio();
+    lastAudio=null;
+    const item = diagnostic[id];
+    const results = profile.diagnosticResults;
+    results[id] = index === item.answer;
+    const model = profile.concepts[skillOf(id)];
+    FractionEngine.track(model,{kind:'diagnostic',correct:results[id],error:item.mistakes[index]});
+    if (id === 'subtraction') model.diagnostic = results.addition && results.subtraction;
+    profile.summaryPending = ++profile.diagnosticIndex === diagnosticIds.length;
+    save();
+    if (profile.summaryPending) showSummary();
+    else drawDiagnostic();
+  }
+
+  function plan() {
+    const missed = diagnosticIds.filter(id=>profile.diagnosticResults[id] === false);
+    const names = missed.map(id=>id==='addition'?'جمع الكسور':id==='subtraction'?'طرح الكسور':concepts[id].name);
+    return {missed,names,score:diagnosticIds.length-missed.length};
+  }
+  function showSummary() {
+    const {missed,names,score} = plan();
+    const host=document.getElementById('fractionActivity');
+    host.hidden=false;
+    document.body.classList.add('fj-overlay-activity');
+    const nextTitle = missed.length ? 'تدريب على ' + names[0] : 'تحدّي الزيتونة';
+    host.innerHTML='<section class="fj-card fj-explore fj-explore--summary"><header class="fj-explore-result-mast">' +
+      '<div><p class="fj-explore-kicker">نهاية الاستكشاف</p><h2 tabindex="-1">اقتراح كسرون لك</h2></div>' +
+      '<p class="fj-explore-result"><span>نتيجتك</span> <strong>' + ar(score)+' من '+ar(diagnosticIds.length) + '</strong></p></header>' +
+      '<div class="fj-explore-recommendation"><p class="fj-explore-kicker">خطوتك التالية</p><h3>' + nextTitle + '</h3><p>' +
+      (missed.length ? 'تدرّب بأمثلة جديدة، خطوة خطوة.' : 'أجبت عن كل الأسئلة بشكل صحيح. جرّب سؤالًا يجمع أكثر من فكرة.') +
+      '</p></div><div class="fj-actions fj-explore-actions"><button class="fj-explore-start" onclick="FractionJourney.followPlan()">' +
+      (missed.length?'أتدرّب على '+names[0]:'أبدأ تحدّي الزيتونة') +
+      '</button><button onclick="FractionJourney.followPlan(true)">أتابع رحلتي</button></div>' +
+      (names.length>1?'<details class="fj-explore-later"><summary>مفاهيم أراجعها لاحقًا</summary><ul>' +
+        names.slice(1).map(name=>'<li>'+name+'</li>').join('') + '</ul></details>':'') + '</section>';
+    focusTitle();
+  }
+  function followPlan(skip=false) {
+    if (!profile.summaryPending) return;
+    const first=plan().missed[0];
+    profile.summaryPending=false;
     close();
     goToStage(profile.destination || 2);
-    open(recommendation());
+    if (!skip) open(first ? skillOf(first) : 'operations', first ? 0 : 2, '', first);
   }
 
   function close() {
@@ -531,8 +662,9 @@ window.FractionJourney = (() => {
     return row;
   }
 
-  function open(id = recommendation(), level = null, previous = '') {
+  function open(id = recommendation(), level = null, previous = '', focusSkill = '') {
     if (!ownsActive() && !start(state.currentStage === 1 ? 2 : state.currentStage,'open')) return;
+    if (profile.summaryPending) return showSummary();
     if (profile.diagnosticIndex < diagnosticIds.length) {
       if (!start(state.currentStage === 1 ? 2 : state.currentStage,'open')) return;
     }
@@ -542,9 +674,18 @@ window.FractionJourney = (() => {
     const saved = profile.activity;
     const row = level === null && !previous && saved?.id === id
       ? saved.row : selectItem(id, desired, previous, level !== null && !previous);
+    if (id === 'operations' && ['addition','subtraction'].includes(focusSkill)) {
+      const index = focusSkill === 'subtraction' ? 1 : 0;
+      Object.assign(row,{index,level:0,generated:false,performance:false,question:sets.operations[0][index],key:'practice:operations:0:'+index});
+      if (!index) {
+        row.question=variation('operations',0,2);
+        row.generated=true; row.key='practice:operations:0:variation:2';
+      }
+      row.order=shuffledOrder(row.question,-1);
+    }
     if (!row.generated && sets[id][row.level]?.[row.index]) row.question = sets[id][row.level][row.index];
     const resume = saved?.row?.key === row.key && level === null && !previous;
-    selected = resume ? saved : { id, row, attempts:0, hints:0, error:'', correct:false, phase:'question', supportTries:0 };
+    selected = resume ? saved : { id, row, focusSkill, attempts:0, hints:0, error:'', correct:false, phase:'question', supportTries:0 };
     if (['foundation','verification'].includes(selected.phase)) supportItem(selected, selected.phase);
     profile.activity = selected;
     activityOpen = true;
@@ -596,7 +737,13 @@ window.FractionJourney = (() => {
     const used = phase === 'verification' ? lesson.supportItems.foundation?.question : null;
     let question;
     for (let i = 0; i < variantCount; i++) {
-      question = variation(lesson.id, 0, seed + i, phase);
+      const subtraction = lesson.id === 'operations' && lesson.focusSkill === 'subtraction';
+      // Level-one odd variants are subtraction; the zero-level pool otherwise switches to addition.
+      question = variation(lesson.id, subtraction ? 1 : 0, subtraction ? (seed + i)*2+1 : seed+i, phase);
+      if (subtraction && phase === 'foundation') {
+        const match = question.text.match(/([0-9]+)\/([0-9]+)\s*−/);
+        if (match) question.visual={parts:[Number(match[1]),Number(match[2])]};
+      }
       if (question.text.replace('لننظر إلى مثال آخر. ','') !== lesson.row.question.text &&
           question.text !== used?.text.replace('لننظر إلى مثال آخر. ','')) break;
     }
@@ -630,6 +777,26 @@ window.FractionJourney = (() => {
     return lesson.compareCheckOrder ||= shuffledOrder(check,choicePosition(lesson.row));
   }
 
+  function trainingHeading(title, badge) {
+    return '<header class="fj-training-head">' +
+      '<div class="fj-training-identity"><img class="fj-training-mascot" src="' + asset('book/kasroon.webp') +
+      '" alt="" width="38" height="46"><div><p class="fj-training-label">تدرّب مع كسرون</p><h2 id="fj-activity-title" tabindex="-1">' + title + '</h2></div></div>' +
+      '<div class="fj-training-meta"><span class="fj-training-badge">' + badge + '</span>' +
+      '<button type="button" class="fj-training-back" onclick="FractionJourney.close()">العودة إلى المحطة</button></div></header>';
+  }
+
+  function trainingImage(text, contextual=false) {
+    const image = /منقوشت[اي]ن|منقوشة (?:الزعتر|متساوية|كاملة)|نصف منقوشة|ربع منقوشة|من المنقوشة/.test(text) ? ['media/diagnostic-manaqeesh.webp','منقوشة الزعتر'] :
+      /رغيف|أرغفة/.test(text) ? ['book/food/taboon-training.webp','خبز الطابون'] :
+      contextual ? null :
+      /برتقال/.test(text) ? ['book/roots/gift-orange.webp','برتقال يافا'] :
+      /طرّز|طرز|تطرّز|غرز|قماش|نقش/.test(text) ? ['book/roots/gift-tatreez.webp','التطريز الفلسطيني'] :
+      /صابون/.test(text) ? ['book/roots/gift-soap.webp','الصابون النابلسي'] : null;
+    if (!image) return '';
+    return '<figure class="fj-training-image" aria-hidden="true"><img src="' + asset(image[0]) +
+      '" alt="" width="144" height="108" decoding="async"><figcaption>' + image[1] + '</figcaption></figure>';
+  }
+
   function drawComparisonSupport(host, lesson) {
     const [small,large] = comparisonDenominators(lesson);
     const model = lesson.phase === 'compareModel';
@@ -643,8 +810,9 @@ window.FractionJourney = (() => {
     }
     const recordedOrder = checkOrder?.every((index,position)=>index===position);
     const fraction = n => fracHTML(1,n);
-    host.innerHTML = '<section class="fj-card"><button onclick="FractionJourney.close()">العودة إلى المحطة</button>' +
-      '<h2 id="fj-activity-title" tabindex="-1">مقارنة الكسور</h2>' +
+    host.innerHTML = '<section class="fj-card fj-training" aria-labelledby="fj-activity-title">' +
+      trainingHeading('مقارنة الكسور',model ? 'تدريب مبسّط' : 'جرّب بنفسك') +
+      '<div class="fj-training-question" role="group" aria-labelledby="fj-question">' +
       (model ? '<h3 id="fj-question" tabindex="-1">قارن قطعتين من كلّين متساويين</h3>' +
         '<p>الشريطان بالحجم نفسه. في كل شريط قطعة واحدة منقوشة.</p>' +
         narrationButton('alignment','استمع إلى التعليمات بصوت الراوية') +
@@ -656,13 +824,13 @@ window.FractionJourney = (() => {
         '<span style="width:' + 100/small + '%"></span><span style="width:' + 100/large + '%"></span></div>' +
         '<p role="status">' + fraction(small) + ' تمتد أبعد من ' + fraction(large) +
         '. عندما نقسّم الكل نفسه إلى أجزاء أكثر، تصغر القطعة الواحدة.</p></div>' +
-        '<div class="fj-actions"><button onclick="FractionJourney.compareStep(\'compareCheck\')">جرّب مقارنة جديدة</button></div>' :
+        '<div class="fj-actions"><button class="fj-training-primary" onclick="FractionJourney.compareStep(\'compareCheck\')">جرّب مقارنة جديدة</button></div>' :
         '<p class="fj-feedback" role="status">' + (lesson.correct ? 'أحسنت! طبّقت الفكرة في موقف جديد.' :
           lesson.supportTries ? 'تخيّل الكلّين بالحجم نفسه قبل أن تختار.' : '') + '</p>' +
-        '<h3 id="fj-question" tabindex="-1">جرّب مقارنة جديدة</h3><p>' + math(check.text) + '</p>' +
+        questionHeading(check,recordedOrder && !lesson.correct) +
         (lesson.correct ? '<button onclick="FractionJourney.next()">تدريب آخر</button>' :
           (recordedOrder ? narrationButton('transfer-' + checkIndex) : '') + choices(check,'FractionJourney.answer',checkOrder) +
-          '<button onclick="FractionJourney.compareStep(\'compareModel\')">ارجع إلى الرسم</button>')) + '</section>';
+          '<button onclick="FractionJourney.compareStep(\'compareModel\')">ارجع إلى الرسم</button>')) + '</div></section>';
     improveSemantics(host);
   }
 
@@ -670,6 +838,10 @@ window.FractionJourney = (() => {
     button.setAttribute('aria-expanded','true');
     document.getElementById('fj-comparison-aligned').hidden = false;
   }
+
+  const isSubtractionLesson = () => selected?.id === 'operations' && selected?.focusSkill === 'subtraction';
+  const subtractionExample = 'على الطبق 7/9 من رغيف. أخذنا 2/9، فبقي 5/9. نطرح البسطين لأن القطع لها الحجم نفسه، ويبقى المقام ٩.';
+  const subtractionHint = () => kasroonHintRecordings.find(clip => clip.id==='hint-LAB_EXERCISES-1');
 
   function drawPractice() {
     const host = document.getElementById('fractionActivity');
@@ -686,43 +858,66 @@ window.FractionJourney = (() => {
     const shown = choiceSet.question;
     const level = foundation || verification ? 0 : row.level;
     const questionAudio = !foundation && !verification && hasOriginalNarration(id,row)
-      ? narrationButton(id + '-' + level + '-' + row.index) : '';
-    const [n,d] = concept.model;
+      ? narrationButton(id + '-' + level + '-' + row.index, shown.options?.some(option => typeof option !== 'string')
+        ? 'استمع إلى السؤال بصوت الراوية' : undefined) : '';
+    const subtraction = isSubtractionLesson();
+    const [n,d] = subtraction ? [5,9] : concept.model;
     const nowMastered = FractionEngine.mastered(profile.concepts[id]);
     const related = voiceFor(id);
-    host.innerHTML = '<section class="fj-card" aria-labelledby="fj-activity-title">' +
-      '<div class="fj-actions"><button onclick="FractionJourney.close()">العودة إلى المحطة</button>' +
+    const phaseLabel = foundation ? 'تدريب مبسّط' : verification ? 'جرّب بنفسك' :
+      (shown.work || shown.build ? 'نشاط عملي' : 'التمرين الحالي');
+    const promptImage = trainingImage(shown.text,true);
+    const exampleImage = trainingImage(subtraction ? subtractionExample : concept.example);
+    const example = '<details class="fj-training-example" ' + (help >= 3 || foundation ? 'open' : '') +
+      '><summary onclick="if(!this.parentElement.open) FractionJourney.useQuestionHelp()">مثال محلول وتمثيل بالأجزاء</summary>' +
+      '<div class="fj-training-example-body"><div><p>' + math(subtraction ? subtractionExample : concept.example) + '</p>' +
+      (subtraction ? '' : narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية')) +
+      drawing({parts:[n,d],shape:concept.shape}) +
+      '<div class="fj-compose"><p>اضغط القطع لتفكّ النموذج وتعيد تركيبه.</p><div class="fj-piece-row">' +
+      Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
+      '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div></div>' + exampleImage + '</div></details>';
+    // Each example recording is also the default explanation for its concept.
+    const sharedExampleRecording = !subtraction && Object.hasOwn(window.FractionNarration || {},'example-' + id);
+    const explanation = sharedExampleRecording ? '' : '<div class="fj-training-explanation"><button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button>' +
+      ((concept.voice !== undefined || concept.recording) ? '<p id="fj-audio-caption" class="fj-caption" ' +
+      (access.transcript ? '' : 'hidden') + '>' + math(subtraction ? (subtractionHint()?.spoken_text || subtractionExample) : transcript(id, related)) + '</p>' : '') + '</div>';
+    const feedback = '<div role="status" class="fj-feedback">' +
+      (correct ? (nowMastered ? 'أتقنت هذا المفهوم. يمكنك متابعة الخطوة التالية أو تجربة تحدٍ إثرائي.' : 'أحسنت! يمكنك تجربة سؤال مختلف.') :
+        foundation ? (supportTries ? 'جرّب بالاستعانة بالمثال المحلول.' : 'لنعد إلى مثال قصير مع كسرون، ثم نجرّب سؤالًا مشابهًا.') :
+        verification ? (supportTries ? 'انظر إلى الرسم قبل المحاولة مجددًا.' : 'الآن جرّب سؤالًا مشابهًا.') :
+        help ? (attempts ? 'جرّب مرة أخرى. ' : '') + (errors[error] || errors[concept.error]) : '') + '</div>';
+    const answerArea = correct ? '<div class="fj-training-answer">إجابتك: ' +
+        (shown.work ? solvedWork(shown.work) : shown.build ? drawing({parts:[shown.build.numerator,shown.build.denominator]}) :
+         typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
+        '</div><div class="fj-actions fj-training-actions"><button class="fj-training-primary" onclick="FractionJourney.next()">' +
+        (nowMastered && recommendation() !== id && !FractionEngine.mastered(profile.concepts[recommendation()]) ? 'انتقل إلى مفهوم جديد' : 'تدريب آخر') +
+        '</button><button onclick="FractionJourney.open()">اقتراح كسرون</button></div>' :
+        (shown.work ? workControl(shown,selected) : shown.build ? buildControl(shown, selected) :
+        '<div class="fj-training-options"><p class="fj-training-label">اختر إجابة واحدة</p>' +
+        choices(shown,'FractionJourney.answer',choiceSet.order || undefined) + '</div>') +
+        (!foundation && !verification ? '<div class="fj-actions fj-training-actions"><button onclick="FractionJourney.hint()">ساعدني يا كسرون</button></div>' : '');
+    host.innerHTML = '<section class="fj-card fj-training" aria-labelledby="fj-activity-title">' +
+      trainingHeading(concept.name, 'مسار ' + paths[row.level]) +
+      (foundation ? '<div class="fj-training-support">' + feedback + example + explanation + '</div>' : '') +
+      '<div class="fj-training-question" role="group" aria-labelledby="fj-question"><p class="fj-training-label">' + phaseLabel + '</p>' +
+      '<div class="fj-training-prompt' + (promptImage ? ' has-training-image' : '') + '"><div class="fj-training-prompt-main">' +
+      questionHeading(shown,questionAudio && !correct) +
+      (questionAudio && !correct ? '<div class="fj-training-audio">' + questionAudio + '</div>' : '') + '</div>' +
+      promptImage + '</div>' +
+      (!foundation ? feedback : '') +
+      (help >= 2 && !foundation && !verification && !item.visual && !item.build && !correct
+        ? '<div class="fj-training-model">' + drawing({parts:[n,d],shape:concept.shape},false) + '</div>' : '') +
+      (shown.visual ? '<div class="fj-training-model">' + drawing(shown.visual, level === 0 && !shown.work) + '</div>' : '') +
+      answerArea + '</div>' +
+      (!foundation ? '<div class="fj-training-support">' + example + explanation + '</div>' : '') +
+      '<details class="fj-training-tools"><summary>أدوات التدريب</summary><div class="fj-actions">' +
       '<label>المفهوم <select onchange="FractionJourney.open(this.value)">' +
-      ids.map(key => '<option value="' + key + '"' + (key === id ? ' selected' : '') + '>' + concepts[key].name + '</option>').join('') + '</select></label></div>' +
-      '<h2 id="fj-activity-title" tabindex="-1">' + concept.name + '</h2>' +
-      '<p class="fj-caption">مسار ' + paths[row.level] + '</p>' +
-      '<div class="fj-actions"><button onclick="FractionJourney.open(\'' + id + '\',0)">شرح أبسط</button>' +
+      ids.map(key => '<option value="' + key + '"' + (key === id ? ' selected' : '') + '>' + concepts[key].name + '</option>').join('') +
+      '</select></label><button onclick="FractionJourney.open(\'' + id + '\',0)">شرح أبسط</button>' +
       '<button onclick="FractionJourney.open(\'' + id + '\',2)">جرّب تحديًا إثرائيًا</button>' +
       ((!shown.work || correct) && !foundation && !verification ? '<button type="button" onclick="FractionJourney.performancePractice()">' +
         (shown.work ? 'نشاط عملي آخر' : id === 'representation' ? 'ابنِ كسرًا' : 'جرّب نشاطًا عمليًا') + '</button>' : '') +
-      '<button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button></div>' +
-      '<details ' + (row.level === 0 && !shown.work && !shown.build || help >= 3 || foundation ? 'open' : '') + '><summary onclick="if(!this.parentElement.open) FractionJourney.useQuestionHelp()">مثال محلول وتمثيل بالأجزاء</summary>' +
-      '<p>' + math(concept.example) + '</p>' + narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية') + drawing({parts:[n,d],shape:concept.shape}) +
-      '<div class="fj-compose"><p>اضغط القطع لتفكّ النموذج وتعيد تركيبه.</p><div class="fj-piece-row">' +
-      Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
-      '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div></details>' +
-      ((concept.voice !== undefined || concept.recording) ? '<p id="fj-audio-caption" class="fj-caption" ' + (access.transcript ? '' : 'hidden') + '>' + math(transcript(id, related)) + '</p>' : '') +
-      '<div role="status" class="fj-feedback">' + (correct ? (nowMastered ? 'أتقنت هذا المفهوم. يمكنك متابعة الخطوة التالية أو تجربة تحدٍ إثرائي.' : 'أحسنت! يمكنك تجربة سؤال مختلف.') :
-        foundation ? (supportTries ? 'جرّب بالاستعانة بالمثال المحلول.' : 'لنعد إلى مثال قصير مع كسرون، ثم نجرّب سؤالًا مشابهًا.') :
-        verification ? (supportTries ? 'انظر إلى الرسم قبل المحاولة مجددًا.' : 'الآن جرّب سؤالًا مشابهًا.') :
-        help ? (attempts ? 'جرّب مرة أخرى. ' : '') + (errors[error] || errors[concept.error]) : '') + '</div>' +
-      (help >= 2 && !foundation && !verification && !item.visual && !item.build && !correct
-        ? drawing({parts:[n,d],shape:concept.shape},false) : '') +
-      '<div role="group" aria-labelledby="fj-question"><h3 id="fj-question" tabindex="-1">' + math(shown.text) +
-      '</h3>' + drawing(shown.visual, level === 0 && !shown.work) + (correct ? '<div>إجابتك: ' +
-        (shown.work ? solvedWork(shown.work) : shown.build ? drawing({parts:[shown.build.numerator,shown.build.denominator]}) :
-         typeof shown.options[shown.answer] === 'string' ? math(shown.options[shown.answer]) : drawing(shown.options[shown.answer])) +
-        '</div><div class="fj-actions"><button onclick="FractionJourney.next()">' + (nowMastered && recommendation() !== id &&
-        !FractionEngine.mastered(profile.concepts[recommendation()]) ? 'انتقل إلى مفهوم جديد' : 'تدريب آخر') +
-        '</button><button onclick="FractionJourney.open()">اقتراح كسرون</button></div>' :
-        questionAudio + (shown.work ? workControl(shown,selected) : shown.build ? buildControl(shown, selected) :
-        choices(shown,'FractionJourney.answer',choiceSet.order || undefined)) + (!foundation && !verification ?
-        '<button onclick="FractionJourney.hint()">ساعدني يا كسرون</button>' : '')) + '</div></section>';
+      '</div></details></section>';
     improveSemantics(host);
   }
 
@@ -994,9 +1189,12 @@ window.FractionJourney = (() => {
     lastLearningAudio = {type:'adaptive'};
     audio.src = asset(path);
     audio.playbackRate = access.rate;
-    const caption = document.getElementById(captionId);
+    document.querySelector('.fj-written-question')?.removeAttribute('open');
+    const caption = captionId && document.getElementById(captionId);
     if (caption) { caption.textContent = ar(text); caption.hidden = !access.transcript; }
-    return audio.play().catch(error => { if (error.name !== 'AbortError') showToast('تعذّر تشغيل التسجيل.'); });
+    return audio.play().then(() => {
+      if (lastAudio?.path===path && window.FractionJourney.isDiagnostic) window.FractionExplorerScene?.play(audio,path);
+    }).catch(error => { if (error.name !== 'AbortError') showToast('تعذّر تشغيل التسجيل.'); });
   }
 
   function voiceFor(id) {
@@ -1007,6 +1205,10 @@ window.FractionJourney = (() => {
     const concept = concepts[id];
     const exampleKey = 'example-' + id;
     if (selected?.id === id && soundEnabled) useQuestionHelp();
+    if (id === 'operations' && isSubtractionLesson()) {
+      const clip = subtractionHint();
+      if (clip) return playRecording(clip.source,clip.spoken_text);
+    }
     if (window.FractionNarration?.[exampleKey]) {
       return playRecording('audio/narrator/' + exampleKey + '.mp3', window.FractionNarration[exampleKey]);
     }
@@ -1015,7 +1217,7 @@ window.FractionJourney = (() => {
     return playRecording(clip?.src || concept.recording, transcript(id, voice));
   }
 
-  function stop() { audio.pause(); }
+  function stop() { audio.pause(); window.FractionExplorerScene?.stop(); }
   function rate() { audio.playbackRate = access.rate; }
   function replay() { if (lastAudio) return playRecording(lastAudio.path,lastAudio.text,lastAudio.captionId); }
   function entered(id) {
@@ -1085,6 +1287,7 @@ window.FractionJourney = (() => {
 
   function resume() {
     if (!ownsActive() && !start(2,'resume')) return;
+    if (profile.summaryPending) return showSummary();
     if (profile.diagnosticStarted && profile.diagnosticIndex < diagnosticIds.length) {
       drawDiagnostic(profile.diagnosticIndex === 0);
       return;
@@ -1117,7 +1320,8 @@ window.FractionJourney = (() => {
   return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close,
     unlockProfile, setProfilePin, removeProfilePin, lockProfile,
     profileNeedsPin(name) { return Boolean(name = cleanStudentName(name).trim()) && pinStatus(name).kind !== 'none'; },
-    drawDiagnostic:withProfile(drawDiagnostic), readDiagnostic:withProfile(readDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
+    followPlan:withProfile(followPlan), readDiagnostic:withProfile(readDiagnostic),
+    drawDiagnostic:withProfile(drawDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
     hint:withProfile(hint), useQuestionHelp:withProfile(useQuestionHelp), next:withProfile(next), retrain,
     compareStep:withProfile(compareStep), alignComparison:withProfile(alignComparison), togglePiece:withProfile(togglePiece),
     buildPractice:withProfile(buildPractice), paintPart:withProfile(paintPart), checkBuild:withProfile(checkBuild),
@@ -1136,5 +1340,5 @@ window.FractionJourney = (() => {
     get verifiedGrowth() { return ownsActive() ? FractionEngine.growth(profile) : 0; },
     get hasJourney() { return Boolean(ownsActive() && (profile.diagnosticStarted || profile.stage > 1)); },
     get isOpen() { return document.body.classList.contains('fj-overlay-activity'); },
-    get isDiagnostic() { return this.isOpen && profile.diagnosticIndex < diagnosticIds.length; } };
+    get isDiagnostic() { return this.isOpen && (profile.summaryPending || profile.diagnosticIndex < diagnosticIds.length); } };
 })();

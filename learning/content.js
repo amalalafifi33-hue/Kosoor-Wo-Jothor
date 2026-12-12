@@ -102,7 +102,10 @@ window.FractionContent = (() => {
     terms:question('أي عدد هو البسط في هذا الكسر: 2/3 ؟',['٢','٣','١'],0,['','reversed','selected'],split(2,3)),
     representation:question('اختر الرسم الذي يمثّل 3/4 من المنقوشة.',
       [split(1,4),split(3,4),split(3,5)].map(option => ({ ...option, photo:'manaqeesh' })),1,['selected','','whole']),
-    compare:question('أي حصة أكبر من قطعتين متساويتين من القماش؟',[split(1,3),split(1,4),'متساويتان'],0,['','largerDen','largerNum'])
+    compare:question('تأمّل الشريطين المتساويين في الطول، ثم اختر الشريط الذي يمثّل الحصة الأكبر',[split(1,3),split(1,4)],0,['','largerDen']),
+    equivalent:sets.equivalent[1][1],
+    addition:{...sets.operations[0][0],visual:undefined, formula:'1/7 + 2/7'},
+    subtraction:question('ما ناتج 5/6 − 2/6 ؟',['3/6','3/4','7/6'],0,['','denominator','operation'])
   };
   const comparisonChecks = [
     question('قُسّم شريطان من القماش بالحجم نفسه إلى أثلاث وأسْداس. أي قطعة تغطي مساحة أكبر؟',

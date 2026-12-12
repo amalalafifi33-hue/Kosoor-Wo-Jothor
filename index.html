@@ -650,6 +650,7 @@
         <button onclick="replayLearningAudio()" class="px-3 py-2 rounded-xl border bg-white text-sm font-bold">↻ إعادة آخر تسجيل</button>
       </div>
       </details>
+      <div id="kasroonDirectionsStage" hidden></div>
       <div id="stageArrivalPanel" hidden class="rounded-xl border border-[#D4E3D5] bg-[#F0F6EE] px-4 py-3 flex flex-wrap items-center justify-between gap-2"><p id="stageArrivalCaption" class="text-xs font-bold text-[#0F3D3E]"></p><button onclick="playStageCheer(state.currentStage,true)" class="text-xs font-bold underline text-[#148080]">🔊 أعد هتاف كسرون</button></div>
       <p id="lessonObjective" class="lesson-objective" aria-label="هدف المحطة"></p>
       <p id="activityInstruction" class="rounded-xl bg-[#E6F4EE] p-4 text-sm leading-relaxed text-[#0F3D3E]"></p>
@@ -691,6 +692,7 @@
       <label class="flex gap-3 items-center"><input id="accessEffects" type="checkbox" onchange="setAccess('effects', this.checked)">المؤثرات الصوتية</label>
       <label class="flex gap-3 items-center"><input id="accessClick" type="checkbox" onchange="setAccess('clickOnly', this.checked)">اختيار القطع بالنقر بدل السحب</label>
       <button onclick="readCurrentStage()" class="px-4 py-2 border rounded-xl">استمع إلى التعليمات</button>
+      <div id="kasroonDirectionsAccess" hidden></div>
       <button onclick="replayLearningAudio()" class="px-4 py-2 border rounded-xl">أعد آخر تسجيل</button>
       <button onclick="stopAllLearningAudio()" class="px-4 py-2 border rounded-xl">أوقف الصوت</button>
       <p class="text-sm">استخدم Tab للتنقل، وEnter أو المسافة للاختيار، وEscape لإغلاق النوافذ. جميع أنشطة الترتيب تعمل بالنقر ولوحة المفاتيح.</p>
@@ -1154,7 +1156,9 @@
       8:'حدّد الأجزاء في مسألة مسموعة ومثّل الجمع أو الطرح.',
       9:'استخدم ما تعلّمته عن الكسور في سبع مهام مستقلّة.'
     };
+    const adaptiveActivityDirections = "استمع إلى السؤال أو اقرأه، ثم اختر إجابتك. وإذا كان النشاط عمليًّا، اتّبع الخطوات أمامك.";
     function getStageInstruction() {
+      if (window.FractionJourney?.isOpen) return adaptiveActivityDirections;
       if(state.currentStage===3 && KasBook.isReading) return 'اقرأ النص أو استمع إليه، ثم أجب عن سؤالي الكتاب لتجمع ختم الأسئلة.';
       if(state.currentStage===3) return KasBook.instruction();
       const instructions = {
@@ -1169,13 +1173,15 @@
       return instructions[state.currentStage];
     }
     function readCurrentStage() {
-      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
+      if (FractionJourney.isOpen) {
+        announceLearning(adaptiveActivityDirections);
+        return playKasroonVoice('activity-directions');
+      }
       if (state.currentStage===9 && !FractionJourney.isOpen) {
         announceLearning(getStageInstruction());
         if (!hasJourneyCertificate() && !finalEligibility().eligible) return;
         return playKasroonVoice('stage-cheer-9');
       }
-      if (FractionJourney.isOpen) return FractionJourney.readCurrent();
       if (state.currentStage===3 && KasBook.isReading) {
         return KasBook.play('readingInstructions');
       }
@@ -1184,9 +1190,11 @@
       return playKasroonVoice('instruction-'+state.currentStage);
     }
     function replayLearningAudio() {
-      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
-      if (!lastLearningAudio) { showToast('شغّل تسجيلًا أولاً ثم أعده من هنا'); return; }
       const last = lastLearningAudio;
+      if (FractionJourney.isDiagnostic && !(last?.type==='kasroon' && last.id==='activity-directions')) {
+        return FractionJourney.readDiagnostic();
+      }
+      if (!last) { showToast('شغّل تسجيلًا أولاً ثم أعده من هنا'); return; }
       if (last.type === 'book') KasBook.play(last.key);
       else if (last.type === 'concept') { stopConceptAudio(); conceptAudio.currentTime = 0; playConceptAudio(last.id); }
       else if (last.type === 'welcome') playWelcomeAudio(false, true);
@@ -1221,12 +1229,54 @@
     });
 
     const kasroonVoiceClips = {"hello": {"text": "أهلًا! أنا كسرون، صديقك في رحلة الكسور! نتعلّم معًا خطوة بخطوة. اضغط على أي زر، وسأساعدك بكل سرور.", "source": "media/a04b83aa4c55a61a6012.mp3"}, "instruction-1": {"text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-kasroon.mp3"}, "instruction-2": {"text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/e6637d890ac81877fab5.mp3"}, "instruction-3": {"text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, "instruction-4": {"text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/e64c7afe9834ab368496.mp3"}, "instruction-5": {"text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/4931a8c398eb3b6ad55a.mp3"}, "instruction-6": {"text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/0d3af1e37fe8e7e6d1a7.mp3"}, "instruction-7": {"text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/6b097bd84d1549b85630.mp3"}, "instruction-8": {"text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/90426dd5ece2140700b6.mp3"}, "instruction-9": {"text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي.", "source": "audio/journey/final-choose.mp3"}, "hint": {"text": "إليك تلميحًا صغيرًا. اقرأه بهدوء، ثم جرّب بنفسك. أنا أثق بقدرتك!", "source": "media/00d641eec84a31bb4b7b.mp3"}, "praise-0": {"text": "أنت رائع! أحبّ محاولاتك الجميلة، واصل التعلّم!", "source": "media/5b5318bb537720dd5f53.mp3"}, "praise-1": {"text": "ما شاء الله، أنت بطل! خطوة جديدة، وإنجاز جميل!", "source": "media/9286b0ecf93a7ebface2.mp3"}};
+    kasroonVoiceClips['activity-directions'] = {text:adaptiveActivityDirections,source:'audio/kasroon/activity-directions.mp3'};
+    const kasroonDirectionsAmplitude = [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.68,1,0.25,0.16,0.0,0.04,0.9,1,1,1,1,0.94,0.42,0.41,1,1,1,0.84,0.41,0.28,0.25,0.25,0.17,0.75,0.43,0.27,0.52,0.74,0.83,0.87,0.92,1,1,1,0.54,0.23,0.81,1,0.99,0.75,1,0.31,0.0,0.43,0.72,0.79,0.93,0.66,0.28,0.13,0.3,0.3,0.17,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.58,1,1,1,0.97,0.87,0.34,0.26,0.15,0.07,1,1,0.59,0.48,0.65,0.95,0.66,0.33,0.75,0.86,0.79,0.62,0.41,0.77,0.52,0.15,0.08,0.26,0.28,0.12,0.0,0.06,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.0,0.0,0.86,1,0.99,1,1,0.63,0.99,0.91,0.5,0.07,0.19,0.76,1,1,1,0.99,0.97,1,1,0.94,0.74,0.37,0.36,0.35,0.72,0.94,0.9,0.6,0.0,0.45,0.82,0.94,0.58,0.72,0.74,0.97,0.91,0.76,0.84,0.93,1,1,1,1,1,1,1,1,1,1,0.87,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1,1,0.22,0.0,0.0,0.27,1,1,0.49,1,1,0.96,0.98,1,0.89,0.34,0.08,0.07,0.96,0.51,0.03,0.58,0.9,0.88,1,1,0.84,0.58,0.02,0.13,0.7,0.51,0.41,0.53,0.68,0.84,0.89,0.71,0.62,0.62,0.63,0.61,0.39,0.13,0.0,0.0,0.08,0.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0];
+    let kasroonDirectionsFrame=0, kasroonDirectionsHost=null;
+    function hideKasroonDirectionsSpeaker() {
+      if(kasroonDirectionsFrame) cancelAnimationFrame(kasroonDirectionsFrame);
+      kasroonDirectionsFrame=0;
+      document.body.classList.remove('fj-directions-playing');
+      if(kasroonDirectionsHost){kasroonDirectionsHost.hidden=true;kasroonDirectionsHost.classList.remove('fj-directions-animated');kasroonDirectionsHost.replaceChildren();}
+      kasroonDirectionsHost=null;
+    }
+    function showKasroonDirectionsSpeaker() {
+      if(kasroonDirectionsHost) return;
+      const settings=document.getElementById('accessibilityModal');
+      const helper=document.getElementById('kasroonModal');
+      if(helper && !helper.classList.contains('hidden')) return; // Kasroon is already speaking in his own dialog.
+      const mount=document.getElementById(settings && !settings.classList.contains('hidden') ? 'kasroonDirectionsAccess' : 'kasroonDirectionsStage');
+      if(!mount)return;
+      mount.innerHTML='<div class="fj-directions-speaker" role="status" aria-label="كسرون يقرأ التعليمات">' +
+        '<svg viewBox="0 0 480 639" aria-hidden="true" focusable="false"><defs><radialGradient id="kasroon-direction-peel">' +
+        '<stop offset="0" stop-color="#ffa228"/><stop offset="1" stop-color="#ffad31"/></radialGradient></defs>' +
+        '<image href="'+FractionJourney.asset('book/kasroon.webp')+'" width="480" height="639"/>' +
+        '<path class="fj-directions-peel" d="M194 254 Q223 245 268 246 Q282 246 278 270 Q270 307 249 315 Q221 326 202 295 Q192 277 194 254Z" fill="url(#kasroon-direction-peel)"/>' +
+        '<g class="fj-directions-mouth"><path d="M200 263 Q234 276 270 257 Q264 298 241 308 Q216 309 200 263Z" fill="#6b1b0b"/>' +
+        '<path d="M201 263 Q230 273 268 259 Q249 274 232 274 Q213 275 201 263Z" fill="#fff1cd"/>' +
+        '<path d="M220 299 Q237 286 259 292 Q246 311 232 305Z" fill="#df5941"/></g></svg>' +
+        '<span aria-hidden="true">كسرون يقرأ التعليمات</span></div>';
+      mount.hidden=false;kasroonDirectionsHost=mount;
+      document.body.classList.add('fj-directions-playing');
+      const mouth=mount.querySelector('.fj-directions-mouth');
+      const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches||access.motion||document.body.classList.contains('calm-journey');
+      if(still)return;
+      mount.classList.add('fj-directions-animated');
+      let level=0;
+      const tick=()=>{
+        if(kasroonVoiceAudio.paused||kasroonVoiceAudio.ended||!mount.isConnected){hideKasroonDirectionsSpeaker();return;}
+        level=level*.44+(kasroonDirectionsAmplitude[Math.floor(kasroonVoiceAudio.currentTime/.03)]||0)*.56;
+        mouth.style.transform='scaleY('+(.19+level*.85).toFixed(3)+')';
+        kasroonDirectionsFrame=requestAnimationFrame(tick);
+      };
+      tick();
+    }
     const kasroonVoiceAudio = new Audio();
     kasroonVoiceAudio.preload = 'metadata';
     let kasroonVoiceRequest = 0;
     let kasroonGreeted = false;
     let kasroonPraiseIndex = 0;
     function stopKasroonVoice() {
+      hideKasroonDirectionsSpeaker();
       kasroonVoiceRequest++;
       kasroonVoiceAudio.pause();
       kasroonVoiceAudio.currentTime = 0;
@@ -1234,7 +1284,6 @@
       if (status) status.textContent = '';
     }
     async function playKasroonVoice(id, onFinish, onBlocked) {
-      if (FractionJourney.isDiagnostic) return FractionJourney.readDiagnostic();
       stopIntroSequence();
       if (!soundEnabled) { showToast('فعّل الصوت من أدوات الرحلة أولًا'); return; }
       const clip = kasroonVoiceClips[id];
@@ -1264,6 +1313,8 @@
       const characterTalking = !kasroonVoiceAudio.paused && !kasroonVoiceAudio.ended;
       const introductionTalking = introSequenceActive && introSequenceStep === 2 && !introSequenceAudio.paused && !introSequenceAudio.ended;
       document.body.classList.toggle('kasroon-speaking',characterTalking || introductionTalking);
+      if (characterTalking && lastLearningAudio?.type==='kasroon' && lastLearningAudio.id==='activity-directions') showKasroonDirectionsSpeaker();
+      else hideKasroonDirectionsSpeaker();
     }
     function bindKasroonSpeakingAnimation() {
       for(const audio of [kasroonVoiceAudio,introSequenceAudio]) {
@@ -1303,6 +1354,7 @@
       } else if (reduced) { clearTimeout(kasroonHopTimer); button.classList.remove('kasroon-hop'); }
     }
     function openKasroon(fromMascot = false) {
+      if (FractionJourney.isDiagnostic) return;
       const name = cleanStudentName(state.studentName).trim();
       document.getElementById('kasroonGreeting').textContent = name ? `أهلًا يا ${name}! أنا معك خطوة بخطوة.` : 'أهلًا بك! أنا معك خطوة بخطوة.';
       document.getElementById('kasroonStage').textContent = JourneyProgress.station(state.currentStage).title;
@@ -1313,6 +1365,7 @@
     }
     function submitKasroonQuestion(event) {
       event?.preventDefault();
+      if (FractionJourney.isDiagnostic) return;
       const input = document.getElementById('kasroonQuestion');
       const question = input.value.trim();
       if (!question) { input.focus(); return; }
@@ -1346,8 +1399,8 @@
       readCurrentStage();
     }
     function kasroonHint() {
-      if (FractionJourney.isDiagnostic) { closeModal('kasroonModal'); return FractionJourney.readDiagnostic(); }
-      if (FractionJourney.isOpen && !FractionJourney.isDiagnostic) {
+      if (FractionJourney.isDiagnostic) return;
+      if (FractionJourney.isOpen) {
         closeModal('kasroonModal');
         return FractionJourney.hint();
       }
@@ -1662,7 +1715,7 @@
     }
 
     // Generated Arabic recordings; no browser speech synthesis.
-    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-narrator.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي.", "source": "audio/journey/final-choose-narrator.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟", "source": "media/f508b7eca4ffcbdd6081.mp3"}];
+    const generatedNarrationClips = [{"id": "instruction-1", "text": "اكتب اسمك. يمكنك تعديل سهولة الاستخدام من أعلى الصفحة.", "source": "audio/journey/name-narrator.mp3"}, {"id": "instruction-2", "text": "اختر موقعًا على الخريطة. اقرأ المثال، ثم اضغط استماع لسماع الشرح.", "source": "media/2dcf08d33d3eee674062.mp3"}, {"id": "instruction-3", "text": "هيّا نفتح كتاب حكايات الكسور ونكتشف أسرارها معًا!", "source": "book/kasroon-book-intro.mp3"}, {"id": "instruction-4", "text": "اختر الكسر من قائمة، ثم اختر الرسم المطابق من القائمة الأخرى. يمكنك استخدام زر التلميح.", "source": "media/61381ab7b55b3be9813a.mp3"}, {"id": "instruction-5", "text": "اقرأ الفقرة أو استمع إليها. ثم اختر إجابة السؤال. يمكنك المحاولة مجددًا.", "source": "media/9fe4fe253c2508984616.mp3"}, {"id": "instruction-6", "text": "غيّر البسط والمقام باستخدام الأسهم في منزلق الأعداد. ثم اختر إجابة التمرين.", "source": "media/beb50503376eba39c77f.mp3"}, {"id": "instruction-7", "text": "اضغط الكسور بالترتيب من الأصغر إلى الأكبر. اضغط كسرًا مختارًا لإزالته. ثم اضغط تحقق من الترتيب.", "source": "media/ee4a893f9e6e412cdd63.mp3"}, {"id": "instruction-8", "text": "اضغط تشغيل للاستماع إلى المسألة. يمكنك إظهار النص وإعادة الاستماع، ثم اختر الإجابة.", "source": "media/3ab792627dfc6f7ce04b.mp3"}, {"id": "instruction-9", "text": "اختر إجابة لكل سؤال، ثم اضغط السؤال التالي.", "source": "audio/journey/final-choose-narrator.mp3"}, {"id": "hotspot-0", "text": "في مزرعة الزيتون الفلسطينية أربعة صفوف متساوية من الأشجار. قطفنا ثمار صف واحد، أي ربع أشجار المزرعة.", "source": "media/cdbf712ef017bb1eead0.mp3"}, {"id": "hotspot-1", "text": "في معصرة الزيتون ثماني زجاجات متساوية السعة. ملأنا ثلاث زجاجات بالزيت، أي ثلاثة أثمان الزجاجات.", "source": "media/73922faa3d76c841ad25.mp3"}, {"id": "hotspot-2", "text": "في مصنع صابون زيت الزيتون خمس قطع صابون متماثلة. غلّفنا قطعتين منها، أي خُمسي القطع.", "source": "media/1b2dba5e8277086a96ba.mp3"}, {"id": "reading-0", "text": "يمثل الكسر العادي جزءاً من كل متساوٍ. يتكون الكسر من البسط في الأعلى والمقام في الأسفل ويفصل بينهما خط الكسر. فإذا قسمنا رغيفاً إلى 6 أجزاء متساوية وأخذنا جزأين، نكتب الكسر 2/6.", "source": "media/22d46ab7cd2a555a02b2.mp3"}, {"id": "reading-1", "text": "نحصل على كسر مكافئ عندما نضرب أو نقسم البسط والمقام في العدد نفسه غير الصفر. فالكسر 1/2 يكافئ الكسر 2/4 ويكافئ 3/6. وعندما نقسم البسط والمقام على أكبر قاسم مشترك نصل إلى أبسط صورة.", "source": "media/7a9c9c90058399ceda0f.mp3"}, {"id": "listening-0", "text": "أعدّت الأم فطيرة شهية وقسمتها إلى 8 شرائح متساوية. أكل أحمد شريحتين، وأكلت أخته سلمى 3 شرائح. كم مجموع ما أكله أحمد وسلمى من الفطيرة؟", "source": "media/26282056b85a98c712a2.mp3"}, {"id": "listening-1", "text": "مع خالد صينية كُنافة نابُلُسيّة. قسّمها إلى ستّ قطعٍ متساوية. أعطى صديقه زيدًا قطعتين. ما الكسر الذي يمثّل الجزء المتبقّي مع خالد؟", "source": "audio/journey/listening-knafeh.mp3"}];
     const generatedNarrationAudio = new Audio();
     generatedNarrationAudio.preload = 'metadata';
     let generatedNarrationRequest = 0;
@@ -2196,12 +2249,12 @@
         hint: 'اجمع الشريحتين (2/8) مع الشرائح الثلاث (3/8).'
       },
       {
-        title: 'المسألة 2: لوح الشوكولاتة',
-        transcript: 'مع خالد لوح شوكولاتة مقسم إلى 6 قطع متساوية. أعطى صديقه زيد قطعتين. ما الكسر الذي يمثل الجزء المتبقي مع خالد؟',
+        title: 'المسألة ٢: صينية كنافة نابلسية',
+        transcript: 'مع خالد صينية كُنافة نابُلُسيّة. قسّمها إلى ستّ قطعٍ متساوية. أعطى صديقه زيدًا قطعتين. ما الكسر الذي يمثّل الجزء المتبقّي مع خالد؟',
         question: 'ما الكسر المتبقي مع خالد؟',
         options: ['2/6', '4/6', '6/6'],
         correct: 1,
-        hint: 'اطرح 2/6 من اللوح الكامل (6/6).'
+        hint: 'اطرح القطعتين اللتين أعطاهما خالد من القطع الستّ في الصينية.'
       }
     ];
 
@@ -2586,7 +2639,7 @@
                 <button data-first-welcome-tap onclick="showWelcomeStep('welcomePuzzleStep')" class="btn-primary px-6 py-3 rounded-2xl font-extrabold">جرّب فكّ الكسور وتركيبها</button>
                 <button id="welcomePlayBtn" type="button" onclick="introSequenceActive ? stopIntroSequence() : startIntroSequence()" aria-pressed="false" class="calm-link tatreez-secondary">تشغيل الترحيب</button>
               </div>
-              <p id="welcomeAudioStatus" role="status" class="welcome-status"></p>
+              <p id="welcomeAudioStatus" role="status" class="sr-only"></p>
             </div>
             <div class="heritage-mascot" aria-hidden="true"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
   <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
@@ -3269,10 +3322,10 @@
         {at:9.64,caption:'كم مجموع ما أكله أحمد وسلمى؟ انظر إلى الأجزاء، ثم أجب عن السؤال.'}
       ],
       [
-        {at:0,caption:'مع خالد لوح من الشوكولاتة.'},
-        {at:2.15,caption:'يتكوّن اللوح من ست قطع متساوية.'},
-        {at:3.7,caption:'أعطى خالد صديقه زيدًا قطعتين.'},
-        {at:6.01,caption:'ما الكسر الذي يمثّل الجزء المتبقي مع خالد؟'}
+        {at:0,caption:'مع خالد صينية كُنافة نابُلُسيّة.'},
+        {at:3.072,caption:'قسّمها إلى ستّ قطعٍ متساوية.'},
+        {at:5.675,caption:'أعطى صديقه زيدًا قطعتين.'},
+        {at:8.107,caption:'ما الكسر الذي يمثّل الجزء المتبقّي مع خالد؟'}
       ]
     ];
     function storyChild(x,y,name,shirt,hair) {
@@ -3319,14 +3372,19 @@
           food+=`<g id="storyPiece${i}" class="story-moving-piece"><image href="${pieSource}" x="242" y="77" width="156" height="156" preserveAspectRatio="none" clip-path="url(#pieSliceClip${i})"/><path d="M320 155 L${x1} ${y1} A78 78 0 0 1 ${x2} ${y2} Z" fill="none" stroke="#9A552E" stroke-width="1.8"/></g>`;
         }
       } else {
-        food='<rect x="241" y="103" width="158" height="110" rx="14" fill="#C5D5C3"/>';
+        const knafehSource=FractionJourney.asset('book/listening/knafeh.webp');
+        foodDefs+='<radialGradient id="knafehCopper"><stop offset=".77" stop-color="#E1B184"/><stop offset=".93" stop-color="#BC7B4E"/><stop offset="1" stop-color="#EED1AB"/></radialGradient>';
+        food='<circle cx="320" cy="155" r="85" fill="url(#knafehCopper)" stroke="#925732" stroke-width="2"/><circle cx="320" cy="155" r="79" fill="#F4D6B4" stroke="#C38B63"/>';
         for(let i=0;i<6;i++) {
-          const x=247+(i%3)*50,y=109+Math.floor(i/3)*49;
-          food+=`<rect id="storyPiece${i}" class="story-chocolate-piece" x="${x}" y="${y}" width="46" height="45" rx="7" fill="#865334" stroke="#533C2D" stroke-width="2"/>`;
+          const a=(i*60-90)*Math.PI/180,b=((i+1)*60-90)*Math.PI/180;
+          const x1=320+78*Math.cos(a),y1=155+78*Math.sin(a),x2=320+78*Math.cos(b),y2=155+78*Math.sin(b);
+          const path=`M320 155 L${x1} ${y1} A78 78 0 0 1 ${x2} ${y2} Z`;
+          foodDefs+=`<clipPath id="knafehSliceClip${i}"><path d="${path}"/></clipPath>`;
+          food+=`<g id="storyPiece${i}" class="story-moving-piece"><image href="${knafehSource}" x="242" y="77" width="156" height="156" preserveAspectRatio="none" clip-path="url(#knafehSliceClip${i})"/><path d="${path}" fill="none" stroke="#753716" stroke-width="2"/></g>`;
         }
       }
-      return `<section class="listening-story" aria-label="القصة المصورة: ${pizza?'فطيرة الغداء':'لوح الشوكولاتة'}">
-        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><defs>${foodDefs}</defs><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'هدية لصديق'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','salma')+listeningSibling(528,'أحمد','ahmad') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="526" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
+      return `<section class="listening-story" aria-label="القصة المصورة: ${pizza?'فطيرة الغداء':'صينية كنافة نابلسية'}">
+        <figure role="img" aria-labelledby="storyCaption"><svg viewBox="0 0 640 290" aria-hidden="true" focusable="false"><defs>${foodDefs}</defs><rect width="640" height="290" fill="#EFF5E9"/><path d="M0 220 Q320 185 640 220 V290 H0Z" fill="#E2ECDB"/><rect x="260" y="22" width="120" height="36" rx="18" fill="#FFFFFF"/><text x="320" y="46" text-anchor="middle" font-family="Cairo,Arial" font-size="14" fill="#426858">${pizza?'فطيرة الغداء':'كنافة نابلسية'}</text><ellipse cx="114" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/><ellipse cx="526" cy="223" rx="58" ry="11" fill="#FFFDF6" stroke="#CBD9C7"/>${pizza ? listeningSibling(112,'سلمى','salma')+listeningSibling(528,'أحمد','ahmad') : storyChild(112,110,'زيد','#D98F67','#493B39')+storyChild(528,110,'خالد','#56A79C','#3F3934')}${food}<text id="storyLeftLabel" x="113" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#A54E2E"></text><text id="storyRightLabel" x="${pizza?526:320}" y="259" text-anchor="middle" font-family="Cairo,Arial" font-size="14" font-weight="800" fill="#0F6B65"></text></svg><figcaption id="storyCaption" class="story-caption">${listeningStoryFrames[state.listenTab][state.listeningFrame].caption}</figcaption></figure>
         <div class="story-controls"><button onclick="setListeningStoryFrame(${Math.max(0,state.listeningFrame-1)})" aria-label="المشهد السابق">→ السابق</button><div class="story-dots" aria-label="مشاهد القصة">${[0,1,2,3].map(i=>`<button onclick="setListeningStoryFrame(${i})" aria-label="المشهد ${i+1}" ${i===state.listeningFrame?'aria-current="step"':''}><span class="story-dot" aria-hidden="true"></span></button>`).join('')}</div><button onclick="setListeningStoryFrame(${Math.min(3,state.listeningFrame+1)})" aria-label="المشهد التالي">التالي ←</button></div>
         <p class="text-xs px-4 pb-3 text-[#547B6C]">تتحرك القصة مع الصوت. ويمكنك استكشاف مشاهدها بالأزرار.</p>
       </section>`;
@@ -3337,13 +3395,13 @@
       document.getElementById('storyCaption').textContent=listeningStoryFrames[state.listenTab][frame].caption;
       const left=document.getElementById('storyLeftLabel'),right=document.getElementById('storyRightLabel');
       left.textContent=pizza?(frame>=2?'ثلاث شرائح':''):(frame>=2?'قطعتان لزيد':'');
-      right.textContent=pizza?(frame>=1?'شريحتان':''):(frame>=1?'الجزء المتبقي مع خالد':'');
+      right.textContent=pizza?(frame>=1?'شريحتان':''):(frame>=2?'الجزء المتبقي مع خالد':'');
       for(let i=0;i<(pizza?8:6);i++) {
         const piece=document.getElementById('storyPiece'+i);if(!piece)continue;
         let transform='none',fill=pizza?'#F3C775':'#865334';
         if(pizza && frame>=1 && i<2){transform=`translate(${175+i*8}px, 66px) scale(.58)`;fill='#56A79C';}
         if(pizza && frame>=2 && i>=2 && i<5){transform=`translate(${-185+(i-2)*12}px, 65px) scale(.58)`;fill='#D98F67';}
-        if(!pizza && frame>=2 && i>=4){transform=`translate(${-190+(i-4)*3}px, 34px)`;}
+        if(!pizza && frame>=2 && i>=4){transform='translate(-206px, 68px) rotate(60deg) scale(.53)';}
         piece.style.transform=transform;piece.setAttribute('fill',fill);
       }
       document.querySelectorAll('.story-dots button').forEach((button,i)=>{if(i===frame)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
@@ -3465,7 +3523,7 @@
     function toggleTranscript() { setAccess('transcript',!state.listenTranscriptOpen); }
     function answerListen(idx) {
       const tab = LISTEN_TABS[state.listenTab];
-      adaptiveRecord(idx===tab.correct,idx===tab.correct?'أحسنت! فهمت المسألة.':state.listenTab===0?(idx===2?'الفطيرة نفسها مقسمة إلى ثمانية أجزاء؛ لا تجمع المقامين.':'المطلوب ما أكله أحمد وسلمى معًا، لا أحدهما فقط.'):(idx===0?'هذا الجزء الذي أعطاه خالد؛ المطلوب ما بقي معه.':'هذا هو اللوح الكامل قبل أن يعطي قطعتين.'));
+      adaptiveRecord(idx===tab.correct,idx===tab.correct?'أحسنت! فهمت المسألة.':state.listenTab===0?(idx===2?'الفطيرة نفسها مقسمة إلى ثمانية أجزاء؛ لا تجمع المقامين.':'المطلوب ما أكله أحمد وسلمى معًا، لا أحدهما فقط.'):(idx===0?'هذا الجزء الذي أعطاه خالد؛ المطلوب ما بقي معه.':'هذه هي الصينية كاملة قبل أن يعطي خالد قطعتين.'));
       state.listenAnswers[state.listenTab] = idx;
       if (idx === tab.correct) {
         playSuccessSound();
@@ -3974,5 +4032,6 @@
       if (isFirstSiteVisit()) startIntroSequence(true);
     });
   </script>
-<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/profile-lock.js"></script><script src="learning/journey.js"></script><script src="learning/precache.js"></script><script src="learning/offline.js"></script></body>
+<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/profile-lock.js"></script><script src="learning/explorer-motion.js"></script>
+  <script src="learning/journey.js"></script><script src="learning/precache.js"></script><script src="learning/offline.js"></script></body>
 </html>
