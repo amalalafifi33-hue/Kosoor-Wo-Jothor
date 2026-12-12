@@ -1,6 +1,8 @@
 /* Motion is local to the Explorer illustration; sound follows the existing question player. */
 window.FractionExplorerScene = (() => {
-  const envelope = {"diagnostic-equal-lamia":[0.0,0.0,0.0,0.0,0.0,0.56,0.98,0.85,0.27,0.17,0.11,0.76,0.78,0.47,0.46,0.95,0.91,0.65,0.21,0.0,0.0,0.35,0.76,1,1,1,1,1,1,1,1,1,1,0.78,0.97,0.75,0.6,0.24,0.53,0.85,0.94,0.82,0.35,0.06,0.18,0.78,1,1,1,0.93,0.82,0.78,0.71,0.52,0.41,0.53,0.45,0.39,0.31,0.55,0.44,0.26,0.02,0.07,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.06,0.08,0.12,0.12,0.1,0.11,0.2,0.0,0.0,0.44,1,1,0.76,1,1,0.65,0.0,0.25,1,0.56,0.02,0.03,0.38,0.13,0.12,0.14,0.7,1,1,1,1,1,1,1,1,1,0.79,0.76,0.61,0.35,0.0,0.08,0.3,0.78,0.75,0.55,0.43,0.6,0.87,0.86,0.88,0.81,0.8,0.92,1,0.95,0.46,0.6,0.92,0.77,0.43,0.25,0.32,0.12,0.49,0.79,0.91,1,1,1,1,1,1,0.92,0.81,0.71,0.04,0.47,0.73,0.48,0.18,0.18,0.16,0.75,0.76,0.72,0.64,0.65,0.78,0.64,0.53,0.79,0.73,0.65,0.63,0.6,0.58,0.57,0.44,0.22,0.02,0.0,0.0,0.0,0.0],"diagnostic-unit-lamia":[0.0,0.0,0.0,0.0,0.63,1,1,1,1,0.48,0.93,1,1,0.91,0.68,0.54,1,0.86,1,0.9,0.61,0.2,0.0,0.3,0.89,0.99,0.02,0.89,0.86,0.67,0.81,0.45,0.09,0.19,1,1,1,0.97,0.91,0.83,0.73,0.71,0.51,0.0,0.0,0.15,0.97,1,1,0.65,0.4,0.32,0.8,1,1,1,1,1,1,0.87,0.54,0.96,0.77,0.21,0.11,0.22,0.88,0.64,0.0,0.17,0.56,0.82,1,1,0.9,0.92,0.86,0.46,0.1,0.25,0.19,0.89,0.97,0.82,0.66,0.61,0.46,0.2,0.07,0.09,0.19,0.67,0.56,0.36,0.25,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.56,1,0.68,0.34,0.17,0.29,0.14,1,1,1,0.72,0.47,0.56,0.74,0.74,0.51,0.16,0.0,0.0,0.0],"diagnostic-terms-lamia":[0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.03,0.0,0.0,0.25,1,1,1,0.62,1,1,1,0.88,0.44,0.66,0.99,0.99,0.79,1,1,1,0.97,1,1,1,1,0.97,0.87,0.89,0.81,0.84,0.9,0.94,0.89,0.62,0.36,0.54,0.96,0.88,0.28,0.2,0.05,0.0,0.25,1,0.65,0.09,0.38,1,0.89,0.59,0.36,0.48,0.64,0.71,0.49,0.56,0.84,0.68,0.32,0.08,0.0,0.25,0.42,0.34,0.19,0.13,0.17,0.15,0.1,0.13,0.15,0.17,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.74,0.39,0.03,0.0,0.06,0.98,0.96,0.95,0.87,0.89,1,1,1,1,1,1,1,1,1,0.73,0.06,0.09,0.82,1,1,0.96,0.9,0.67,0.24,0.1,0.06,0.36,0.3,0.07,0.0,0.0,0.0,0.0,0.0,0.0],"diagnostic-representation-lamia":[0.0,0.0,0.0,0.0,0.0,0.81,0.92,0.44,0.39,0.26,0.16,0.17,0.75,1,0.86,1,1,0.96,0.61,0.42,0.72,0.93,0.98,0.41,0.26,0.2,1,1,0.95,1,0.98,0.9,0.9,0.9,0.56,0.75,1,0.93,0.85,0.91,1,0.97,1,1.0,1,0.52,0.09,0.08,0.14,0.99,1,0.94,0.97,0.77,0.33,0.03,0.11,0.65,0.81,0.81,0.84,0.85,0.81,0.86,0.62,0.07,0.13,0.84,0.81,0.11,0.18,0.97,1,1,1,0.97,0.72,0.86,0.84,0.89,0.87,0.81,0.79,0.33,0.63,0.82,0.8,0.87,0.63,0.45,0.91,0.97,0.72,0.75,1,1,0.25,0.17,0.84,1,1,1,1,1,1,1,1,1,0.96,0.92,0.96,0.99,0.96,0.74,0.21,0.0,0.3,0.65,0.82,0.65,0.42,0.35,0.35,0.21,0.62,0.41,0.2,0.0,0.0,0.0,0.0,0.0],"diagnostic-compare-question":[0.0,0.0,0.0,0.0,0.0,0.04,0.45,0.94,0.53,0.49,0.92,0.59,0.6,0.57,0.63,0.8,1,1,1,0.63,0.35,0.31,0.24,0.51,0.98,0.72,0.93,0.9,0.81,0.38,0.0,0.48,1,1,1,1,1,1,1,1,0.98,0.9,0.89,0.65,0.0,0.68,0.89,0.63,0.24,0.21,0.12,0.69,0.83,0.86,0.77,0.77,0.83,0.68,0.74,0.98,1,1,1,1,0.83,0.06,0.11,0.21,0.91,0.18,0.0,0.0,0.0,0.22,1,1,1,1.0,1,0.91,0.87,0.76,0.45,0.0,0.0,0.0,0.0,0.02,0.04,0.0,0.0,0.0,0.0,0.14,1,1,1,1,1,1,0.66,0.27,0.28,0.22,0.04,0.1,0.75,1,0.84,1,1,0.45,0.38,0.27,0.28,0.53,0.83,0.77,0.69,0.96,0.98,1,0.58,0.0,0.16,1,1.0,1,0.96,0.92,0.92,0.44,0.54,1,0.85,0.66,0.84,0.92,0.77,0.77,0.86,1,0.91,0.12,0.0,0.0,0.07,0.92,1,1,1,0.94,0.66,0.25,0.31,0.5,0.5,0.89,0.24,0.17,0.16,0.13,0.53,0.78,0.24,0.13,0.58,0.79,0.73,0.49,0.18,0.57,0.4,0.0,0.24,0.23,0.0,0.56,0.8,0.69,0.52,0.22,0.15,0.05,0.0,0.0,0.0,0.0,0.0],"diagnostic-equivalent":[0.0,0.0,0.0,0.0,0.0,0.0,0.75,1,0.99,0.51,0.72,1,1,1,0.0,0.18,0.63,1,0.82,0.18,0.17,0.17,0.08,0.7,1,1,1,1,1,0.96,0.74,0.14,0.0,0.22,0.95,1,1,0.81,0.08,0.15,0.82,0.87,0.55,0.99,1,1,1,0.92,1,1,0.69,0.2,0.03,0.21,0.49,0.64,0.43,0.14,0.14,0.14,0.19,0.12,0.33,0.19,0.17,0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.28,1.0,0.35,0.06,0.0,0.35,1,1,0.97,0.94,0.89,0.94,1,1,1,0.72,0.35,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.45,0.57,0.67,0.79,0.78,0.84,0.77,0.62,0.37,0.21,0.23,0.87,1,1,1,0.61,0.2,0.2,0.58,0.84,0.42,0.05,0.0,0.0,0.0,0.0,0.0,0.0],"diagnostic-addition":[0.0,0.0,0.0,0.0,0.39,1,0.59,0.37,0.37,0.72,1,0.12,0.0,0.0,0.0,0.67,1,0.57,0.0,0.26,1,1,0.19,0.18,0.94,0.7,0.66,0.88,0.75,0.0,0.18,1,1,1,1,0.9,0.14,0.09,0.86,1,1,1,1,0.97,0.75,0.03,0.0,0.4,0.83,0.57,0.0,0.59,0.8,0.46,0.54,0.68,0.59,0.13,0.16,0.68,1,1,1,1,1,1,1,1,1,1,0.93,0.85,0.57,0.13,0.16,0.56,0.91,0.49,0.66,0.58,0.48,0.55,0.5,0.1,0.0,0.31,0.76,0.63,0.0,0.23,0.7,0.7,0.86,0.66,0.37,0.4,0.27,0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.73,0.84,0.72,0.65,0.78,1,1,1,0.91,0.36,0.31,0.51,1,0.96,0.89,0.85,0.79,0.8,0.62,0.32,0.16,0.07,0.0,0.0,0.0,0.0],"diagnostic-subtraction":[0.0,0.0,0.0,0.0,0.0,1,1,1,1,1,1,1,1,1,1,0.82,0.09,0.14,0.95,1,0.64,0.6,0.94,0.79,0.3,0.24,0.42,0.94,1,0.81,0.21,0.16,0.7,0.72,0.09,0.17,0.72,0.78,0.27,0.62,0.34,0.23,0.1,0.17,0.57,0.83,0.9,0.84,0.85,0.85,0.77,0.43,0.2,0.09,0.08,1,1,1,0.82,0.08,0.0,0.36,0.86,0.19,0.11,0.12,0.18,1,0.92,0.14,0.07,0.2,0.21,0.27,0.82,1,1,0.64,0.34,0.21,0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]};
+  // Decoded Lamia MP3 features in exact 30 ms playback intervals: opening, then width, as hex.
+  // These are acoustic approximations, not a transcription or forced phoneme alignment.
+  const articulation = Object.freeze({"diagnostic-equal-lamia": "08080808083e4e6b9a380877a767494e5e5e3808089acedfcf7f6f6e6b6e6f6e6e6b8b9c8b6a8b5e5f6f9e3a08284667aa6666bcc9caaa482828499c9cab6a08080808080808080808080808080808089e9c08399e8f6f7e897859498ace9b08793708088b6e6f6e68696c7abacb7c88b8bd7a08083a5e5eacac6e5e4a59bbcbcbba9a9b5e5e5a6937489cae7f7eccebebeceecbaabbad494d6c8d48376abcba7655474d3b5d9fbebf5f3f3f3e2a0808080808", "diagnostic-unit-lamia": "080808083764756a69697977776a5d3b5d6a7a9a885808389b6e4e8bbacdcaaa08084c5f5e4957b9ad69ad9b08089964659a9e5c9e9b8977696a5a69bbba879c08086966270899cecedcbb7a9c5b2827293d5f7fbdcbba9a08080899c9a93708080808080808080808080808080808080838689abc9b4827599aaabbbebccecbcb9d080808", "diagnostic-terms-lamia": "08080808080808080808080808abae7f6f6e7795c8cdcbdadbcb8a8b8a8a7b7c7ebcdedeca6463868766578aaa86769a3808080845668c084e6f6eacbecdcbbbbeac8b5a5a0829397b9d3808170808087a080808080808080808080808085daf9e080839699bcedfdccc7e7fcecc8e9fbc9b4908aebe8bbedebc5d08089dbc9d080808080808", "diagnostic-representation-lamia": "08080808085c8dbbab587a087a9b8e6b6e8b7a9b598a9b5d499aaa88caab6959698b8bab6e5f4f4e5d565578ad6b5a08083a5b4c57564929087bac9b8abbcbcbac4d085a9b590869aa796878bdccbe8ebbcaa947274889785759bdd9cacecedbaa08296cdeebcbce7e7fbeaa684868ac696e8e08757463646939283a8ebe9b0808080808", "diagnostic-compare-question": "080808080808089bab69abbe6a6879bcbd6f5e4a292829489a9a6a5d5d3a0827588c7f7e9b7a6e5f4e4a494738386a7c8d38085abbb98755474e4f6f8e6f6eccdcad0808383908080808696453534356484e3e3a080808080808080808086977cacaca88bdab482708089bbc9e6c6e9e4b2a27489b8e5f4f5e5e4b3a089b8e5f4e5c6c6e6c5e4f4f4f4e485dbcccceae0808083b5e4e58787d8b599cbdbe7a0808089aa867089ecebaa9babbbe9b08170837a8caab4a29080808080808", "diagnostic-equivalent": "0808080808087e8f6f5f5f6f6e563508284a6b6a0808088b6b7bdbca9a68443408085caebe6a6a088d7a685656585a4e5e6e5d3a08083a9cac7a080808089b9b0808080808080808080808080808084d3c08088a59699bbbcbcbdcce6b59593a0808080808080808089abacabb9a8ebeccad494aaedceecb696958abbda99d080808080808", "diagnostic-addition": "0808080808aacebbbabbcc7d080808388a8a38089a7a4a08adcbcecfbe580859ba79695d3a082866caebdcddb876088897974647a9cebec9c99a088b8d6e6f6f6e6b6e7e8b6b5b49595a0838aaa9898b8c8b7e8b089aba67290877b8c8c8a8578837080808080808080808080808080808386696766668789b7e6a599d8b59585464b7c8b99a0808080808", "diagnostic-subtraction": "0808080808abdbcbdedc8e6f6e7b6d5a3a084a5a6b9c6d789a58aacedecb8a486a6c3d083d6f6d499b9d38087abbbcccdbcbab7a6a38084889ba7847088968482708284c593d082727489e7f6f5f5e5a490808080808080808"});
   const image = 'book/explorer/grandmother-circle.webp';
   const people = [
     {id:'layan',x:120,y:744,rx:113,ry:118,pivotY:820,skin:'#eda47e',lash:'#754033',
@@ -20,20 +22,29 @@ window.FractionExplorerScene = (() => {
             'M982 744 Q983 725 999 724 Q1016 727 1019 753 Q1005 759 982 744Z'],
       seams:['M940 720 Q949 717 961 723','M983 743 Q1000 744 1018 752']}
   ];
-  let frame=0, cancel=null;
+  // Feather the shoulder/lap pads into the unaltered original backdrop.
+  const seats = {
+    layan:[146,942,109,158,170,1062],
+    zaid:[318,864,102,144,337,1000],
+    ahmad:[799,860,105,157,782,1008],
+    salma:[994,958,112,176,1002,1105]
+  };
+  let detach = null;
   const svgImage = src => '<image href="' + src + '" width="1122" height="1402"/>';
-  function render(asset) {
+  // Keep the separately published welcome illustration and gestures unchanged.
+  function renderWelcome(asset) {
     const src = asset(image);
     const defs = people.map(p=>
       '<mask id="fj-head-mask-'+p.id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="1122" height="1402">' +
       '<ellipse cx="'+p.x+'" cy="'+p.y+'" rx="'+p.rx+'" ry="'+p.ry+'" fill="url(#fj-soft-head)"/></mask>').join('');
     const heads = people.map(p=>'<g mask="url(#fj-head-mask-'+p.id+')"><g class="fj-scene-head fj-scene-head--'+p.id+
-      '" style="transform-origin:'+p.x+'px '+p.pivotY+'px">'+svgImage(src)+
+      '" style="transform-origin:'+p.x+'px '+p.pivotY+'px">'+
+      (p.id==='salma' ? '<g class="salma-address" style="transform-origin:995px 849px">' : '') + svgImage(src)+
       '<g class="fj-scene-blink fj-scene-blink--'+p.id+'">' +
       p.eyes.map(d=>'<path d="'+d+'" fill="'+p.skin+'"/>').join('')+
       p.seams.map(d=>'<path d="'+d+'" fill="none" stroke="'+p.lash+'" stroke-width="1.8" stroke-linecap="round"/>').join('')+
-      '</g></g></g>').join('');
-    return '<figure class="fj-explore-scene" aria-hidden="true">' +
+      '</g>' + (p.id==='salma' ? WelcomeFamily.salmaMouth() + '</g>' : '') + '</g></g>').join('');
+    const markup = '<figure class="fj-explore-scene" aria-hidden="true">' +
       '<svg viewBox="0 0 1122 1402" focusable="false" aria-hidden="true"><defs>' +
       '<radialGradient id="fj-soft-head"><stop offset="0" stop-color="#fff"/><stop offset=".61" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>' +
       defs+'</defs>'+svgImage(src)+ heads+
@@ -41,33 +52,118 @@ window.FractionExplorerScene = (() => {
       '<path fill="#6f2c29" stroke="#af6652" stroke-width="2" d="M535 437 Q561 448 601 455 Q587 471 567 465 Q549 459 535 437Z"/>'+
       '<path fill="#f0dfc9" d="M540 440 Q566 449 596 455 Q582 458 572 456 Q552 450 540 440Z"/>'+
       '<path fill="#a44d49" d="M557 461 Q573 465 589 461 Q581 469 570 465Z"/></g></svg></figure>';
+    return (markup.split('<g class="fj-scene-mouth"')[0]+WelcomeFamily.gestures(svgImage(src))+'</svg></figure>')
+      .replace('fj-explore-scene','family-frame').replace('0 0 1122 1402','0 132 1122 1150')
+      .replaceAll('fj-soft-head','family-soft-head').replaceAll('fj-head-mask','family-head-mask');
+  }
+  function render(asset,welcome=false) {
+    if (welcome) return renderWelcome(asset);
+    const src = asset(image);
+    function mask(id,x,y,rx,ry,gradient) {
+      return '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-36" y="-36" width="1194" height="1474"><ellipse cx="' +
+        x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="url(#'+gradient+')"/></mask>';
+    }
+    const defs = people.map(p=>{
+      const [x,y,rx,ry] = seats[p.id];
+      return mask('fj-head-mask-'+p.id,p.x,p.y,p.rx,p.ry,'fj-soft-head')+
+        mask('fj-seat-mask-'+p.id,x,y,rx,ry,'fj-soft-seat');
+    }).join('');
+    const children = people.map(p=>{
+      const s=seats[p.id];
+      return '<g class="fj-scene-child fj-scene-child--'+p.id+'" style="transform-origin:'+s[4]+'px '+s[5]+'px">'+
+        '<g mask="url(#fj-seat-mask-'+p.id+')">'+svgImage(src)+'</g>'+
+        '<g mask="url(#fj-head-mask-'+p.id+')"><g class="fj-scene-head" style="transform-origin:'+p.x+'px '+p.pivotY+'px">'+
+        svgImage(src)+'<g class="fj-scene-blink">'+
+        p.eyes.map(d=>'<path d="'+d+'" fill="'+p.skin+'"/>').join('')+
+        p.seams.map(d=>'<path d="'+d+'" fill="none" stroke="'+p.lash+'" stroke-width="1.8" stroke-linecap="round"/>').join('')+
+        '</g></g></g></g>';
+    }).join('');
+    return '<figure class="fj-explore-scene" aria-hidden="true">'+
+      '<svg viewBox="0 0 1122 1402" focusable="false" aria-hidden="true"><defs>'+
+      '<radialGradient id="fj-soft-head"><stop offset=".66" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'+
+      '<radialGradient id="fj-soft-seat"><stop offset=".54" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'+
+      defs+'</defs>'+svgImage(src)+children+
+      '<g class="fj-scene-mouth" transform="translate(568 449) rotate(14)">'+
+      '<path data-feature="lips" fill="#5e2925" stroke="#a96456" stroke-width="2.6" stroke-linejoin="round"/>'+
+      '<path data-feature="teeth" fill="#f4ddc0"/><path data-feature="tongue" fill="#ab5f58"/></g></svg></figure>';
   }
   function stop() {
-    if(frame) cancelAnimationFrame(frame);
-    frame=0;
-    if(cancel) cancel();
-    cancel=null;
+    if (detach) detach();
+    detach = null;
   }
   function play(player,path) {
     stop();
-    const key=path.replace(/^audio\/narrator\//,'').replace(/\.mp3$/,'');
-    const amplitude=envelope[key];
-    const scene=document.querySelector('.fj-explore-scene');
-    const mouth=scene?.querySelector('.fj-scene-mouth');
-    if(!amplitude||!scene||!mouth||window.matchMedia('(prefers-reduced-motion: reduce)').matches||
-      document.body.classList.contains('reduce-motion')||document.body.classList.contains('calm-journey'))return;
-    scene.dataset.speaking='true';
-    cancel=()=>{delete scene.dataset.speaking;mouth.style.removeProperty('transform');mouth.style.removeProperty('opacity');};
-    let level=0;
-    function tick() {
-      if(player.paused||player.ended||!scene.isConnected){ stop(); return; }
-      const sample=amplitude[Math.floor(player.currentTime/.03)]||0;
-      level=level*.44+sample*.56;
-      mouth.style.opacity=String(Math.min(.92,level*3.2));
-      mouth.style.transform='scaleY('+(.45+level*1.03).toFixed(3)+')';
-      frame=requestAnimationFrame(tick);
+    const key = /^audio\/narrator\/([a-z-]+)\.mp3$/.exec(path)?.[1];
+    const features = articulation[key];
+    const scene = document.querySelector('.fj-explore-scene');
+    const mouth = scene?.querySelector('.fj-scene-mouth');
+    if (!features || !mouth) return;
+    const lips = mouth.querySelector('[data-feature=lips]');
+    const teeth = mouth.querySelector('[data-feature=teeth]');
+    const tongue = mouth.querySelector('[data-feature=tongue]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0, opening=0, width=8, prior=-1;
+    function still() {
+      if (frame) cancelAnimationFrame(frame);
+      frame=0;
+      prior=-1;
+      opening=0;
+      width=8;
+      delete scene.dataset.speaking;
+      mouth.style.removeProperty('opacity');
     }
-    tick();
+    function sample(at,field) {
+      if (at*2>=features.length) return 0;
+      return parseInt(features[at*2+field],16) || 0;
+    }
+    function draw() {
+      frame=0;
+      if (player.paused || player.ended || !scene.isConnected) {still();return;}
+      if (reduced.matches || document.body.classList.contains('reduce-motion')) {
+        delete scene.dataset.speaking;
+        mouth.style.removeProperty('opacity');
+        prior=-1;
+      } else {
+        scene.dataset.speaking='true';
+        const t=player.currentTime/.03, i=Math.max(0,Math.floor(t)), p=t-i;
+        const target=sample(i,0)*(1-p)+sample(i+1,0)*p;
+        const targetW=sample(i,1)*(1-p)+sample(i+1,1)*p;
+        // Re-anchor after seeks or dropped frames; relax gently between adjacent audio frames.
+        if (prior<0 || Math.abs(i-prior)>3) {opening=target;width=targetW;}
+        else {
+          opening+=(target-opening)*(target<1?.78:.73);
+          width+=(targetW-width)*.57;
+        }
+        prior=i;
+        const w=(24.5+width*.51).toFixed(2);
+        const x=Number(w);
+        const half=+(x*.51).toFixed(2);
+        const arc=+(x*.73).toFixed(2);
+        const h=+(3.2+opening*1.25).toFixed(2);
+        const top=+(-2.7-opening*.44).toFixed(2);
+        const tooth=+(h*.27).toFixed(2);
+        lips.setAttribute('d','M'+(-x)+' -1 Q'+(-half)+' '+top+' 0 '+(top*.65)+' Q'+half+' '+top+' '+x+' -1 Q'+arc+' '+h+' 0 '+h+' Q'+(-arc)+' '+h+' '+(-x)+' -1Z');
+        teeth.setAttribute('d','M'+(-x+3)+' -1 Q0 '+(top*.52)+' '+(x-3)+' -1 Q'+half+' '+tooth+' 0 '+tooth+' Q'+(-half)+' '+tooth+' '+(-x+3)+' -1Z');
+        tongue.setAttribute('d','M'+(-half)+' '+(h-2)+' Q-1 '+(h*.48)+' '+half+' '+(h-2)+' Q0 '+(h+1)+' '+(-half)+' '+(h-2)+'Z');
+        teeth.style.opacity=opening>2.7 ? String(Math.min(.85,(opening-2.7)*.31)) : '0';
+        tongue.style.opacity=opening>5.2 ? String(Math.min(.64,(opening-5.2)*.21)) : '0';
+        mouth.style.opacity=String(Math.min(.92,Math.max(0,(opening-.65)*.28)));
+      }
+      frame=requestAnimationFrame(draw);
+    }
+    function resume() {
+      if (frame) cancelAnimationFrame(frame);
+      frame=0;
+      prior=-1;
+      if (!player.paused && !player.ended && !player.seeking) draw();
+    }
+    const events = {play:resume,playing:resume,pause:still,ended:still,emptied:still,seeking:still,seeked:resume};
+    for (const [event,fn] of Object.entries(events)) player.addEventListener(event,fn);
+    detach=()=>{
+      for (const [event,fn] of Object.entries(events)) player.removeEventListener(event,fn);
+      still();
+    };
+    resume();
   }
   return {render,play,stop};
 })();

@@ -2654,17 +2654,15 @@
         <div class="space-y-6">
           <div class="journey-welcome-title">
             <div>
-              <h2>مع كسرون… كل جزء له حكاية</h2>
-              <p class="mt-2 text-base font-bold leading-loose">«أنا كسرون، من بيّارات يافا جيت، وبأسرار الكسور إلكم حكيت!»</p>
+              <div class="family-label">✥ &nbsp; أهلًا بك في دار جدّتنا &nbsp; ✥</div><h2>كلّ جزء له حكاية</h2>
+              <p class="mt-2 text-base font-bold leading-loose">من دار جدّتنا نبدأ رحلة الكسور مع كسرون وليان وزيد وأحمد وسلمى.</p>
               <div class="welcome-choices">
                 <button data-first-welcome-tap onclick="showWelcomeStep('welcomePuzzleStep')" class="btn-primary px-6 py-3 rounded-2xl font-extrabold">جرّب فكّ الكسور وتركيبها</button>
                 <button id="welcomePlayBtn" type="button" onclick="introSequenceActive ? stopIntroSequence() : startIntroSequence()" aria-pressed="false" class="calm-link tatreez-secondary">تشغيل الترحيب</button>
               </div>
               <p id="welcomeAudioStatus" role="status" class="sr-only"></p>
             </div>
-            <div class="heritage-mascot" aria-hidden="true"><svg viewBox="0 0 150 170" aria-hidden="true" focusable="false" class="kasroon-art">
-  <image x="1" y="0" width="148" height="168" preserveAspectRatio="xMidYMid meet" href="book/kasroon.webp"/><g class="character-blink"><path fill="#f79a27" d="M45 60Q47 49 57 50Q65 50 67 59Q64 66 48 68Z M78 56Q78 46 87 46Q95 46 97 54Q95 62 80 64Z"/><path d="M47 61q8 3 17-2m16-3q6 3 14-2" fill="none" stroke="#723519" stroke-width="1.7" stroke-linecap="round"/></g>
-</svg></div>
+            ${WelcomeFamily.render()}
           </div>
           ${renderJourneyGuide()}
           <section id="welcomePuzzleStep" tabindex="-1" class="space-y-3 scroll-mt-36" aria-labelledby="welcomePuzzleHeading">
@@ -4050,9 +4048,10 @@
       renderStage();
       updateChrome();
       improveSemantics();
+      WelcomeFamily.bind(introSequenceAudio,welcomeAudio,kasroonVoiceAudio);
       if (isFirstSiteVisit()) startIntroSequence(true);
     });
   </script>
-<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/profile-lock.js"></script><script src="learning/explorer-motion.js"></script>
+<script src="book/ask-fractions.js"></script><script src="book/island/mouth.js"></script><script src="book/island/island.js"></script><script src="book/roots/art.js"></script><script src="book/roots/data.js"></script><script src="book/roots/voices.js"></script><script src="book/roots/roots.js"></script><script src="book/voices.js"></script><script src="book/scenes.js"></script><script src="book/book.js"></script><script src="learning/engine.js"></script><script src="learning/content.js"></script><script src="learning/narration.js"></script><script src="learning/profile-lock.js"></script><script src="learning/explorer-motion.js"></script><script src="learning/welcome.js"></script>
   <script src="learning/journey.js"></script><script src="learning/precache.js"></script><script src="learning/offline.js"></script></body>
 </html>
