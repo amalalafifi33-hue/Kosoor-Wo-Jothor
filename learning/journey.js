@@ -26,6 +26,7 @@ window.FractionJourney = (() => {
   let authorization = null;
   let pendingUnlock = null;
   let accessRevision = 0;
+  let explorerReview = null; // Reopening a completed exploration is a session-only review.
   const defaults = {};
   const ar = value => String(value).replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[digit]);
   // Keep each complete equation in its own left-to-right span inside Arabic prose.
@@ -183,6 +184,7 @@ window.FractionJourney = (() => {
   }
 
   function load(name, fresh = false) {
+    explorerReview = null;
     activeName = name;
     profile = (!fresh && read('profile:' + name)) || initial();
     profile.concepts = Object.fromEntries(ids.map(id => [id,{...FractionEngine.empty(),...profile.concepts?.[id]}]));
@@ -265,7 +267,7 @@ window.FractionJourney = (() => {
     newNameDraft = Boolean(activeName && activeName !== next);
   }
 
-  function start(destination = 2, reason = 'start') {
+  function loadForStart(destination, reason) {
     const name = requestedName();
     if (!name) return false;
     if (!requestUnlock(name,destination,reason)) return false;
@@ -279,6 +281,30 @@ window.FractionJourney = (() => {
       if (first && !read('profile:' + name)) KasBook.restore();
     }
     newNameDraft = false;
+    return true;
+  }
+
+  function openExplorer() {
+    const destination = state.currentStage > 1 ? state.currentStage : 2;
+    if (!loadForStart(destination,'explorer')) return false;
+    stopAllLearningAudio();
+    lastAudio = null;
+    if (profile.summaryPending) { showSummary(); return true; }
+    if (profile.diagnosticIndex >= diagnosticIds.length) {
+      explorerReview ||= { diagnosticIndex:0, diagnosticOrders:{} };
+      if (explorerReview.diagnosticIndex >= diagnosticIds.length) showExplorerReviewEnd();
+      else drawDiagnostic(explorerReview.diagnosticIndex === 0);
+      return true;
+    }
+    profile.diagnosticStarted = true;
+    profile.destination ||= destination;
+    save();
+    drawDiagnostic(profile.diagnosticIndex === 0);
+    return true;
+  }
+
+  function start(destination = 2, reason = 'start') {
+    if (!loadForStart(destination,reason)) return false;
     if (profile.summaryPending) { showSummary(); return false; }
     if (profile.diagnosticIndex >= diagnosticIds.length) return true;
     profile.diagnosticStarted = true;
@@ -414,7 +440,7 @@ window.FractionJourney = (() => {
       return;
     }
     if (document.querySelector('.fj-explore--cover')) return playKasroonVoice('hello');
-    const id = diagnosticIds[profile.diagnosticIndex];
+    const id = diagnosticIds[(explorerReview || profile).diagnosticIndex];
     const item = diagnostic[id];
     if (!item) return;
     if (soundEnabled && Object.hasOwn(window.FractionNarration || {},diagnosticClips[id])) {
@@ -434,12 +460,12 @@ window.FractionJourney = (() => {
     const id = diagnosticIds[index];
     const question = diagnostic[id];
     if (!diagnosticQuestionOnly.has(id)) return undefined; // Numbered narration must match the printed order.
-    const orders = profile.diagnosticOrders ||= {};
+    const orders = (explorerReview || profile).diagnosticOrders ||= {};
     if (orders[id]?.length === question.options.length) return orders[id];
     const previous = diagnosticIds[index - 1];
     const previousPosition = previous ? (orders[previous]?.indexOf(diagnostic[previous].answer) ?? diagnostic[previous].answer) : -1;
     orders[id] = shuffledOrder(question,previousPosition);
-    save();
+    if (!explorerReview) save();
     return orders[id];
   }
 
@@ -455,11 +481,13 @@ window.FractionJourney = (() => {
       '<div class="fj-intro fj-explore-cover">' +
       '<div class="fj-explore-portrait" aria-hidden="true"><img src="' + asset('book/kasroon.webp') + '" alt="" width="480" height="639"></div>' +
       '<div class="fj-explore-copy"><p class="fj-explore-kicker">دفتر المستكشف</p><h2 tabindex="-1">استكشف مع كسرون</h2>' +
-      '<p>أسئلة قصيرة بتساعدك تعرف من وين تبدأ رحلتك مع الكسور.</p>' +
+      (explorerReview ? '<p>أكملت الاستكشاف من قبل. يمكنك مراجعة الأسئلة من دون تغيير تقدّمك المحفوظ.</p>' :
+        '<p>أسئلة قصيرة بتساعدك تعرف من وين تبدأ رحلتك مع الكسور.</p>') +
       '<ul class="fj-explore-facts"><li>' + ar(diagnosticIds.length) + ' أسئلة</li><li>بدون وقت محدّد</li></ul>' +
       '<ol class="fj-explore-steps" aria-label="خطوات الاستكشاف"><li>استمع أو اقرأ</li><li>اختر إجابتك</li><li>اعرف خطوتك التالية</li></ol>' +
       '<div class="fj-actions fj-explore-actions"><button type="button" class="fj-explore-start" onclick="FractionJourney.drawDiagnostic()">ابدأ الاستكشاف</button>' +
-      '<button type="button" onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button></div>' +
+      '<button type="button" onclick="playKasroonVoice(\'hello\')">استمع إلى كسرون</button>' +
+      (explorerReview ? '<button type="button" onclick="FractionJourney.leaveExplorerReview()">العودة إلى الرحلة</button>' : '') + '</div>' +
       '</div></div></section>';
   }
 
@@ -469,7 +497,7 @@ window.FractionJourney = (() => {
     document.body.classList.add('fj-overlay-activity');
     const caption = document.getElementById('kasroonVoiceCaption');
     if (caption) { caption.hidden = true; caption.textContent = ''; }
-    const step = profile.diagnosticIndex;
+    const step = (explorerReview || profile).diagnosticIndex;
     const id = diagnosticIds[step];
     if (!id) return;
     const item = diagnostic[id];
@@ -512,7 +540,9 @@ window.FractionJourney = (() => {
         '<header class="fj-explore-mast"><div><p class="fj-explore-kicker">دفتر المستكشف</p><h2 tabindex="-1">استكشف مع كسرون</h2></div>' + exploreProgress(step) + '</header>' +
         '<div class="fj-explore-spread"><div class="fj-explore-slot">' + taskMarkup + '</div>' +
         (window.FractionExplorerScene?.render(asset) || '<figure class="fj-explore-scene" aria-hidden="true"><img src="' +
-          asset('book/explorer/grandmother-circle.webp') + '" alt="" width="640" height="800"></figure>') + '</div></section>';
+          asset('book/explorer/grandmother-circle.webp') + '" alt="" width="640" height="800"></figure>') + '</div>' +
+        (explorerReview ? '<div class="fj-actions fj-explore-actions"><button type="button" onclick="FractionJourney.leaveExplorerReview()">العودة إلى الرحلة</button></div>' : '') +
+        '</section>';
     }
     improveSemantics(host);
     const heading = document.getElementById('fj-question');
@@ -522,10 +552,16 @@ window.FractionJourney = (() => {
 
   const skillOf = id => ['addition','subtraction'].includes(id) ? 'operations' : id;
   function answerDiagnostic(index) {
-    const id = diagnosticIds[profile.diagnosticIndex];
+    const run = explorerReview || profile;
+    const id = diagnosticIds[run.diagnosticIndex];
     if (!id || !Number.isInteger(index) || !diagnostic[id].options[index]) return;
     stopAllLearningAudio();
     lastAudio=null;
+    if (explorerReview) {
+      if (++run.diagnosticIndex === diagnosticIds.length) showExplorerReviewEnd();
+      else drawDiagnostic();
+      return;
+    }
     const item = diagnostic[id];
     const results = profile.diagnosticResults;
     results[id] = index === item.answer;
@@ -570,7 +606,34 @@ window.FractionJourney = (() => {
     if (!skip) open(first ? skillOf(first) : 'operations', first ? 0 : 2, '', first);
   }
 
+  function showExplorerReviewEnd() {
+    document.getElementById('fractionActivity').innerHTML =
+      '<section class="fj-card fj-explore fj-explore--summary"><p class="fj-explore-kicker">دفتر المستكشف</p>' +
+      '<h2 tabindex="-1">أكملت مراجعة الأسئلة</h2><p>تقدّمك ونتيجتك السابقة باقيان كما هما.</p>' +
+      '<div class="fj-actions fj-explore-actions"><button type="button" class="fj-explore-start" ' +
+      'onclick="FractionJourney.leaveExplorerReview()">العودة إلى الرحلة</button></div></section>';
+    focusTitle();
+  }
+
+  function leaveExplorerReview() {
+    if (!explorerReview) return;
+    explorerReview = null;
+    stopAllLearningAudio();
+    lastAudio = null;
+    if (activityOpen && selected) {
+      drawPractice();
+      focusTitle();
+    } else {
+      const host = document.getElementById('fractionActivity');
+      host.hidden = true;
+      host.replaceChildren();
+      document.body.classList.remove('fj-overlay-activity');
+      document.getElementById('mainLearning').focus();
+    }
+  }
+
   function close() {
+    explorerReview = null;
     selected = null;
     activityOpen = false;
     if (state.currentStage > 1) save();
@@ -1317,7 +1380,8 @@ window.FractionJourney = (() => {
 
   const withProfile = fn => (...args) => ownsActive() ? fn(...args) : false;
   const profileText = fn => (...args) => ownsActive() ? fn(...args) : '';
-  return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close,
+  return { ar, math, asset, restore, nameChanged, save, eraseCurrentProfile, start, entered, open, close, openExplorer,
+    leaveExplorerReview:withProfile(leaveExplorerReview),
     unlockProfile, setProfilePin, removeProfilePin, lockProfile,
     profileNeedsPin(name) { return Boolean(name = cleanStudentName(name).trim()) && pinStatus(name).kind !== 'none'; },
     followPlan:withProfile(followPlan), readDiagnostic:withProfile(readDiagnostic),
@@ -1340,5 +1404,5 @@ window.FractionJourney = (() => {
     get verifiedGrowth() { return ownsActive() ? FractionEngine.growth(profile) : 0; },
     get hasJourney() { return Boolean(ownsActive() && (profile.diagnosticStarted || profile.stage > 1)); },
     get isOpen() { return document.body.classList.contains('fj-overlay-activity'); },
-    get isDiagnostic() { return this.isOpen && (profile.summaryPending || profile.diagnosticIndex < diagnosticIds.length); } };
+    get isDiagnostic() { return this.isOpen && (Boolean(explorerReview) || profile.summaryPending || profile.diagnosticIndex < diagnosticIds.length); } };
 })();

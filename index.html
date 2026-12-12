@@ -896,6 +896,7 @@
   <script src="learning/final-assessment.js"></script>
   <script id="journeyApp">
     let calm = true, calmMap = false, calmRead = false, calmListen = false;
+    let explorerAfterName = false;
     try { calm = localStorage.getItem('fractions-calm-v1') !== 'off'; } catch (_) {}
     function syncCalm() {
       document.body.classList.toggle('calm-journey', calm);
@@ -1103,6 +1104,7 @@
       }
       dialog.close();
       if(action.mode==='unlock') {
+        if (action.reason==='explorer') return openExplorerStation();
         if (!FractionJourney.isCurrentName) {
           state.studentName=action.name;
           if(!FractionJourney.start(action.destination||2)) return;
@@ -2333,6 +2335,11 @@
 
       // Sidebar Nav
       const nav = document.getElementById('journeyNav');
+      const explorerShortcut = '<button type="button" onclick="openExplorerStation()" ' +
+        'class="w-full flex items-center justify-between min-h-[44px] px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold ' +
+        'bg-transparent hover:bg-[#F4EFE4] text-[#374151]">' +
+        '<span class="flex items-center gap-2"><span aria-hidden="true" class="px-1.5 py-0.5 rounded-md bg-[#F4EFE4] text-[#0F3D3E]">◆</span>' +
+        '<span>استكشف مع كسرون</span></span></button>';
       nav.innerHTML = JourneyProgress.stations.map((s,index) => {
         const active = s.id === state.currentStage;
         const isDone = JourneyProgress.completeStation(s.id,currentSeals);
@@ -2350,7 +2357,7 @@
             </span>
             <span aria-hidden="true">${isDone ? '✅' : s.icon}</span>${isDone ? '<span class="sr-only">أكملت مهام المحطة</span>' : ''}
           </button>
-        `;
+        ` + (index === 0 ? explorerShortcut : '');
       }).join('');
 
       // Pagination
@@ -2376,17 +2383,30 @@
       );
     }
 
-    function goToStage(id) {
-      if (id !== 1 && !cleanStudentName(state.studentName).trim()) {
-        const name = document.getElementById('studentWelcomeName');
-        if (name) {
-          showWelcomeStep('welcomeStudentStep');
-          name.setCustomValidity('اكتب اسمك أولًا لبدء الرحلة.');
-          name.focus({preventScroll:true});
-          name.reportValidity();
-        }
-        return;
+    function requestJourneyName() {
+      const name = document.getElementById('studentWelcomeName');
+      if (!name) return;
+      showWelcomeStep('welcomeStudentStep');
+      name.setCustomValidity('اكتب اسمك أولًا لبدء الرحلة.');
+      name.focus({preventScroll:true});
+      name.reportValidity();
+    }
+
+    function openExplorerStation() {
+      calmMap = false; syncCalm();
+      toggleMobileJourneyMenu(false);
+      document.getElementById('journeyExtras').open = false;
+      if (!cleanStudentName(state.studentName).trim()) {
+        explorerAfterName = true;
+        return requestJourneyName();
       }
+      explorerAfterName = false;
+      if (FractionJourney.openExplorer()) announceLearning('استكشف مع كسرون');
+    }
+
+    function goToStage(id) {
+      explorerAfterName = false;
+      if (id !== 1 && !cleanStudentName(state.studentName).trim()) return requestJourneyName();
       if (id !== 1 && !FractionJourney.start(id)) return;
       reconcileFinalHistory();
       if (FractionJourney.isOpen) FractionJourney.close();
@@ -2624,6 +2644,7 @@
     }
     function beginNamedJourney(event) {
       event.preventDefault();
+      if (explorerAfterName) return openExplorerStation();
       if (FractionJourney.isCurrentName && FractionJourney.hasJourney) return FractionJourney.resume();
       profilePinWantsResume=true;
       try { goToStage(2); } finally { profilePinWantsResume=false; }
