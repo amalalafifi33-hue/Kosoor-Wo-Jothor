@@ -6,18 +6,22 @@ window.FractionExplorerScene = (() => {
   const image = 'book/explorer/grandmother-circle.webp';
   const people = [
     {id:'layan',x:120,y:744,rx:113,ry:118,pivotY:820,skin:'#eda47e',lash:'#754033',
+      pupils:[[153,739],[199,706]],
       eyes:['M131 754 Q135 724 154 716 Q168 715 176 738 Q164 748 151 753 Q139 760 131 754Z',
             'M189 720 Q186 697 193 687 Q200 686 210 710 Q204 718 189 720Z'],
       seams:['M132 752 Q149 742 175 737','M189 718 Q198 712 211 709']},
     {id:'zaid',x:286,y:652,rx:113,ry:118,pivotY:754,skin:'#eaa179',lash:'#73412f',
+      pupils:[[292,656],[342,638]],
       eyes:['M274 669 Q274 648 291 641 Q307 636 316 654 Q314 667 287 674Z',
             'M331 647 Q327 631 335 619 Q345 615 357 638 Q351 646 331 647Z'],
       seams:['M275 667 Q292 658 316 654','M331 645 Q345 639 357 636']},
     {id:'ahmad',x:823,y:642,rx:109,ry:113,pivotY:743,skin:'#edaa80',lash:'#714233',
+      pupils:[[784,630],[842,650]],
       eyes:['M769 636 Q771 614 786 614 Q797 615 800 639 Q790 642 769 636Z',
             'M821 648 Q828 627 844 636 Q857 640 859 659 Q842 664 821 648Z'],
       seams:['M770 636 Q782 633 800 638','M822 648 Q841 651 858 659']},
     {id:'salma',x:995,y:754,rx:112,ry:124,pivotY:849,skin:'#efa784',lash:'#744535',
+      pupils:[[950,713],[1000,740]],
       eyes:['M940 720 Q942 698 952 699 Q961 701 961 725 Q952 725 940 720Z',
             'M982 744 Q983 725 999 724 Q1016 727 1019 753 Q1005 759 982 744Z'],
       seams:['M940 720 Q949 717 961 723','M983 743 Q1000 744 1018 752']}
@@ -40,6 +44,9 @@ window.FractionExplorerScene = (() => {
     const heads = people.map(p=>'<g mask="url(#fj-head-mask-'+p.id+')"><g class="fj-scene-head fj-scene-head--'+p.id+
       '" style="transform-origin:'+p.x+'px '+p.pivotY+'px">'+
       (p.id==='salma' ? '<g class="salma-address" style="transform-origin:995px 849px">' : '') + svgImage(src)+
+      '<g class="family-pupils family-pupils--'+p.id+'">'+p.pupils.map(([x,y],i)=>
+        '<g class="family-pupil" style="transform-origin:'+x+'px '+y+'px;--pupil-index:'+i+'"><circle cx="'+x+'" cy="'+y+'" r="3.8" fill="#35231f"/><circle cx="'+(x-1.1)+'" cy="'+(y-1.1)+'" r="1.05" fill="#fff6e7"/></g>'
+      ).join('')+'</g>'+
       '<g class="fj-scene-blink fj-scene-blink--'+p.id+'">' +
       p.eyes.map(d=>'<path d="'+d+'" fill="'+p.skin+'"/>').join('')+
       p.seams.map(d=>'<path d="'+d+'" fill="none" stroke="'+p.lash+'" stroke-width="1.8" stroke-linecap="round"/>').join('')+

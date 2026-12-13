@@ -672,7 +672,7 @@ if (typeof certificateArtwork === 'function') certificateArtwork = function embr
     return markup.replace(/<figure class="fj-tree"><h3>شجرة جذوري<\/h3><p class="fj-caption">[^<]*<\/p><svg\b[\s\S]*?<\/svg><figcaption>/,
       `<figure class="fj-tree passport-olive-tree" id="passportAchievementTree" aria-labelledby="passportAchievementTitle">
         <h3 id="passportAchievementTitle" tabindex="-1">شجرة جذوري · شجرة الإنجاز</h3>
-        <p class="fj-caption">تنمو زيتونتك مع أدلة الفهم والتحسّن. وتتابع الأختام إنجاز المحطات.</p>
+        <p class="fj-caption">نمو الشجرة يقيس إتقان المفاهيم بالتدريب المتدرّج؛ أختام المحطات ونتيجة التحدّي النهائي تُسجَّل بشكل مستقل.</p>
         ${treeImages(before,level)}
         <p class="passport-olive-count">مرحلة النمو: ${countProgress(before,6)}</p>
         ${touring?`<button type="button" class="px-4 py-2 rounded-xl border bg-white text-sm font-bold" onclick="${active.id===9&&state.currentStage===9&&state.quizSubmitted?"closeModal('passportModal');visitFinalGift()":"closeModal('passportModal')"}">${active.id===9&&state.currentStage===9&&state.quizSubmitted?'تابع إلى هدية الجدة':'تابع رحلتك'}</button>`:''}
