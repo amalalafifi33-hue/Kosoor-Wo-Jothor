@@ -90,9 +90,22 @@ window.FractionExplorerScene = (() => {
       '<radialGradient id="fj-soft-head"><stop offset=".66" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'+
       '<radialGradient id="fj-soft-seat"><stop offset=".54" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'+
       defs+'</defs>'+svgImage(src)+children+
-      '<g class="fj-scene-mouth" transform="translate(568 449) rotate(14)">'+
-      '<path data-feature="lips" fill="#5e2925" stroke="#a96456" stroke-width="2.6" stroke-linejoin="round"/>'+
-      '<path data-feature="teeth" fill="#f4ddc0"/><path data-feature="tongue" fill="#ab5f58"/></g></svg></figure>';
+      '<defs><linearGradient id="explore-depth" x2="0" y2="1"><stop stop-color="#401410"/><stop offset="1" stop-color="#802c26"/></linearGradient>'+
+      '<linearGradient id="explore-rim"><stop stop-color="#903927" stop-opacity="0"/><stop offset=".28" stop-color="#bd5848"/><stop offset=".54" stop-color="#e88770"/><stop offset=".8" stop-color="#bf5444"/><stop offset="1" stop-color="#903927" stop-opacity="0"/></linearGradient></defs>'+
+      '<g class="fj-scene-mouth" transform="scale(1.753125 1.7525) translate(321.5 246.25) rotate(18.5)">'+
+      '<path fill="url(#explore-depth)"/><path fill="#b15952"/><path fill="none" stroke="url(#explore-rim)" stroke-width="1.65"/></g></svg></figure>';
+  }
+  function pose(node,open,round){
+    // Coordinates in original photo pixels after correcting the head tilt.
+    // Keep the natural upper lip and teeth. The corners never move.
+    const depth=4.7+open*(6.2-.75*round);
+    const span=10.8-round*open*4.2;
+    const upper='M-17.2 0 Q-12 3.7 -6 4 Q0 5.3 6 4 Q12 3.5 17.4 0';
+    const lower='M-17.2 0 C-12 2 -'+span+' '+depth+' 0 '+depth+' S12 2 17.4 0';
+    node.children[0].setAttribute('d',upper+' C12 2 '+span+' '+depth+' 0 '+depth+' S-12 2 -17.2 0Z');
+    node.children[1].setAttribute('d','M-5.2 '+(depth-.36)+' Q0 '+(depth-3.3*open)+' 5.2 '+(depth-.36)+' Q0 '+(depth+.24)+' -5.2 '+(depth-.36)+'Z');
+    node.children[2].setAttribute('d',lower);
+    node.style.opacity=String(Math.min(1,open*6));
   }
   function stop() {
     if (detach) detach();
@@ -105,22 +118,16 @@ window.FractionExplorerScene = (() => {
     const scene = document.querySelector('.fj-explore-scene');
     const mouth = scene?.querySelector('.fj-scene-mouth');
     if (!features || !mouth) return;
-    const lips = mouth.querySelector('[data-feature=lips]');
-    const teeth = mouth.querySelector('[data-feature=teeth]');
-    const tongue = mouth.querySelector('[data-feature=tongue]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0, opening=0, width=8, prior=-1;
+    let frame=0;
     function still() {
       if (frame) cancelAnimationFrame(frame);
       frame=0;
-      prior=-1;
-      opening=0;
-      width=8;
       delete scene.dataset.speaking;
       mouth.style.removeProperty('opacity');
     }
     function sample(at,field) {
-      if (at*2>=features.length) return 0;
+      if (at<0 || at*2>=features.length) return field ? 8 : 0;
       return parseInt(features[at*2+field],16) || 0;
     }
     function draw() {
@@ -129,42 +136,26 @@ window.FractionExplorerScene = (() => {
       if (reduced.matches || document.body.classList.contains('reduce-motion')) {
         delete scene.dataset.speaking;
         mouth.style.removeProperty('opacity');
-        prior=-1;
       } else {
-        scene.dataset.speaking='true';
-        const t=player.currentTime/.03, i=Math.max(0,Math.floor(t)), p=t-i;
-        const target=sample(i,0)*(1-p)+sample(i+1,0)*p;
-        const targetW=sample(i,1)*(1-p)+sample(i+1,1)*p;
-        // Re-anchor after seeks or dropped frames; relax gently between adjacent audio frames.
-        if (prior<0 || Math.abs(i-prior)>3) {opening=target;width=targetW;}
-        else {
-          opening+=(target-opening)*(target<1?.78:.73);
-          width+=(targetW-width)*.57;
-        }
-        prior=i;
-        const w=(24.5+width*.51).toFixed(2);
-        const x=Number(w);
-        const half=+(x*.51).toFixed(2);
-        const arc=+(x*.73).toFixed(2);
-        const h=+(3.2+opening*1.25).toFixed(2);
-        const top=+(-2.7-opening*.44).toFixed(2);
-        const tooth=+(h*.27).toFixed(2);
-        lips.setAttribute('d','M'+(-x)+' -1 Q'+(-half)+' '+top+' 0 '+(top*.65)+' Q'+half+' '+top+' '+x+' -1 Q'+arc+' '+h+' 0 '+h+' Q'+(-arc)+' '+h+' '+(-x)+' -1Z');
-        teeth.setAttribute('d','M'+(-x+3)+' -1 Q0 '+(top*.52)+' '+(x-3)+' -1 Q'+half+' '+tooth+' 0 '+tooth+' Q'+(-half)+' '+tooth+' '+(-x+3)+' -1Z');
-        tongue.setAttribute('d','M'+(-half)+' '+(h-2)+' Q-1 '+(h*.48)+' '+half+' '+(h-2)+' Q0 '+(h+1)+' '+(-half)+' '+(h-2)+'Z');
-        teeth.style.opacity=opening>2.7 ? String(Math.min(.85,(opening-2.7)*.31)) : '0';
-        tongue.style.opacity=opening>5.2 ? String(Math.min(.64,(opening-5.2)*.21)) : '0';
-        mouth.style.opacity=String(Math.min(.92,Math.max(0,(opening-.65)*.28)));
+        // Anchor the pose to the center of each 30 ms recording window,
+        // independent of frame rate, replay position and playback speed.
+        const t=player.currentTime/.03-.5, i=Math.floor(t), p=t-i;
+        const blend=field=>sample(i,field)*(1-p)+sample(i+1,field)*p;
+        const strength=blend(0);
+        const open=Math.max(0,Math.min(1,(strength-1)/13));
+        const round=1-blend(1)/15;
+        if (open>0) scene.dataset.speaking='true';
+        else delete scene.dataset.speaking;
+        pose(mouth,open,round);
       }
       frame=requestAnimationFrame(draw);
     }
     function resume() {
       if (frame) cancelAnimationFrame(frame);
       frame=0;
-      prior=-1;
-      if (!player.paused && !player.ended && !player.seeking) draw();
+      if (!player.paused && !player.ended && !player.seeking && player.readyState>=2) draw();
     }
-    const events = {play:resume,playing:resume,pause:still,ended:still,emptied:still,seeking:still,seeked:resume};
+    const events = {playing:resume,waiting:still,error:still,pause:still,ended:still,emptied:still,seeking:still,seeked:resume};
     for (const [event,fn] of Object.entries(events)) player.addEventListener(event,fn);
     detach=()=>{
       for (const [event,fn] of Object.entries(events)) player.removeEventListener(event,fn);
