@@ -906,6 +906,37 @@ window.FractionJourney = (() => {
   const subtractionExample = 'على الطبق 7/9 من رغيف. أخذنا 2/9، فبقي 5/9. نطرح البسطين لأن القطع لها الحجم نفسه، ويبقى المقام ٩.';
   const subtractionHint = () => kasroonHintRecordings.find(clip => clip.id==='hint-LAB_EXERCISES-1');
 
+  function quarterModel() {
+    const pieces = ['M80 80V6A74 74 0 0 1 154 80Z','M80 80H154A74 74 0 0 1 80 154Z'];
+    return '<div class="fj-quarter-model" style="text-align:center;margin-block:1rem">' +
+      '<p>اضغط كلّ ربع لتضعه فوق النصف الذهبي. اضغطه مرة أخرى لإرجاعه.</p>' +
+      '<svg aria-hidden="true" viewBox="0 0 160 160" width="160" height="160" style="display:block;max-width:100%;height:auto;margin:.5rem auto">' +
+      '<circle cx="80" cy="80" r="74" fill="#fff8e8" stroke="#7e492b" stroke-width="3"/>' +
+      '<path d="M80 6A74 74 0 0 1 80 154Z" fill="#efc878" stroke="#7e492b" stroke-width="2"/>' +
+      pieces.map((path,i)=>'<path data-quarter="'+i+'" d="'+path+'" fill="transparent" stroke="#7e492b" stroke-dasharray="4 3" style="cursor:pointer" onclick="this.closest(\'.fj-quarter-model\').querySelectorAll(\'button\')['+i+'].click()"/>').join('') +
+      '</svg><div class="fj-piece-row" style="justify-content:center">' +
+      pieces.map((path,i)=>'<button type="button" aria-pressed="false" style="min-height:48px" onclick="FractionJourney.toggleQuarter(this,'+i+')">' +
+        '<svg aria-hidden="true" width="32" height="32" style="display:inline-block;vertical-align:middle" viewBox="76 '+(i ? 76 : 2)+' 82 82"><path fill="'+(i ? '#97324b' : '#176859')+'" d="'+path+'"/></svg> ' +
+        (i ? 'الربع الثاني' : 'الربع الأول') + '</button>').join('') +
+      '</div><p role="status" class="fj-caption">كم ربعًا نحتاج لتغطية النصف؟</p></div>';
+  }
+
+  function toggleQuarter(button,i) {
+    const model = button.closest('.fj-quarter-model');
+    const placed = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed',String(placed));
+    button.querySelector('svg').style.opacity = placed ? '.25' : '1';
+    const piece = model.querySelectorAll('[data-quarter]')[i];
+    piece.setAttribute('fill', placed ? (i ? '#97324b' : '#176859') : 'transparent');
+    piece.setAttribute('stroke', placed ? '#fff8e8' : '#7e492b');
+    piece.setAttribute('stroke-dasharray', placed ? 'none' : '4 3');
+    model.querySelector('[role=status]').textContent = [
+      'كم ربعًا نحتاج لتغطية النصف؟',
+      'وضعتَ ربعًا واحدًا. بقي جزء ذهبي، جرّب الربع الآخر.',
+      'أحسنت! غطّى الربعان النصف تمامًا. إذن النصف أكبر من الربع.'
+    ][model.querySelectorAll('button[aria-pressed="true"]').length];
+  }
+
   function drawPractice() {
     const host = document.getElementById('fractionActivity');
     const {id,row,attempts,hints,error,correct,phase,supportTries} = selected;
@@ -935,10 +966,10 @@ window.FractionJourney = (() => {
       '><summary onclick="if(!this.parentElement.open) FractionJourney.useQuestionHelp()">مثال محلول وتمثيل بالأجزاء</summary>' +
       '<div class="fj-training-example-body"><div><p>' + math(subtraction ? subtractionExample : concept.example) + '</p>' +
       (subtraction ? '' : narrationButton('example-' + id,'استمع إلى المثال بصوت الراوية')) +
-      drawing({parts:[n,d],shape:concept.shape}) +
+      (id === 'compare' ? quarterModel() : drawing({parts:[n,d],shape:concept.shape}) +
       '<div class="fj-compose"><p>اضغط القطع لتفكّ النموذج وتعيد تركيبه.</p><div class="fj-piece-row">' +
       Array.from({length:d}, (_,i) => '<button type="button" aria-label="القطعة ' + ar(i+1) + '" aria-pressed="true" onclick="FractionJourney.togglePiece(this)">✓</button>').join('') +
-      '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div></div>' + exampleImage + '</div></details>';
+      '</div><p class="fj-caption" role="status">الأجزاء المركّبة: ' + ar(d) + ' من ' + ar(d) + '.</p></div>') + '</div>' + exampleImage + '</div></details>';
     // Each example recording is also the default explanation for its concept.
     const sharedExampleRecording = !subtraction && Object.hasOwn(window.FractionNarration || {},'example-' + id);
     const explanation = sharedExampleRecording ? '' : '<div class="fj-training-explanation"><button onclick="FractionJourney.readConcept(\'' + id + '\')">استمع إلى شرح المفهوم</button>' +
@@ -1220,11 +1251,20 @@ window.FractionJourney = (() => {
     } else playQuestionRecording(correct);
   }
 
+  function playPracticeHint(id) {
+    // A help request replaces the question in both playback and replay.
+    lastAudio = null;
+    const clip = id === 'terms' || id === 'representation' ? 'hint-general-2' : 'hint';
+    if (soundEnabled && !access.manualAudio) return playKasroonVoice(clip);
+    stopAllLearningAudio();
+    lastLearningAudio = { type:'kasroon', id:clip };
+  }
+
   function hint() {
     if (!useQuestionHelp()) return;
+    playPracticeHint(selected.id);
     drawPractice();
     document.querySelector('#fractionActivity [onclick="FractionJourney.hint()"]')?.focus();
-    if (selected.hints === 3 && !access.manualAudio) readConcept(selected.id);
   }
 
   function useQuestionHelp() {
@@ -1296,6 +1336,7 @@ window.FractionJourney = (() => {
   }
 
   function originalHint(id,key) {
+    playPracticeHint(id);
     if (!ownsActive() || !concepts[id]) return;
     FractionEngine.track(profile.concepts[id], {kind:'hint',id:'journey:'+key,recordOnly:true});
     save();
@@ -1388,6 +1429,7 @@ window.FractionJourney = (() => {
     drawDiagnostic:withProfile(drawDiagnostic), answerDiagnostic:withProfile(answerDiagnostic), answer:withProfile(answer),
     hint:withProfile(hint), useQuestionHelp:withProfile(useQuestionHelp), next:withProfile(next), retrain,
     compareStep:withProfile(compareStep), alignComparison:withProfile(alignComparison), togglePiece:withProfile(togglePiece),
+    toggleQuarter:withProfile(toggleQuarter),
     buildPractice:withProfile(buildPractice), paintPart:withProfile(paintPart), checkBuild:withProfile(checkBuild),
     performancePractice:withProfile(performancePractice), markWork:withProfile(markWork), setWorkField:withProfile(setWorkField), checkWork:withProfile(checkWork),
     readConcept:withProfile(readConcept), narrate:withProfile(narrate), playRecording:withProfile(playRecording),
