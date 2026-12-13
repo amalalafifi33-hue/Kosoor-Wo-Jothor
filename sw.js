@@ -148,6 +148,8 @@ self.addEventListener('install', event => {
       await setFlag(consentKey,'yes');
       await fillRelease();
     }
+    // Switch only after an opted-in offline package is complete.
+    await self.skipWaiting();
   })());
 });
 
@@ -161,6 +163,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   const reply = event.ports[0];
   const type = event.data?.type;
+  if (type === 'journey-release' && reply) {
+    reply.postMessage(JOURNEY_CACHE.release);
+    return;
+  }
   if (!reply || !['journey-offline-status','journey-offline-prepare'].includes(type)) return;
   event.waitUntil((async () => {
     try {
@@ -203,9 +209,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const entry = new URL('index.html',root);
   if (request.mode === 'navigate' && url.origin === root.origin && [root.pathname,entry.pathname].includes(url.pathname)) {
-    event.respondWith(cached(entry.href).then(value => value || fetch(request)));
+    event.respondWith(cached(entry.href).then(value => value || fetch(request,{cache:"no-cache"})));
   } else if (folders.has(url.href)) {
     event.respondWith(cached(request.url)
-      .then(value => value ? withRange(request,value) : fetch(request)));
+      .then(value => value ? withRange(request,value) : /[.](js|css|html)$/.test(url.pathname) ? fetch(request,{cache:"no-cache"}) : fetch(request)));
   }
 });

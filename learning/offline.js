@@ -209,6 +209,57 @@ window.JourneyOffline = (() => {
     }
   }
 
+  // Keep the current exercise intact. Only refresh an untouched welcome page.
+  function watchReleases() {
+    if (!canPrepare()) return;
+    const workers = navigator.serviceWorker;
+    const loaded = window.JOURNEY_CACHE?.release;
+    let touched = false, checking = false, lastCheck = 0, refreshing = false;
+    for (const type of ['pointerdown','touchstart','keydown','input','click','wheel']) {
+      window.addEventListener(type, () => { touched = true; }, {capture:true,once:true,passive:true});
+    }
+    function compareRelease() {
+      const active = workers.controller;
+      if (!active || !loaded || touched || document.hidden || refreshing) return;
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => channel.port1.close(), 5000);
+      channel.port1.onmessage = ({data}) => {
+        clearTimeout(timer);
+        channel.port1.close();
+        if (navigator.onLine === false || !data || data === loaded || touched || refreshing || requesting || document.hidden ||
+            active !== workers.controller || document.getElementById('stageContainer')?.dataset.stage !== '1' ||
+            document.querySelector('dialog[open],input:focus,textarea:focus') ||
+            [...document.querySelectorAll('audio,video')].some(a => !a.paused)) return;
+        try {
+          const key = 'journey-refresh:' + location.pathname;
+          if (sessionStorage.getItem(key) === data) return;
+          sessionStorage.setItem(key,data);
+        } catch { return; }
+        refreshing = true;
+        location.reload();
+      };
+      try { active.postMessage({type:'journey-release'},[channel.port2]); } catch { channel.port1.close(); }
+    }
+    async function check(force = false) {
+      if (document.hidden || navigator.onLine === false || checking) return;
+      compareRelease();
+      if (!force && Date.now() - lastCheck < 30000) return;
+      checking = true;
+      lastCheck = Date.now();
+      try {
+        const reg = await waitForRegistration();
+        if (!reg.installing) await reg.update();
+      } catch { lastCheck = 0; }
+      finally { checking = false; }
+    }
+    workers.addEventListener('controllerchange',compareRelease);
+    window.addEventListener('online',() => check(true));
+    window.addEventListener('pageshow',() => check());
+    document.addEventListener('visibilitychange',() => check());
+    setInterval(() => check(), 15 * 60 * 1000);
+    check();
+  }
+
   let installPrompt = null;
   let installedHere = false;
   const displayMode = window.matchMedia('(display-mode: standalone)');
@@ -265,6 +316,7 @@ window.JourneyOffline = (() => {
       updateInstall();
     }
     offerOffline();
+    watchReleases();
   }, {once:true});
   return {exportPage,prepare,packageInfo};
 })();
